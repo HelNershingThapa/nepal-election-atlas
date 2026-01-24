@@ -28,7 +28,9 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
     >
       <div className="bg-white rounded-lg shadow-xl border border-gray-200 p-3 text-sm">
         <div className="font-bold text-gray-900 mb-2 border-b border-gray-100 pb-2">
-          {hoverInfo.featureType}: {hoverInfo.featureName}
+          {hoverInfo.featureType === 'Constituency'
+            ? `${hoverInfo.insights?.districtName || 'Unknown District'} - ${hoverInfo.featureName}`
+            : `${hoverInfo.featureType}: ${hoverInfo.featureName}`}
         </div>
 
         {hoverInfo.insights ? (

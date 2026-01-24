@@ -17,6 +17,7 @@ export interface ElectionInsights {
   totalCandidates: number
   totalVotes: number
   turnout?: number
+  districtName?: string
 }
 
 export function getConstituencyInsights(
@@ -65,6 +66,7 @@ export function getConstituencyInsights(
     marginPercentage,
     totalCandidates: constituencyResults.length,
     totalVotes,
+    districtName: winner.DistrictName,
   }
 }
 
@@ -110,8 +112,8 @@ export function getDistrictInsights(
     .sort(([, a], [, b]) => b - a)
     .map(([party, votes]) => ({ party, votes: votes as number }))
 
-  const totalVotes = constituencyWinners.reduce(
-    (sum, winner) => sum + winner.TotalVoteReceived,
+  const totalVotes = districtResults.reduce(
+    (sum, result) => sum + result.TotalVoteReceived,
     0,
   )
 
