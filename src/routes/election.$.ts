@@ -9,10 +9,10 @@ export const Route = createFileRoute('/election/$')({
         try {
           const res = await fetch(upstreamUrl, {
             method: 'GET',
-            headers: {
-              // Helps upstream pick correct response format (usually optional)
-              accept: 'application/json',
-            },
+            // headers: {
+            //   // Helps upstream pick correct response format (usually optional)
+            //   accept: 'application/json',
+            // },
           })
 
           // If upstream fails, pass through status + useful message
