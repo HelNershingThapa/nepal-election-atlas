@@ -8,6 +8,7 @@ import type {
   MapLayerMouseEvent,
   MapRef,
 } from 'react-map-gl/maplibre'
+import type { HoverInfo } from '@/components/hover-popup'
 import constituenciesRaw from '@/data/constituencies.json'
 import { NEPAL_BOUNDS } from '@/data/constants'
 import {
@@ -27,7 +28,12 @@ import previousResults from '@/data/previous-results.json'
 import districts from '@/data/districts.json'
 import { Candidates } from '@/components/constituency-sheet'
 import { DistrictSheet } from '@/components/district-sheet'
+import { HoverPopup } from '@/components/hover-popup'
 import { addDominantPartyToConstituencies } from '@/utils/dominant-party'
+import {
+  getConstituencyInsights,
+  getDistrictInsights,
+} from '@/utils/election-insights'
 
 export const Route = createFileRoute('/')({ component: App })
 
@@ -79,6 +85,7 @@ function App() {
   >(null)
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
+  const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
 
   // Load symbols when a district is selected
   useEffect(() => {
@@ -129,33 +136,81 @@ function App() {
     }
   }
 
-  const onMouseMove = (e: MapLayerMouseEvent) => {
-    const feature = e.features?.[0]
-    if (feature) {
+  const onMouseMove = useCallback(
+    (e: MapLayerMouseEvent) => {
+      const feature = e.features?.[0]
+      if (!feature) return
+
+      // Clear previous hover state
       if (hoveredFeature) {
         mapRef.current?.setFeatureState(
           { source: hoveredFeature.source, id: hoveredFeature.id },
           { hover: false },
         )
       }
+
+      // Set new hover state
       setHoveredFeature(feature)
       mapRef.current?.setFeatureState(
         { source: feature.source, id: feature.id },
         { hover: true },
       )
-    }
-  }
 
-  const onMouseLeave = (e: MapLayerMouseEvent) => {
-    const feature = e.features?.[0]
-    if (feature) {
+      // Calculate popup content based on feature type
+      let featureName = ''
+      let featureType = ''
+      let insights: any = null
+
+      switch (feature.source) {
+        case 'provinces':
+          featureName =
+            feature.properties.STATE_NAME ||
+            `Province ${feature.properties.STATE_C}`
+          featureType = 'Province'
+          break
+        case 'districts':
+          featureName =
+            feature.properties.DISTRICT ||
+            `District ${feature.properties.DCODE}`
+          featureType = 'District'
+          insights = getDistrictInsights(Number(feature.properties.DCODE))
+          break
+        case 'constituencies':
+          featureName =
+            feature.properties.Constituency ||
+            `Constituency ${feature.properties.Constituency_ID}`
+          featureType = 'Constituency'
+          insights = getConstituencyInsights(
+            Number(feature.properties.DCODE),
+            feature.properties.Constituency_ID?.toString() ||
+              feature.properties.Constituency?.toString() ||
+              '0',
+          )
+          break
+      }
+
+      setHoverInfo({
+        longitude: e.lngLat.lng,
+        latitude: e.lngLat.lat,
+        featureName,
+        featureType,
+        insights,
+      })
+    },
+    [hoveredFeature],
+  )
+
+  const onMouseLeave = useCallback(() => {
+    // Clear hover state and popup when leaving the map
+    if (hoveredFeature) {
       mapRef.current?.setFeatureState(
-        { source: feature.source, id: feature.id },
+        { source: hoveredFeature.source, id: hoveredFeature.id },
         { hover: false },
       )
+      setHoveredFeature(null)
     }
-    setHoveredFeature(null)
-  }
+    setHoverInfo(null)
+  }, [hoveredFeature])
 
   const candidates =
     selectedConstituencyCode !== null
@@ -260,6 +315,8 @@ function App() {
             </Source>
           </>
         )}
+        {/* Hover popup component */}
+        <HoverPopup hoverInfo={hoverInfo} />
       </Map>
       {selectedConstituencyCode && <Candidates candidates={candidates} />}
       {selectedDistrictCode && (
