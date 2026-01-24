@@ -1,34 +1,69 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { useQuery } from '@tanstack/react-query'
 import bbox from '@turf/bbox'
 import type {
   MapGeoJSONFeature,
   MapLayerMouseEvent,
   MapRef,
 } from 'react-map-gl/maplibre'
-import constituencies from '@/data/constituencies.json'
+import constituenciesRaw from '@/data/constituencies.json'
 import { NEPAL_BOUNDS } from '@/data/constants'
 import {
   constituenciesLayer,
   constituencyLabelLayer,
   districtLabelLayer,
   districtsLayer,
+  dominantPartyLayer,
   provinceLabelLayer,
   provincesLayer,
 } from '@/data/layers'
-import { provinceDetailsQueryOptions } from '@/query-options/geojson'
 import provinces from '@/data/provinces.json'
 import previousResults from '@/data/previous-results.json'
+import districts from '@/data/districts.json'
 import { Candidates } from '@/components/constituency-sheet'
 import { DistrictSheet } from '@/components/district-sheet'
+import { addDominantPartyToConstituencies } from '@/utils/dominant-party'
 
 export const Route = createFileRoute('/')({ component: App })
 
 function App() {
   const mapRef = useRef<MapRef>(null)
+  const constituencies = addDominantPartyToConstituencies(constituenciesRaw)
+
+  const loadSymbolsForDistrict = useCallback(
+    async (districtCode: number) => {
+      if (!mapRef.current) return
+
+      // Get unique symbol IDs for constituencies in this district
+      const districtConstituencies = constituencies.features.filter(
+        (feature: any) => feature.properties.DCODE === districtCode,
+      )
+
+      const symbolIds = new Set<string>(
+        districtConstituencies
+          .map((feature: any) => feature.properties.dominantPartySymbolID)
+          .filter((symbolId: number | null) => symbolId !== null)
+          .map((symbolId: number) => symbolId.toString()),
+      )
+
+      // Load only symbols that haven't been loaded yet
+      for (const symbolId of symbolIds) {
+        if (!mapRef.current.hasImage(`symbol-${symbolId}`)) {
+          try {
+            const loadedImage = await mapRef.current.loadImage(
+              `/election/Images/Symbols/${symbolId}.jpg`,
+            )
+            mapRef.current.addImage(`symbol-${symbolId}`, loadedImage.data)
+          } catch (error) {
+            console.warn(`Failed to load symbol ${symbolId}:`, error)
+          }
+        }
+      }
+    },
+    [constituencies],
+  )
 
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
@@ -36,16 +71,18 @@ function App() {
   const [selectedDistrictCode, setSelectedDistrictCode] = useState<
     number | null
   >(null)
-  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null)
   const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
     number | null
   >(null)
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
 
-  const { data: districts } = useQuery(
-    provinceDetailsQueryOptions(selectedProvinceCode),
-  )
+  // Load symbols when a district is selected
+  useEffect(() => {
+    if (selectedDistrictCode) {
+      loadSymbolsForDistrict(selectedDistrictCode)
+    }
+  }, [selectedDistrictCode, loadSymbolsForDistrict])
 
   const onClick = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0]
@@ -60,13 +97,10 @@ function App() {
           break
         case 'districts':
           setSelectedDistrictCode(Number(feature.id))
-          setSelectedDistrict(
-            (feature.properties.DISTRICT as string).toUpperCase(),
-          )
           setSelectedConstituencyCode(null)
           break
         case 'constituencies':
-          setSelectedConstituencyCode(feature.id)
+          setSelectedConstituencyCode(Number(feature.id))
           break
       }
       if (feature.source !== 'provinces') {
@@ -117,8 +151,8 @@ function App() {
     selectedConstituencyCode !== null
       ? previousResults.filter(
           (candidate) =>
-            Number(candidate.SCConstID) === selectedConstituencyCode &&
-            candidate.DistrictCd === selectedDistrictCode,
+            candidate.DistrictCd === selectedDistrictCode &&
+            Number(candidate.SCConstID) === selectedConstituencyCode,
         )
       : []
 
@@ -130,12 +164,7 @@ function App() {
           bounds: NEPAL_BOUNDS,
         }}
         maxBounds={NEPAL_BOUNDS}
-        interactiveLayerIds={[
-          'provinces',
-          'districts',
-          'municipalities',
-          'constituencies',
-        ]}
+        interactiveLayerIds={['provinces', 'districts', 'constituencies']}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         onClick={onClick}
@@ -155,47 +184,55 @@ function App() {
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
         </Source>
-        {districts && (
-          <Source
-            id="districts"
-            type="geojson"
-            data={districts}
-            promoteId={'DCODE'}
-          >
-            <Layer
-              {...districtsLayer}
-              filter={['!=', ['get', 'DCODE'], selectedDistrictCode]}
-            />
-            <Layer
-              {...districtLabelLayer}
-              filter={['!=', ['get', 'DCODE'], selectedDistrictCode]}
-            />
-          </Source>
-        )}
-        {selectedDistrict && (
-          <Source
-            id="constituencies"
-            type="geojson"
-            data={constituencies}
-            promoteId={'Constituency'}
-          >
-            <Layer
-              {...constituenciesLayer}
-              filter={
-                selectedDistrict
-                  ? ['==', ['get', 'DISTRICT'], selectedDistrict]
-                  : undefined
-              }
-            />
-            <Layer
-              {...constituencyLabelLayer}
-              filter={
-                selectedDistrict
-                  ? ['==', ['get', 'DISTRICT'], selectedDistrict]
-                  : undefined
-              }
-            />
-          </Source>
+        <Source
+          id="districts"
+          type="geojson"
+          data={districts}
+          promoteId={'DCODE'}
+        >
+          <Layer
+            {...districtsLayer}
+            filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
+          />
+          <Layer
+            {...districtLabelLayer}
+            filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
+          />
+        </Source>
+        {selectedDistrictCode && (
+          <>
+            <Source
+              id="constituencies"
+              type="geojson"
+              data={constituencies}
+              promoteId={'Constituency'}
+            >
+              <Layer
+                {...constituenciesLayer}
+                filter={
+                  selectedDistrictCode
+                    ? ['==', ['get', 'DCODE'], selectedDistrictCode]
+                    : undefined
+                }
+              />
+              <Layer
+                {...constituencyLabelLayer}
+                filter={
+                  selectedDistrictCode
+                    ? ['==', ['get', 'DCODE'], selectedDistrictCode]
+                    : undefined
+                }
+              />
+              <Layer
+                {...dominantPartyLayer}
+                filter={
+                  selectedDistrictCode
+                    ? ['==', ['get', 'DCODE'], selectedDistrictCode]
+                    : undefined
+                }
+              />
+            </Source>
+          </>
         )}
       </Map>
       {selectedConstituencyCode && <Candidates candidates={candidates} />}

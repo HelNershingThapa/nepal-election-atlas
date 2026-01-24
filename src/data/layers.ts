@@ -110,3 +110,13 @@ export const constituencyLabelLayer: SymbolLayerSpecification = {
     'text-halo-width': 1,
   },
 }
+
+export const dominantPartyLayer: SymbolLayerSpecification = {
+  id: 'dominant-party',
+  type: 'symbol',
+  source: 'constituencies',
+  layout: {
+    'icon-image': ['concat', 'symbol-', ['get', 'dominantPartySymbolID']],
+    'icon-size': 0.2,
+  },
+}
