@@ -104,7 +104,10 @@ export function DistrictSheet({ districtCode }: { districtCode: number }) {
 
   return (
     <Sheet modal={false} open={isOpen} onOpenChange={setIsOpen}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent
+        className="overflow-y-auto"
+        onInteractOutside={(e) => e.preventDefault()}
+      >
         <SheetHeader>
           <SheetTitle className="text-lg">
             {districtName} - Election 2079

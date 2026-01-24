@@ -11,12 +11,15 @@ import type {
 import constituenciesRaw from '@/data/constituencies.json'
 import { NEPAL_BOUNDS } from '@/data/constants'
 import {
+  constituenciesBorderLayer,
   constituenciesLayer,
   constituencyLabelLayer,
   districtLabelLayer,
+  districtsBorderLayer,
   districtsLayer,
   dominantPartyLayer,
   provinceLabelLayer,
+  provincesBorderLayer,
   provincesLayer,
 } from '@/data/layers'
 import provinces from '@/data/provinces.json'
@@ -104,9 +107,16 @@ function App() {
           break
       }
       if (feature.source !== 'provinces') {
-        mapRef.current?.setPadding({
-          right: 400,
-        })
+        mapRef.current?.fitBounds(
+          [
+            [minLng, minLat],
+            [maxLng, maxLat],
+          ],
+          {
+            padding: { left: 69, top: 69, bottom: 69, right: 400 },
+            duration: 1000,
+          },
+        )
       } else {
         mapRef.current?.fitBounds(
           [
@@ -180,6 +190,10 @@ function App() {
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
           <Layer
+            {...provincesBorderLayer}
+            filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+          />
+          <Layer
             {...provinceLabelLayer}
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
@@ -192,6 +206,10 @@ function App() {
         >
           <Layer
             {...districtsLayer}
+            filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
+          />
+          <Layer
+            {...districtsBorderLayer}
             filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
           />
           <Layer
@@ -209,6 +227,14 @@ function App() {
             >
               <Layer
                 {...constituenciesLayer}
+                filter={
+                  selectedDistrictCode
+                    ? ['==', ['get', 'DCODE'], selectedDistrictCode]
+                    : undefined
+                }
+              />
+              <Layer
+                {...constituenciesBorderLayer}
                 filter={
                   selectedDistrictCode
                     ? ['==', ['get', 'DCODE'], selectedDistrictCode]

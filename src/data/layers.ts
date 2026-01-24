@@ -1,5 +1,6 @@
 import type {
   FillLayerSpecification,
+  LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl'
 
@@ -16,6 +17,18 @@ export const provincesLayer: FillLayerSpecification = {
       1,
       0.5,
     ],
+  },
+}
+
+export const provincesBorderLayer: LineLayerSpecification = {
+  id: 'provinces-border',
+  type: 'line',
+  source: 'provinces',
+  layout: {},
+  paint: {
+    'line-color': '#1e40af',
+    'line-width': 2,
+    'line-opacity': 0.8,
   },
 }
 
@@ -55,6 +68,18 @@ export const districtsLayer: FillLayerSpecification = {
   },
 }
 
+export const districtsBorderLayer: LineLayerSpecification = {
+  id: 'districts-border',
+  type: 'line',
+  source: 'districts',
+  layout: {},
+  paint: {
+    'line-color': '#14532d',
+    'line-width': 1.5,
+    'line-opacity': 0.8,
+  },
+}
+
 export const districtLabelLayer: SymbolLayerSpecification = {
   id: 'district-labels',
   type: 'symbol',
@@ -81,13 +106,48 @@ export const constituenciesLayer: FillLayerSpecification = {
   source: 'constituencies',
   layout: {},
   paint: {
-    'fill-color': '#ef4444',
+    'fill-color': [
+      'case',
+      ['!=', ['get', 'dominantPartySymbolID'], null],
+      [
+        'match',
+        ['get', 'dominantPartySymbolID'],
+        1,
+        '#0057B7', // नेपाली काँग्रेस - Blue
+        2,
+        '#DC143C', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
+        3,
+        '#FF6B35', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
+        1020,
+        '#1B5E20', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
+        2278,
+        '#7B2CBF', // जनता समाजवादी पार्टी, नेपाल - Purple
+        2279,
+        '#F7941D', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
+        2445,
+        '#00A19C', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
+        '#94a3b8', // fallback color for other parties
+      ],
+      '#94a3b8', // fallback color for null dominantPartySymbolID
+    ],
     'fill-opacity': [
       'case',
       ['boolean', ['feature-state', 'hover'], false],
       1,
-      0.5,
+      0.7,
     ],
+  },
+}
+
+export const constituenciesBorderLayer: LineLayerSpecification = {
+  id: 'constituencies-border',
+  type: 'line',
+  source: 'constituencies',
+  layout: {},
+  paint: {
+    'line-color': '#475569',
+    'line-width': 1,
+    'line-opacity': 0.8,
   },
 }
 

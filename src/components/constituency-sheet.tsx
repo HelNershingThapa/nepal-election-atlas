@@ -17,7 +17,10 @@ export function Candidates({ candidates }: { candidates: Array<Candidate> }) {
 
   return (
     <Sheet modal={false} open={isOpen} onOpenChange={setIsOpen}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent
+        className="overflow-y-auto"
+        onInteractOutside={(e) => e.preventDefault()}
+      >
         <SheetHeader>
           <SheetTitle className="text-lg">
             Candidates {candidates[0].DistrictName}-{candidates[0].SCConstID}
