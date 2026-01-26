@@ -15,10 +15,12 @@ const config = defineConfig({
     },
   },
   plugins: [
-    devtools({injectSource: {
-      enabled: true,
-      ignore: {components: ['Source']}
-    }}),
+    devtools({
+      injectSource: {
+        enabled: true,
+        ignore: { components: ['Source'] },
+      },
+    }),
     nitro(),
     // this is the plugin that enables path aliases
     viteTsConfigPaths({
@@ -32,6 +34,9 @@ const config = defineConfig({
       },
     }),
   ],
+  build: {
+    chunkSizeWarningLimit: 15000,
+  },
 })
 
 export default config
