@@ -18,28 +18,82 @@ import {
   districtLabelLayer,
   districtsBorderLayer,
   districtsLayer,
-  dominantPartyLayer,
   provinceLabelLayer,
   provincesBorderLayer,
   provincesLayer,
 } from '@/data/layers'
-import provinces from '@/data/provinces.json'
 import previousResults from '@/data/previous-results.json'
-import districts from '@/data/districts.json'
 import { Candidates } from '@/components/constituency-sheet'
 import { DistrictSheet } from '@/components/district-sheet'
 import { HoverPopup } from '@/components/hover-popup'
-import { addDominantPartyToConstituencies } from '@/utils/dominant-party'
+import {
+  addDominantPartyToConstituencies,
+  calculateDominantPartySymbolID,
+} from '@/utils/dominant-party'
 import {
   getConstituencyInsights,
   getDistrictInsights,
 } from '@/utils/election-insights'
+import { registerPMTiles } from '@/lib/pmtiles'
+import { Candidate } from '@/types/results'
 
 export const Route = createFileRoute('/')({ component: App })
 
 function App() {
   const mapRef = useRef<MapRef>(null)
   const constituencies = addDominantPartyToConstituencies(constituenciesRaw)
+  const [selectedProvinceCode, setSelectedProvinceCode] = useState<
+    number | null
+  >(null)
+  const [selectedDistrictCode, setSelectedDistrictCode] = useState<
+    number | null
+  >(null)
+  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
+    number | null
+  >(null)
+  const [hoveredFeature, setHoveredFeature] =
+    useState<MapGeoJSONFeature | null>(null)
+  const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
+
+  // Color mapping for party symbol IDs
+  const partyColorMap: Record<string | number, string> = {
+    1: '#0057B7', // नेपाली काँग्रेस - Blue
+    2: '#DC143C', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
+    3: '#FF6B35', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
+    1020: '#1B5E20', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
+    2278: '#7B2CBF', // जनता समाजवादी पार्टी, नेपाल - Purple
+    2279: '#F7941D', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
+    2445: '#00A19C', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
+  }
+  const fallbackColor = '#94a3b8'
+
+  // Assign feature state for each constituency based on the actual winner
+  const setConstituencyFeatureStates = useCallback(() => {
+    if (!mapRef.current || !mapRef.current.getLayer('constituencies')) return
+    // For each constituency, find the winner and set the color
+    constituenciesRaw.features.forEach((constituency) => {
+      const symbolId = previousResults.find(
+        (candidate: Candidate) =>
+          candidate.Remarks === 'Elected' &&
+          candidate.DistrictCd === constituency.properties.DCODE &&
+          Number(candidate.SCConstID) === constituency.properties.Constituency,
+      )?.SymbolID
+      if (!symbolId) return
+      mapRef.current.setFeatureState(
+        {
+          source: 'constituencies',
+          id: constituency.properties.Constituency,
+          sourceLayer: 'constituencies',
+        },
+        { winner: symbolId },
+      )
+    })
+  }, [mapRef])
+
+  // Set feature state on map load and when selectedDistrictCode changes
+  useEffect(() => {
+    selectedDistrictCode && setConstituencyFeatureStates()
+  }, [setConstituencyFeatureStates, selectedDistrictCode])
 
   const loadSymbolsForDistrict = useCallback(
     async (districtCode: number) => {
@@ -74,25 +128,16 @@ function App() {
     [constituencies],
   )
 
-  const [selectedProvinceCode, setSelectedProvinceCode] = useState<
-    number | null
-  >(null)
-  const [selectedDistrictCode, setSelectedDistrictCode] = useState<
-    number | null
-  >(null)
-  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
-    number | null
-  >(null)
-  const [hoveredFeature, setHoveredFeature] =
-    useState<MapGeoJSONFeature | null>(null)
-  const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
-
   // Load symbols when a district is selected
   useEffect(() => {
     if (selectedDistrictCode) {
       loadSymbolsForDistrict(selectedDistrictCode)
     }
   }, [selectedDistrictCode, loadSymbolsForDistrict])
+
+  useEffect(() => {
+    registerPMTiles()
+  }, [])
 
   const onClick = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0]
@@ -144,7 +189,11 @@ function App() {
       // Clear previous hover state
       if (hoveredFeature) {
         mapRef.current?.setFeatureState(
-          { source: hoveredFeature.source, id: hoveredFeature.id },
+          {
+            source: hoveredFeature.source,
+            id: hoveredFeature.id,
+            sourceLayer: hoveredFeature.sourceLayer,
+          },
           { hover: false },
         )
       }
@@ -152,7 +201,11 @@ function App() {
       // Set new hover state
       setHoveredFeature(feature)
       mapRef.current?.setFeatureState(
-        { source: feature.source, id: feature.id },
+        {
+          source: feature.source,
+          id: feature.id,
+          sourceLayer: hoveredFeature.sourceLayer,
+        },
         { hover: true },
       )
 
@@ -204,7 +257,11 @@ function App() {
     // Clear hover state and popup when leaving the map
     if (hoveredFeature) {
       mapRef.current?.setFeatureState(
-        { source: hoveredFeature.source, id: hoveredFeature.id },
+        {
+          source: hoveredFeature.source,
+          id: hoveredFeature.id,
+          sourceLayer: hoveredFeature.sourceLayer,
+        },
         { hover: false },
       )
       setHoveredFeature(null)
@@ -233,42 +290,49 @@ function App() {
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         onClick={onClick}
+        onLoad={setConstituencyFeatureStates}
       >
         <Source
           id="provinces"
-          type="geojson"
-          data={provinces}
+          type="vector"
+          url="pmtiles:///tiles/nepal_admin.pmtiles"
           promoteId="STATE_C"
         >
           <Layer
             {...provincesLayer}
+            source-layer="provinces"
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
           <Layer
             {...provincesBorderLayer}
+            source-layer="provinces"
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
           <Layer
             {...provinceLabelLayer}
+            source-layer="provinces"
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
         </Source>
         <Source
           id="districts"
-          type="geojson"
-          data={districts}
+          type="vector"
+          url="pmtiles:///tiles/nepal_admin.pmtiles"
           promoteId={'DCODE'}
         >
           <Layer
             {...districtsLayer}
+            source-layer="districts"
             filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
           />
           <Layer
             {...districtsBorderLayer}
+            source-layer="districts"
             filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
           />
           <Layer
             {...districtLabelLayer}
+            source-layer="districts"
             filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
           />
         </Source>
@@ -276,12 +340,13 @@ function App() {
           <>
             <Source
               id="constituencies"
-              type="geojson"
-              data={constituencies}
+              type="vector"
+              url="pmtiles:///tiles/nepal_admin.pmtiles"
               promoteId={'Constituency'}
             >
               <Layer
                 {...constituenciesLayer}
+                source-layer="constituencies"
                 filter={
                   selectedDistrictCode
                     ? ['==', ['get', 'DCODE'], selectedDistrictCode]
@@ -290,6 +355,7 @@ function App() {
               />
               <Layer
                 {...constituenciesBorderLayer}
+                source-layer="constituencies"
                 filter={
                   selectedDistrictCode
                     ? ['==', ['get', 'DCODE'], selectedDistrictCode]
@@ -298,14 +364,7 @@ function App() {
               />
               <Layer
                 {...constituencyLabelLayer}
-                filter={
-                  selectedDistrictCode
-                    ? ['==', ['get', 'DCODE'], selectedDistrictCode]
-                    : undefined
-                }
-              />
-              <Layer
-                {...dominantPartyLayer}
+                source-layer="constituencies"
                 filter={
                   selectedDistrictCode
                     ? ['==', ['get', 'DCODE'], selectedDistrictCode]

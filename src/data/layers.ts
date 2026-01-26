@@ -100,6 +100,17 @@ export const districtLabelLayer: SymbolLayerSpecification = {
   },
 }
 
+// Party color map for winner coloring
+export const partyColorMap: Record<string | number, string> = {
+  1: '#0057B7', // नेपाली काँग्रेस - Blue
+  2: '#DC143C', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
+  3: '#FF6B35', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
+  1020: '#1B5E20', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
+  2278: '#7B2CBF', // जनता समाजवादी पार्टी, नेपाल - Purple
+  2279: '#F7941D', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
+  2445: '#00A19C', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
+}
+
 export const constituenciesLayer: FillLayerSpecification = {
   id: 'constituencies',
   type: 'fill',
@@ -108,27 +119,22 @@ export const constituenciesLayer: FillLayerSpecification = {
   paint: {
     'fill-color': [
       'case',
-      ['!=', ['get', 'dominantPartySymbolID'], null],
-      [
-        'match',
-        ['get', 'dominantPartySymbolID'],
-        1,
-        '#0057B7', // नेपाली काँग्रेस - Blue
-        2,
-        '#DC143C', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
-        3,
-        '#FF6B35', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
-        1020,
-        '#1B5E20', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
-        2278,
-        '#7B2CBF', // जनता समाजवादी पार्टी, नेपाल - Purple
-        2279,
-        '#F7941D', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
-        2445,
-        '#00A19C', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
-        '#94a3b8', // fallback color for other parties
-      ],
-      '#94a3b8', // fallback color for null dominantPartySymbolID
+      // Winner party color mapping
+      ['==', ['feature-state', 'winner'], 1],
+      partyColorMap[1],
+      ['==', ['feature-state', 'winner'], 2],
+      partyColorMap[2],
+      ['==', ['feature-state', 'winner'], 3],
+      partyColorMap[3],
+      ['==', ['feature-state', 'winner'], 1020],
+      partyColorMap[1020],
+      ['==', ['feature-state', 'winner'], 2278],
+      partyColorMap[2278],
+      ['==', ['feature-state', 'winner'], 2279],
+      partyColorMap[2279],
+      ['==', ['feature-state', 'winner'], 2445],
+      partyColorMap[2445],
+      '#94a3b8', // default if no match
     ],
     'fill-opacity': [
       'case',
