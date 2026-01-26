@@ -28,7 +28,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'Nepal Election Atlas',
+      },
+      {
+        name: 'description',
+        content:
+          'A non-partisan, map-based civic information platform to understand electoral competitiveness and voting patterns in Nepal’s parliamentary constituencies. ',
       },
     ],
     links: [
