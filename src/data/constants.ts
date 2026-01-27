@@ -16,3 +16,7 @@ export const parties: Record<string, { name: string; color: string }> = {
   2279: { name: 'राष्ट्रिय प्रजातन्त्र पार्टी', color: '#facd28' },
   2445: { name: 'राष्ट्रिय स्वतन्त्र पार्टी', color: 'rgb(0, 148, 218)' },
 }
+// Precalculated set of winning parties' symbol IDs
+export const winningPartiesSymbolIds = [
+  2, 1, 2279, 3, 2347, 2278, 2289, 92, 54, 1020, 2445, 12, 10, 2306,
+]

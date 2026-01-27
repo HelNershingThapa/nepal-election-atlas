@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Candidate } from '@/types/results'
+import type { Dispatch, SetStateAction } from 'react'
 import {
   Sheet,
   SheetContent,
@@ -7,12 +7,30 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import candidates2082 from '@/data/candidates-2082.json'
+import previousResults from '@/data/previous-results.json'
 
-export function Candidates({ candidates }: { candidates: Array<Candidate> }) {
-  const [isOpen, setIsOpen] = useState(candidates.length > 0)
+export function ConstituencySheet({
+  selectedConstituencyCode,
+  setSelectedConstituencyCode,
+}: {
+  selectedConstituencyCode: string | null
+  setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
+}) {
   const [activeTab, setActiveTab] = useState('2079')
+
+  const candidates =
+    selectedConstituencyCode !== null
+      ? previousResults.filter(
+          (candidate) =>
+            candidate.DistrictCd ===
+              Number(selectedConstituencyCode.split('-')[0]) &&
+            candidate.SCConstID === selectedConstituencyCode.split('-')[1],
+        )
+      : []
+
+  const [isOpen, setIsOpen] = useState(candidates.length > 0)
 
   useEffect(() => {
     setIsOpen(candidates.length > 0)
@@ -30,7 +48,16 @@ export function Candidates({ candidates }: { candidates: Array<Candidate> }) {
   )
 
   return (
-    <Sheet modal={false} open={isOpen} onOpenChange={setIsOpen}>
+    <Sheet
+      modal={false}
+      open={isOpen}
+      onOpenChange={(newOpen) => {
+        if (!newOpen) {
+          setSelectedConstituencyCode(null)
+        }
+        setIsOpen(newOpen)
+      }}
+    >
       <SheetContent
         className="overflow-y-auto pb-4"
         onInteractOutside={(e) => e.preventDefault()}

@@ -9,7 +9,8 @@ import type {
   MapRef,
 } from 'react-map-gl/maplibre'
 import type { HoverInfo } from '@/components/hover-popup'
-import { NEPAL_BOUNDS } from '@/data/constants'
+import { Label } from '@/components/ui/label'
+import { NEPAL_BOUNDS, winningPartiesSymbolIds } from '@/data/constants'
 import {
   constituenciesBorderLayer,
   constituenciesLayer,
@@ -22,10 +23,17 @@ import {
   provincesBorderLayer,
   provincesLayer,
 } from '@/data/layers'
-import previousResults from '@/data/previous-results.json'
-import { Candidates } from '@/components/constituency-sheet'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ConstituencySheet } from '@/components/constituency-sheet'
 import { DistrictSheet } from '@/components/district-sheet'
 import { HoverPopup } from '@/components/hover-popup'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import {
   getConstituencyInsights,
   getDistrictInsights,
@@ -48,21 +56,16 @@ function App() {
   >(null)
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
+  const [showPartySymbols, setShowPartySymbols] = useState(false)
+  const [adminLevel, setAdminLevel] = useState<
+    'province' | 'district' | 'constituency'
+  >('constituency')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
 
-  const loadSymbolsForDistrict = useCallback(async (districtCode: number) => {
+  const loadWinningPartiesSymbol = useCallback(async () => {
     if (!mapRef.current) return
-    // Get symbol IDs of winner parties in the selected district
-    const symbolIds = previousResults
-      .filter(
-        (candidate) =>
-          candidate.DistrictCd === districtCode &&
-          candidate.Remarks === 'Elected',
-      )
-      .map((candidate) => candidate.SymbolID)
-
     // Load only symbols that haven't been loaded yet
-    for (const symbolId of symbolIds) {
+    for (const symbolId of winningPartiesSymbolIds) {
       if (!mapRef.current.hasImage(`symbol-${symbolId}`)) {
         try {
           const loadedImage = await mapRef.current.loadImage(
@@ -75,12 +78,6 @@ function App() {
       }
     }
   }, [])
-
-  useEffect(() => {
-    if (selectedDistrictCode) {
-      loadSymbolsForDistrict(selectedDistrictCode)
-    }
-  }, [selectedDistrictCode, loadSymbolsForDistrict])
 
   useEffect(() => {
     registerPMTiles()
@@ -215,18 +212,37 @@ function App() {
     setHoverInfo(null)
   }, [hoveredFeature])
 
-  const candidates =
-    selectedConstituencyCode !== null
-      ? previousResults.filter(
-          (candidate) =>
-            candidate.DistrictCd ===
-              Number(selectedConstituencyCode.split('-')[0]) &&
-            candidate.SCConstID === selectedConstituencyCode.split('-')[1],
-        )
-      : []
-
   return (
     <div className="h-screen w-screen relative">
+      <div className="fixed top-4 left-4 bg-background border px-4 py-2 z-50">
+        <div className="flex gap-6">
+          <Select value={adminLevel} onValueChange={setAdminLevel}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Theme" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="district">Districts</SelectItem>
+              <SelectItem value="constituency">Constituencies</SelectItem>
+            </SelectContent>
+          </Select>
+          {adminLevel === 'constituency' && (
+            <div className="flex gap-2 items-center">
+              <Checkbox
+                id="show-party-symbols-checkbox"
+                name="show-party-symbols-checkbox"
+                checked={showPartySymbols}
+                onCheckedChange={(newChecked) => {
+                  console.log(newChecked)
+                  setShowPartySymbols(newChecked)
+                }}
+              />
+              <Label htmlFor="show-party-symbols-checkbox">
+                Show party symbols
+              </Label>
+            </div>
+          )}
+        </div>
+      </div>
       <Map
         ref={mapRef}
         initialViewState={{
@@ -237,6 +253,7 @@ function App() {
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         onClick={onClick}
+        onLoad={loadWinningPartiesSymbol}
       >
         <Source
           id="provinces"
@@ -260,42 +277,44 @@ function App() {
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
         </Source>
-        <Source
-          id="districts"
-          type="vector"
-          url="pmtiles:///tiles/nepal_admin.pmtiles"
-          promoteId={'DCODE'}
-        >
-          <Layer
-            {...districtsLayer}
-            source-layer="districts"
-            filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
-          />
-          <Layer
-            {...districtsBorderLayer}
-            source-layer="districts"
-            filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
-          />
-          <Layer
-            {...districtLabelLayer}
-            source-layer="districts"
-            filter={['==', ['get', 'STATE_C'], selectedProvinceCode]}
-          />
-        </Source>
-        <Source
-          id="constituencies"
-          type="vector"
-          url="pmtiles:///tiles/nepal_admin.pmtiles"
-          promoteId={'constituency_id'}
-        >
-          <Layer {...constituenciesLayer} source-layer="constituencies" />
-          <Layer {...constituenciesBorderLayer} source-layer="constituencies" />
-          <Layer {...constituencyLabelLayer} source-layer="constituencies" />
-          <Layer {...dominantPartyLayer} source-layer="constituencies" />
-        </Source>
+        {adminLevel === 'district' && (
+          <Source
+            id="districts"
+            type="vector"
+            url="pmtiles:///tiles/nepal_admin.pmtiles"
+            promoteId={'DCODE'}
+          >
+            <Layer {...districtsLayer} source-layer="districts" />
+            <Layer {...districtsBorderLayer} source-layer="districts" />
+            <Layer {...districtLabelLayer} source-layer="districts" />
+          </Source>
+        )}
+        {(adminLevel === 'constituency' || selectedDistrictCode) && (
+          <Source
+            id="constituencies"
+            type="vector"
+            url="pmtiles:///tiles/nepal_admin.pmtiles"
+            promoteId={'constituency_id'}
+          >
+            <Layer {...constituenciesLayer} source-layer="constituencies" />
+            <Layer
+              {...constituenciesBorderLayer}
+              source-layer="constituencies"
+            />
+            <Layer {...constituencyLabelLayer} source-layer="constituencies" />
+            {showPartySymbols && (
+              <Layer {...dominantPartyLayer} source-layer="constituencies" />
+            )}
+          </Source>
+        )}
         <HoverPopup hoverInfo={hoverInfo} />
       </Map>
-      {selectedConstituencyCode && <Candidates candidates={candidates} />}
+      {selectedConstituencyCode && (
+        <ConstituencySheet
+          selectedConstituencyCode={selectedConstituencyCode}
+          setSelectedConstituencyCode={setSelectedConstituencyCode}
+        />
+      )}
       {selectedDistrictCode && (
         <DistrictSheet districtCode={selectedDistrictCode || 0} />
       )}
