@@ -31,6 +31,7 @@ import {
   getDistrictInsights,
 } from '@/utils/election-insights'
 import { registerPMTiles } from '@/lib/pmtiles'
+import { Legend } from '@/components/legend'
 
 export const Route = createFileRoute('/')({ component: App })
 
@@ -298,6 +299,7 @@ function App() {
       {selectedDistrictCode && (
         <DistrictSheet districtCode={selectedDistrictCode || 0} />
       )}
+      <Legend />
     </div>
   )
 }

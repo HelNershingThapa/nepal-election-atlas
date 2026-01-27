@@ -3,6 +3,7 @@ import type {
   LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl'
+import { parties } from '@/data/constants'
 
 export const provincesLayer: FillLayerSpecification = {
   id: 'provinces',
@@ -97,17 +98,6 @@ export const districtLabelLayer: SymbolLayerSpecification = {
   },
 }
 
-// Party color map for winner coloring
-export const partyColorMap: Record<string | number, string> = {
-  1: '#17880f', // नेपाली काँग्रेस - Green
-  2: '#fa1b0e', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
-  3: '#a50e15', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
-  1020: '#ea580c', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
-  2278: '#F77FBE', // जनता समाजवादी पार्टी, नेपाल - Purple
-  2279: '#facd28', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
-  2445: 'rgb(0, 148, 218)', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
-}
-
 export const constituenciesLayer: FillLayerSpecification = {
   id: 'constituencies',
   type: 'fill',
@@ -120,19 +110,19 @@ export const constituenciesLayer: FillLayerSpecification = {
       ['!', ['has', 'dominantPartySymbolID']],
       '#cbd5e1',
       ['==', ['get', 'dominantPartySymbolID'], 1],
-      partyColorMap[1],
+      parties[1].color,
       ['==', ['get', 'dominantPartySymbolID'], 2],
-      partyColorMap[2],
+      parties[2].color,
       ['==', ['get', 'dominantPartySymbolID'], 3],
-      partyColorMap[3],
+      parties[3].color,
       ['==', ['get', 'dominantPartySymbolID'], 1020],
-      partyColorMap[1020],
+      parties[1020].color,
       ['==', ['get', 'dominantPartySymbolID'], 2278],
-      partyColorMap[2278],
+      parties[2278].color,
       ['==', ['get', 'dominantPartySymbolID'], 2279],
-      partyColorMap[2279],
+      parties[2279].color,
       ['==', ['get', 'dominantPartySymbolID'], 2445],
-      partyColorMap[2445],
+      parties[2445].color,
       '#a5b4fc', // default if no match
     ],
     'fill-opacity': [
