@@ -102,13 +102,13 @@ export const districtLabelLayer: SymbolLayerSpecification = {
 
 // Party color map for winner coloring
 export const partyColorMap: Record<string | number, string> = {
-  1: '#0057B7', // नेपाली काँग्रेस - Blue
+  1: '#008000', // नेपाली काँग्रेस - Green
   2: '#DC143C', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
   3: '#FF6B35', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
   1020: '#1B5E20', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
   2278: '#7B2CBF', // जनता समाजवादी पार्टी, नेपाल - Purple
   2279: '#F7941D', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
-  2445: '#00A19C', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
+  2445: 'rgb(0, 148, 218)', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
 }
 
 export const constituenciesLayer: FillLayerSpecification = {
@@ -120,19 +120,19 @@ export const constituenciesLayer: FillLayerSpecification = {
     'fill-color': [
       'case',
       // Winner party color mapping
-      ['==', ['feature-state', 'winner'], 1],
+      ['==', ['get', 'dominantPartySymbolID'], 1],
       partyColorMap[1],
-      ['==', ['feature-state', 'winner'], 2],
+      ['==', ['get', 'dominantPartySymbolID'], 2],
       partyColorMap[2],
-      ['==', ['feature-state', 'winner'], 3],
+      ['==', ['get', 'dominantPartySymbolID'], 3],
       partyColorMap[3],
-      ['==', ['feature-state', 'winner'], 1020],
+      ['==', ['get', 'dominantPartySymbolID'], 1020],
       partyColorMap[1020],
-      ['==', ['feature-state', 'winner'], 2278],
+      ['==', ['get', 'dominantPartySymbolID'], 2278],
       partyColorMap[2278],
-      ['==', ['feature-state', 'winner'], 2279],
+      ['==', ['get', 'dominantPartySymbolID'], 2279],
       partyColorMap[2279],
-      ['==', ['feature-state', 'winner'], 2445],
+      ['==', ['get', 'dominantPartySymbolID'], 2445],
       partyColorMap[2445],
       '#94a3b8', // default if no match
     ],
@@ -140,7 +140,7 @@ export const constituenciesLayer: FillLayerSpecification = {
       'case',
       ['boolean', ['feature-state', 'hover'], false],
       1,
-      0.7,
+      0.8,
     ],
   },
 }
@@ -162,7 +162,13 @@ export const constituencyLabelLayer: SymbolLayerSpecification = {
   type: 'symbol',
   source: 'constituencies',
   layout: {
-    'text-field': ['get', 'election_const'],
+    // Concatenate district name and Constituency code
+    'text-field': [
+      'concat',
+      ['get', 'DISTRICT'],
+      '-',
+      ['to-string', ['get', 'Constituency']],
+    ],
     'text-font': ['Arial Unicode MS Regular'],
     'text-size': 12,
     'text-anchor': 'center',
