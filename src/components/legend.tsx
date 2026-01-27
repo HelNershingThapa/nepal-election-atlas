@@ -4,9 +4,20 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { parties } from '@/data/constants'
+import { marginColors, parties } from '@/data/constants'
 
-export const Legend = () => {
+export const Legend = ({
+  colorMode,
+}: {
+  colorMode: 'party' | 'margin' | 'turnout'
+}) => {
+  const title =
+    colorMode === 'party'
+      ? 'Party Color Legend'
+      : colorMode === 'margin'
+        ? 'Victory Margin Legend'
+        : 'Voter Turnout Legend'
+
   return (
     <Accordion
       type="single"
@@ -15,20 +26,48 @@ export const Legend = () => {
       className="fixed left-4 bottom-4 border rounded-lg shadow-md px-4 bg-white"
     >
       <AccordionItem value="item-1">
-        <AccordionTrigger>पार्टी रंग</AccordionTrigger>
+        <AccordionTrigger>{title}</AccordionTrigger>
         <AccordionContent>
           <ul className="space-y-2">
-            {Object.entries(parties).map(([id, { color, name }]) => (
-              <li key={id} className="flex items-center gap-1.5">
-                <span
-                  className="size-5 rounded-[6px] inline-block border"
-                  style={{
-                    background: color,
-                  }}
-                />
-                <span className="text-sm">{name || id}</span>
-              </li>
-            ))}
+            {colorMode === 'party' &&
+              Object.entries(parties).map(([id, { color, name }]) => (
+                <li key={id} className="flex items-center gap-1.5">
+                  <span
+                    className="size-5 rounded-[6px] inline-block border"
+                    style={{
+                      background: color,
+                    }}
+                  />
+                  <span className="text-sm">{name || id}</span>
+                </li>
+              ))}
+            {colorMode === 'margin' && (
+              <>
+                <li className="flex items-center gap-1.5">
+                  <span
+                    className="size-5 rounded-[6px] inline-block border"
+                    style={{ background: marginColors.tight }}
+                  />
+                  <span className="text-sm">Highly competitive (&lt;5%)</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span
+                    className="size-5 rounded-[6px] inline-block border"
+                    style={{ background: marginColors.medium }}
+                  />
+                  <span className="text-sm">
+                    Moderately competitive (5–15%)
+                  </span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span
+                    className="size-5 rounded-[6px] inline-block border"
+                    style={{ background: marginColors.safe }}
+                  />
+                  <span className="text-sm">Safe seat (&gt;15%)</span>
+                </li>
+              </>
+            )}
           </ul>
         </AccordionContent>
       </AccordionItem>

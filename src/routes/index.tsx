@@ -9,16 +9,17 @@ import type {
   MapRef,
 } from 'react-map-gl/maplibre'
 import type { HoverInfo } from '@/components/hover-popup'
+import type { ColorMode } from '@/types/miscellaneous'
 import { Label } from '@/components/ui/label'
 import { NEPAL_BOUNDS, winningPartiesSymbolIds } from '@/data/constants'
 import {
   constituenciesBorderLayer,
-  constituenciesLayer,
   constituencyLabelLayer,
   districtLabelLayer,
   districtsBorderLayer,
   districtsLayer,
   dominantPartyLayer,
+  getConstituenciesLayer,
   provinceLabelLayer,
   provincesBorderLayer,
   provincesLayer,
@@ -60,7 +61,9 @@ function App() {
   const [adminLevel, setAdminLevel] = useState<
     'province' | 'district' | 'constituency'
   >('constituency')
+  const [colorMode, setColorMode] = useState<ColorMode>('margin')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
+  const [isMapLoaded, setIsMapLoaded] = useState(false)
 
   const loadWinningPartiesSymbol = useCallback(async () => {
     if (!mapRef.current) return
@@ -79,9 +82,40 @@ function App() {
     }
   }, [])
 
+  const setMarginFeatureStates = useCallback(() => {
+    if (!mapRef.current) return
+    const map = mapRef.current
+    const features = map.querySourceFeatures('constituencies', {
+      sourceLayer: 'constituencies',
+    })
+    features.forEach((feature) => {
+      const [dcode, constituencyId] = (feature.id! as string).split('-')
+      if (dcode && constituencyId) {
+        const insights = getConstituencyInsights(Number(dcode), constituencyId)
+        const marginPercentage = insights?.marginPercentage || 0
+        if ((feature.id != null && marginPercentage) || 0 != null) {
+          map.setFeatureState(
+            {
+              source: 'constituencies',
+              id: feature.id,
+              sourceLayer: 'constituencies',
+            },
+            { margin: marginPercentage },
+          )
+        }
+      }
+    })
+  }, [])
+
   useEffect(() => {
     registerPMTiles()
   }, [])
+
+  useEffect(() => {
+    if (isMapLoaded && colorMode === 'margin') {
+      setMarginFeatureStates()
+    }
+  }, [isMapLoaded, colorMode, setMarginFeatureStates])
 
   const onClick = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0]
@@ -212,6 +246,10 @@ function App() {
     setHoverInfo(null)
   }, [hoveredFeature])
 
+  const handleColorModeChange = (newColorMode: ColorMode) => {
+    setColorMode(newColorMode)
+  }
+
   return (
     <div className="h-screen w-screen relative">
       <div className="fixed top-4 left-4 bg-background border px-4 py-2 z-50">
@@ -225,7 +263,24 @@ function App() {
               <SelectItem value="constituency">Constituencies</SelectItem>
             </SelectContent>
           </Select>
-          {adminLevel === 'constituency' && (
+          <Select
+            value={colorMode}
+            onValueChange={(newColorMode) =>
+              handleColorModeChange(newColorMode as ColorMode)
+            }
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Mode" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="party">Dominant Party</SelectItem>
+              <SelectItem value="margin">Victory Margin</SelectItem>
+              <SelectItem value="turnout" disabled>
+                Voters Turnout
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          {adminLevel === 'constituency' && colorMode === 'party' && (
             <div className="flex gap-2 items-center">
               <Checkbox
                 id="show-party-symbols-checkbox"
@@ -247,13 +302,16 @@ function App() {
         ref={mapRef}
         initialViewState={{
           bounds: NEPAL_BOUNDS,
+          fitBoundsOptions: { padding: 40 },
         }}
-        maxBounds={NEPAL_BOUNDS}
         interactiveLayerIds={['provinces', 'districts', 'constituencies']}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         onClick={onClick}
-        onLoad={loadWinningPartiesSymbol}
+        onLoad={() => {
+          loadWinningPartiesSymbol()
+          setIsMapLoaded(true)
+        }}
       >
         <Source
           id="provinces"
@@ -296,7 +354,10 @@ function App() {
             url="pmtiles:///tiles/nepal_admin.pmtiles"
             promoteId={'constituency_id'}
           >
-            <Layer {...constituenciesLayer} source-layer="constituencies" />
+            <Layer
+              {...getConstituenciesLayer(colorMode)}
+              source-layer="constituencies"
+            />
             <Layer
               {...constituenciesBorderLayer}
               source-layer="constituencies"
@@ -318,7 +379,7 @@ function App() {
       {selectedDistrictCode && (
         <DistrictSheet districtCode={selectedDistrictCode || 0} />
       )}
-      <Legend />
+      <Legend colorMode={colorMode} />
     </div>
   )
 }

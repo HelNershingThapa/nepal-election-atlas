@@ -20,3 +20,10 @@ export const parties: Record<string, { name: string; color: string }> = {
 export const winningPartiesSymbolIds = [
   2, 1, 2279, 3, 2347, 2278, 2289, 92, 54, 1020, 2445, 12, 10, 2306,
 ]
+
+// Colors for competitiveness
+export const marginColors = {
+  tight: '#1e293b', // Highly competitive (dark)
+  medium: '#64748b', // Moderately competitive (medium)
+  safe: '#cbd5e1', // Safe seat (light)
+}

@@ -1,9 +1,11 @@
 import type {
+  DataDrivenPropertyValueSpecification,
   FillLayerSpecification,
   LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl'
-import { parties } from '@/data/constants'
+import type { ColorMode } from '@/types/miscellaneous'
+import { marginColors, parties } from '@/data/constants'
 
 export const provincesLayer: FillLayerSpecification = {
   id: 'provinces',
@@ -39,9 +41,14 @@ export const provinceLabelLayer: SymbolLayerSpecification = {
   source: 'provinces',
   layout: {
     'text-field': ['get', 'STATE_N'],
+    'text-font': ['Arial Unicode MS Regular'],
     'text-size': 12,
     'text-anchor': 'center',
     'text-justify': 'center',
+    'text-allow-overlap': true,
+    'text-ignore-placement': true,
+    'symbol-placement': 'line',
+    'symbol-spacing': 10000,
   },
   paint: {
     'text-color': '#ffffff',
@@ -98,15 +105,42 @@ export const districtLabelLayer: SymbolLayerSpecification = {
   },
 }
 
-export const constituenciesLayer: FillLayerSpecification = {
-  id: 'constituencies',
-  type: 'fill',
-  source: 'constituencies',
-  layout: {},
-  paint: {
-    'fill-color': [
+// Dynamic fill color for constituencies based on colorMode
+export const getConstituenciesLayer = (
+  colorMode: ColorMode = 'party',
+): FillLayerSpecification => {
+  let fillColorExpr: DataDrivenPropertyValueSpecification<string>
+  if (colorMode === 'margin') {
+    fillColorExpr = [
       'case',
-      // Only show color if dominantPartySymbolID exists (not null/undefined)
+      ['>', ['feature-state', 'margin'], 15],
+      marginColors.safe,
+      ['>=', ['feature-state', 'margin'], 5],
+      marginColors.medium,
+      ['>=', ['feature-state', 'margin'], 0.1],
+      marginColors.tight,
+      // Fallback
+      '#ffffff',
+    ]
+  } else if (colorMode === 'turnout') {
+    // Example: color by turnout (can be customized)
+    fillColorExpr = [
+      'interpolate',
+      ['linear'],
+      ['get', 'turnout'],
+      0,
+      '#f1f5f9',
+      50,
+      '#60a5fa',
+      70,
+      '#2563eb',
+      100,
+      '#1e293b',
+    ]
+  } else {
+    // Default: party color
+    fillColorExpr = [
+      'case',
       ['!', ['has', 'dominantPartySymbolID']],
       '#cbd5e1',
       ['==', ['get', 'dominantPartySymbolID'], 1],
@@ -124,14 +158,18 @@ export const constituenciesLayer: FillLayerSpecification = {
       ['==', ['get', 'dominantPartySymbolID'], 2445],
       parties[2445].color,
       '#a5b4fc', // default if no match
-    ],
-    'fill-opacity': [
-      'case',
-      ['boolean', ['feature-state', 'hover'], false],
-      1,
-      0.8,
-    ],
-  },
+    ]
+  }
+  return {
+    id: 'constituencies',
+    type: 'fill',
+    source: 'constituencies',
+    layout: {},
+    paint: {
+      'fill-color': fillColorExpr,
+      'fill-opacity': 1,
+    },
+  }
 }
 
 export const constituenciesBorderLayer: LineLayerSpecification = {
@@ -141,8 +179,12 @@ export const constituenciesBorderLayer: LineLayerSpecification = {
   layout: {},
   paint: {
     'line-color': '#475569',
-    'line-width': 1,
-    'line-opacity': 0.8,
+    'line-width': [
+      'case',
+      ['boolean', ['feature-state', 'hover'], false],
+      4,
+      2,
+    ],
   },
 }
 
@@ -162,6 +204,7 @@ export const constituencyLabelLayer: SymbolLayerSpecification = {
     'text-size': 12,
     'text-anchor': 'center',
     'text-allow-overlap': false,
+    'text-ignore-placement': false,
     'text-justify': 'center',
   },
   paint: {
