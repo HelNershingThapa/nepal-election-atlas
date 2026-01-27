@@ -53,6 +53,9 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
                 <div className="text-gray-800 font-medium">
                   {hoverInfo.insights.winner?.name || 'N/A'}
                 </div>
+                <div className="font-medium text-xs text-muted-foreground">
+                  {hoverInfo.insights.winner.party}
+                </div>
                 <div className="text-xs font-medium text-gray-700">
                   {hoverInfo.insights?.winner?.votes?.toLocaleString() || 0}{' '}
                   votes
@@ -71,6 +74,9 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
                     </div>
                     <div className="text-gray-800 font-medium">
                       {hoverInfo.insights.runnerUp.name}
+                    </div>
+                    <div className="text-muted-foreground text-xs font-medium">
+                      {hoverInfo.insights.runnerUp.party}
                     </div>
                     <div className="text-xs font-medium text-gray-700">
                       {hoverInfo.insights.runnerUp.votes?.toLocaleString() || 0}{' '}

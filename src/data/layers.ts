@@ -38,12 +38,9 @@ export const provinceLabelLayer: SymbolLayerSpecification = {
   source: 'provinces',
   layout: {
     'text-field': ['get', 'STATE_N'],
-    'text-font': ['Arial Unicode MS Regular'],
     'text-size': 12,
     'text-anchor': 'center',
     'text-justify': 'center',
-    'text-allow-overlap': true,
-    'text-ignore-placement': true,
   },
   paint: {
     'text-color': '#ffffff',
@@ -102,12 +99,12 @@ export const districtLabelLayer: SymbolLayerSpecification = {
 
 // Party color map for winner coloring
 export const partyColorMap: Record<string | number, string> = {
-  1: '#008000', // नेपाली काँग्रेस - Green
-  2: '#DC143C', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
-  3: '#FF6B35', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
-  1020: '#1B5E20', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
-  2278: '#7B2CBF', // जनता समाजवादी पार्टी, नेपाल - Purple
-  2279: '#F7941D', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
+  1: '#17880f', // नेपाली काँग्रेस - Green
+  2: '#fa1b0e', // नेपाल कम्युनिष्ट पार्टी (एमाले) - Crimson
+  3: '#a50e15', // नेपाल कम्युनिष्ट पार्टी (माओवादी केन्द्र) - Orange Red
+  1020: '#ea580c', // नेपाल कम्युनिष्ट पार्टी (एकिकृत समाजबादी) - Dark Green
+  2278: '#F77FBE', // जनता समाजवादी पार्टी, नेपाल - Purple
+  2279: '#facd28', // राष्ट्रिय प्रजातन्त्र पार्टी - Orange
   2445: 'rgb(0, 148, 218)', // राष्ट्रिय स्वतन्त्र पार्टी - Teal
 }
 
@@ -119,7 +116,9 @@ export const constituenciesLayer: FillLayerSpecification = {
   paint: {
     'fill-color': [
       'case',
-      // Winner party color mapping
+      // Only show color if dominantPartySymbolID exists (not null/undefined)
+      ['!', ['has', 'dominantPartySymbolID']],
+      '#cbd5e1',
       ['==', ['get', 'dominantPartySymbolID'], 1],
       partyColorMap[1],
       ['==', ['get', 'dominantPartySymbolID'], 2],
@@ -134,7 +133,7 @@ export const constituenciesLayer: FillLayerSpecification = {
       partyColorMap[2279],
       ['==', ['get', 'dominantPartySymbolID'], 2445],
       partyColorMap[2445],
-      '#94a3b8', // default if no match
+      '#a5b4fc', // default if no match
     ],
     'fill-opacity': [
       'case',
@@ -172,9 +171,8 @@ export const constituencyLabelLayer: SymbolLayerSpecification = {
     'text-font': ['Arial Unicode MS Regular'],
     'text-size': 12,
     'text-anchor': 'center',
+    'text-allow-overlap': false,
     'text-justify': 'center',
-    'text-allow-overlap': true,
-    'text-ignore-placement': true,
   },
   paint: {
     'text-color': '#ffffff',

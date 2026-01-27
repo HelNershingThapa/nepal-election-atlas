@@ -5,12 +5,13 @@ export interface ElectionInsights {
     name: string
     party: string
     votes: number
-    symbol: string
+    symbolId: number
   }
   runnerUp: {
     name: string
     party: string
     votes: number
+    symbolId: string
   }
   margin: number
   marginPercentage: number
@@ -53,15 +54,16 @@ export function getConstituencyInsights(
       name: winner.CandidateName,
       party: winner.PoliticalPartyName,
       votes: winner.TotalVoteReceived,
-      symbol: winner.SymbolName || '',
+      symbolId: winner.SymbolID || 0,
     },
     runnerUp: runnerUp
       ? {
           name: runnerUp.CandidateName,
           party: runnerUp.PoliticalPartyName,
           votes: runnerUp.TotalVoteReceived,
+          symbolId: runnerUp.SymbolID || 0,
         }
-      : { name: 'N/A', party: 'N/A', votes: 0 },
+      : { name: 'N/A', party: 'N/A', votes: 0, symbolId: 0 },
     margin,
     marginPercentage,
     totalCandidates: constituencyResults.length,
@@ -128,20 +130,25 @@ export function getDistrictInsights(
     (winner) => winner.PoliticalPartyName === winnerParty.party,
   )
 
+  const representativeRunnerUp = constituencyWinners.find(
+    (winner) => winner.PoliticalPartyName === runnerUpParty?.party,
+  )
+
   return {
     winner: {
       name: `${winnerParty.party} (Won ${sortedParties.filter((p) => p.party === winnerParty.party).length} seats)`,
       party: winnerParty.party,
       votes: winnerParty.votes,
-      symbol: representativeWinner?.SymbolName || '',
+      symbolId: representativeWinner?.SymbolID || 0,
     },
     runnerUp: runnerUpParty
       ? {
           name: `${runnerUpParty.party} (${sortedParties.filter((p) => p.party === runnerUpParty.party).length} seats)`,
           party: runnerUpParty.party,
           votes: runnerUpParty.votes,
+          symbolId: representativeRunnerUp?.SymbolID || 0,
         }
-      : { name: 'N/A', party: 'N/A', votes: 0 },
+      : { name: 'N/A', party: 'N/A', votes: 0, symbolId: 0 },
     margin,
     marginPercentage,
     totalCandidates: districtResults.length,

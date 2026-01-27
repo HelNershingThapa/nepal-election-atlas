@@ -104,6 +104,7 @@ function App() {
           setSelectedConstituencyCode(feature.id as string)
           break
       }
+      if (feature.source === 'constituencies') return
       if (feature.source !== 'provinces') {
         mapRef.current?.fitBounds(
           [
@@ -172,7 +173,7 @@ function App() {
             feature.properties.DISTRICT ||
             `District ${feature.properties.DCODE}`
           featureType = 'District'
-          insights = getDistrictInsights(Number(feature.properties.DCODE))
+          insights = getDistrictInsights(feature.properties.DCODE)
           break
         case 'constituencies':
           featureName =
@@ -180,7 +181,7 @@ function App() {
             `Constituency ${feature.properties.Constituency_ID}`
           featureType = 'Constituency'
           insights = getConstituencyInsights(
-            Number(feature.properties.DCODE),
+            feature.properties.DCODE,
             feature.properties.Constituency_ID?.toString() ||
               feature.properties.Constituency?.toString() ||
               '0',
@@ -217,7 +218,8 @@ function App() {
     selectedConstituencyCode !== null
       ? previousResults.filter(
           (candidate) =>
-            candidate.DistrictCd === selectedDistrictCode &&
+            candidate.DistrictCd ===
+              Number(selectedConstituencyCode.split('-')[0]) &&
             candidate.SCConstID === selectedConstituencyCode.split('-')[1],
         )
       : []
@@ -285,26 +287,10 @@ function App() {
           url="pmtiles:///tiles/nepal_admin.pmtiles"
           promoteId={'constituency_id'}
         >
-          <Layer
-            {...constituenciesLayer}
-            source-layer="constituencies"
-            filter={['==', ['get', 'DCODE'], selectedDistrictCode]}
-          />
-          <Layer
-            {...constituenciesBorderLayer}
-            source-layer="constituencies"
-            filter={['==', ['get', 'DCODE'], selectedDistrictCode]}
-          />
-          <Layer
-            {...constituencyLabelLayer}
-            source-layer="constituencies"
-            filter={['==', ['get', 'DCODE'], selectedDistrictCode]}
-          />
-          <Layer
-            {...dominantPartyLayer}
-            source-layer="constituencies"
-            filter={['==', ['get', 'DCODE'], selectedDistrictCode]}
-          />
+          <Layer {...constituenciesLayer} source-layer="constituencies" />
+          <Layer {...constituenciesBorderLayer} source-layer="constituencies" />
+          <Layer {...constituencyLabelLayer} source-layer="constituencies" />
+          <Layer {...dominantPartyLayer} source-layer="constituencies" />
         </Source>
         <HoverPopup hoverInfo={hoverInfo} />
       </Map>
