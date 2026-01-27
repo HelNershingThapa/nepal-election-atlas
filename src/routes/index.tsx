@@ -189,8 +189,6 @@ function App() {
       }
 
       setHoverInfo({
-        longitude: e.lngLat.lng,
-        latitude: e.lngLat.lat,
         featureName,
         featureType,
         insights,

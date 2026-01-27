@@ -1,8 +1,8 @@
 import { Popup } from 'react-map-gl/maplibre'
+import { useEffect, useRef } from 'react'
+import { SymbolImage } from '@/components/symbol-image'
 
 export interface HoverInfo {
-  longitude: number
-  latitude: number
   featureName: string
   featureType: string
   insights?: any
@@ -13,20 +13,27 @@ interface HoverPopupProps {
 }
 
 export function HoverPopup({ hoverInfo }: HoverPopupProps) {
+  const popupRef = useRef<maplibregl.Popup>(null)
+
+  // Don't set popup position to make use of trackPointer
+  useEffect(() => {
+    popupRef.current?.trackPointer()
+  }, [popupRef.current])
+
   if (!hoverInfo) return null
 
   return (
     <Popup
-      longitude={hoverInfo.longitude}
-      latitude={hoverInfo.latitude}
+      ref={popupRef}
+      longitude={0}
+      latitude={0}
       offset={[0, -15] as [number, number]}
       closeButton={false}
       closeOnClick={false}
       className="election-popup"
       anchor="bottom"
-      maxWidth="280px"
     >
-      <div className="bg-white rounded-lg shadow-xl border border-gray-200 p-3 text-sm">
+      <div className="bg-white w-70 rounded-xl shadow-xl border border-gray-200 p-3 text-sm">
         <div className="font-bold text-gray-900 mb-2 border-b border-gray-100 pb-2">
           {hoverInfo.featureType === 'Constituency'
             ? `${hoverInfo.insights?.districtName || 'Unknown District'} - ${hoverInfo.featureName}`
@@ -36,16 +43,15 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
         {hoverInfo.insights ? (
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
-              <span className="text-green-600">🏆</span>
+              <SymbolImage
+                symbolId={hoverInfo.insights.winner?.symbolId || ''}
+              />
               <div className="flex-1">
-                <div className="font-semibold text-green-700 text-xs">
-                  Winner
+                <div className="font-semibold text-green-600 text-[10px] uppercase">
+                  <span className="text-[9px]">🏆&nbsp;</span>Winner
                 </div>
                 <div className="text-gray-800 font-medium">
                   {hoverInfo.insights.winner?.name || 'N/A'}
-                </div>
-                <div className="text-xs text-gray-600">
-                  {hoverInfo.insights.winner?.party || 'N/A'}
                 </div>
                 <div className="text-xs font-medium text-gray-700">
                   {hoverInfo.insights?.winner?.votes?.toLocaleString() || 0}{' '}
@@ -53,20 +59,18 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
                 </div>
               </div>
             </div>
-
             {hoverInfo.insights.runnerUp?.name &&
               hoverInfo.insights.runnerUp.name !== 'N/A' && (
                 <div className="flex items-center space-x-2">
-                  <span className="text-blue-600">🥈</span>
+                  <SymbolImage
+                    symbolId={hoverInfo.insights.runnerUp?.symbolId || ''}
+                  />
                   <div className="flex-1">
-                    <div className="font-semibold text-blue-700 text-xs">
-                      Runner-up
+                    <div className="font-semibold text-blue-700 uppercase text-[10px]">
+                      <span className="text-[9px]">🥈&nbsp;</span>Runner-up
                     </div>
                     <div className="text-gray-800 font-medium">
                       {hoverInfo.insights.runnerUp.name}
-                    </div>
-                    <div className="text-xs text-gray-600">
-                      {hoverInfo.insights.runnerUp.party}
                     </div>
                     <div className="text-xs font-medium text-gray-700">
                       {hoverInfo.insights.runnerUp.votes?.toLocaleString() || 0}{' '}
