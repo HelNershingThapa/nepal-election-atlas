@@ -61,7 +61,7 @@ function App() {
   const [adminLevel, setAdminLevel] = useState<
     'province' | 'district' | 'constituency'
   >('constituency')
-  const [colorMode, setColorMode] = useState<ColorMode>('margin')
+  const [colorMode, setColorMode] = useState<ColorMode>('party')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
