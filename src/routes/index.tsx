@@ -58,6 +58,7 @@ function App() {
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
   const [showPartySymbols, setShowPartySymbols] = useState(false)
+  const [showLabels, setShowLabels] = useState(true)
   const [adminLevel, setAdminLevel] = useState<
     'province' | 'district' | 'constituency'
   >('constituency')
@@ -253,7 +254,7 @@ function App() {
   return (
     <div className="h-screen w-screen relative">
       <div className="fixed top-4 left-4 bg-background border px-4 py-2 z-50">
-        <div className="flex gap-6">
+        <div className="flex gap-6 items-center">
           <div className="flex flex-col gap-2">
             <Label>Admin Level</Label>
             <Select value={adminLevel} onValueChange={setAdminLevel}>
@@ -286,21 +287,34 @@ function App() {
               </SelectContent>
             </Select>
           </div>
-          {adminLevel === 'constituency' && colorMode === 'party' && (
-            <div className="flex gap-2 items-center">
+          <div className="flex flex-col gap-2">
+            {adminLevel === 'constituency' && colorMode === 'party' && (
+              <div className="flex gap-1.5 items-center">
+                <Checkbox
+                  id="show-party-symbols-checkbox"
+                  name="show-party-symbols-checkbox"
+                  checked={showPartySymbols}
+                  onCheckedChange={(newChecked) => {
+                    setShowPartySymbols(newChecked)
+                  }}
+                />
+                <Label htmlFor="show-party-symbols-checkbox">
+                  Show party symbols
+                </Label>
+              </div>
+            )}
+            <div className="flex gap-1.5 items-center">
               <Checkbox
-                id="show-party-symbols-checkbox"
-                name="show-party-symbols-checkbox"
-                checked={showPartySymbols}
+                id="show-labels-checkbox"
+                name="show-labels-checkbox"
+                checked={showLabels}
                 onCheckedChange={(newChecked) => {
-                  setShowPartySymbols(newChecked)
+                  setShowLabels(newChecked)
                 }}
               />
-              <Label htmlFor="show-party-symbols-checkbox">
-                Show party symbols
-              </Label>
+              <Label htmlFor="show-labels-checkbox">Show labels</Label>
             </div>
-          )}
+          </div>
         </div>
       </div>
       <Map
@@ -334,11 +348,13 @@ function App() {
             source-layer="provinces"
             filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
           />
-          <Layer
-            {...provinceLabelLayer}
-            source-layer="provinces"
-            filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-          />
+          {showLabels && (
+            <Layer
+              {...provinceLabelLayer}
+              source-layer="provinces"
+              filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+            />
+          )}
         </Source>
         {adminLevel === 'district' && (
           <Source
@@ -349,7 +365,9 @@ function App() {
           >
             <Layer {...districtsLayer} source-layer="districts" />
             <Layer {...districtsBorderLayer} source-layer="districts" />
-            <Layer {...districtLabelLayer} source-layer="districts" />
+            {showLabels && (
+              <Layer {...districtLabelLayer} source-layer="districts" />
+            )}
           </Source>
         )}
         {(adminLevel === 'constituency' || selectedDistrictCode) && (
@@ -367,7 +385,12 @@ function App() {
               {...constituenciesBorderLayer}
               source-layer="constituencies"
             />
-            <Layer {...constituencyLabelLayer} source-layer="constituencies" />
+            {showLabels && (
+              <Layer
+                {...constituencyLabelLayer}
+                source-layer="constituencies"
+              />
+            )}
             {showPartySymbols && (
               <Layer {...dominantPartyLayer} source-layer="constituencies" />
             )}
