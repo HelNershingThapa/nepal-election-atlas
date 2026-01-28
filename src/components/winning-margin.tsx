@@ -23,10 +23,10 @@ export const WinningMargin = ({
   // >20%: Landslide, 10-20%: Comfortable, 5-10%: Marginal, <5%: Nail-biter
   let scale = ''
   const percent = Math.abs(Number(percentMargin))
-  if (percent > 20) scale = 'Landslide'
-  else if (percent > 10) scale = 'Comfortable'
-  else if (percent > 5) scale = 'Competitive'
-  else if (percent > 2) scale = 'Marginal'
+  if (percent > 20) scale = '🗳️ Landslide'
+  else if (percent > 10) scale = '😌 Comfortable'
+  else if (percent > 5) scale = '⚔️ Competitive'
+  else if (percent > 2) scale = '⚖️ Marginal'
   else scale = '🔥 Nail-biter'
 
   const percentile = computeMarginPercentile(Number(percentMargin))
@@ -62,13 +62,13 @@ export const WinningMargin = ({
 
   return (
     <div className="mb-4">
-      <Label className="font-semibold text-base mb-1">
-        Winning Margin Analysis
-      </Label>
+      <div className="flex gap-2 justify-between items-center">
+        <Label className="font-semibold text-base">Victory Margin</Label>
+        <span className="inline-block px-2 py-1 bg-gray-200 text-xs font-semibold rounded-full">
+          {scale}
+        </span>
+      </div>
       <Separator className="my-2" />
-      <span className="inline-block px-2 py-1 bg-gray-200 text-xs font-semibold rounded-full">
-        {scale}
-      </span>
       <div className="space-y-1">
         <div>
           <span className="font-medium">Absolute votes:</span>{' '}

@@ -254,32 +254,38 @@ function App() {
     <div className="h-screen w-screen relative">
       <div className="fixed top-4 left-4 bg-background border px-4 py-2 z-50">
         <div className="flex gap-6">
-          <Select value={adminLevel} onValueChange={setAdminLevel}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Theme" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="district">Districts</SelectItem>
-              <SelectItem value="constituency">Constituencies</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select
-            value={colorMode}
-            onValueChange={(newColorMode) =>
-              handleColorModeChange(newColorMode as ColorMode)
-            }
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Mode" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="party">Dominant Party</SelectItem>
-              <SelectItem value="margin">Victory Margin</SelectItem>
-              <SelectItem value="turnout" disabled>
-                Voters Turnout
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex flex-col gap-2">
+            <Label>Admin Level</Label>
+            <Select value={adminLevel} onValueChange={setAdminLevel}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Theme" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="district">Districts</SelectItem>
+                <SelectItem value="constituency">Constituencies</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label>Map Color Mode</Label>
+            <Select
+              value={colorMode}
+              onValueChange={(newColorMode) =>
+                handleColorModeChange(newColorMode as ColorMode)
+              }
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Mode" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="party">Dominant Party</SelectItem>
+                <SelectItem value="margin">Victory Margin</SelectItem>
+                <SelectItem value="turnout" disabled>
+                  Voters Turnout
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {adminLevel === 'constituency' && colorMode === 'party' && (
             <div className="flex gap-2 items-center">
               <Checkbox
