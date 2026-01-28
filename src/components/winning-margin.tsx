@@ -68,17 +68,27 @@ export const WinningMargin = ({
           {scale}
         </span>
       </div>
-      <Separator className="my-2" />
-      <div className="space-y-1">
-        <div>
-          <span className="font-medium">Absolute votes:</span>{' '}
-          {absMargin.toLocaleString()}
+      <Separator className="my-2 mb-4" />
+      <div className="flex gap-16">
+        <div className="flex flex-col">
+          <span className="font-semibold uppercase text-xs text-muted-foreground tracking-tight">
+            Percentage
+          </span>{' '}
+          <span className="text-4xl font-medium">
+            {percentMargin}
+            <span className="text-sm font-medium">%</span>
+          </span>
         </div>
-        <div>
-          <span className="font-medium">Percentage:</span> {percentMargin}%
+        <div className="flex flex-col">
+          <span className="font-semibold uppercase text-xs text-muted-foreground tracking-tight">
+            Absolute votes
+          </span>{' '}
+          <span className="text-4xl font-medium">
+            {absMargin.toLocaleString()}
+          </span>
         </div>
-        <div className="italic text-gray-500 text-sm mt-1">{contextual}</div>
       </div>
+      <div className="italic text-gray-600 text-sm mt-2">{contextual}</div>
     </div>
   )
 }

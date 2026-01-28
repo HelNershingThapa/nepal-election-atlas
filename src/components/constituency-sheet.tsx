@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Drawer } from 'vaul'
 import type { Dispatch, SetStateAction } from 'react'
-import type { Candidate } from '@/types/results'
+import type { Candidate2079, Candidate2082 } from '@/types/results'
 import { TopVotesChart } from '@/components/votes-count-chart'
 import { Label } from '@/components/ui/label'
 import {
@@ -16,8 +16,14 @@ import candidates2082 from '@/data/candidates-2082.json'
 import previousResults from '@/data/previous-results.json'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { WinningMargin } from '@/components/winning-margin'
-import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import { cn } from '@/lib/utils'
 
 export function ConstituencySheet({
   selectedConstituencyCode,
@@ -64,11 +70,11 @@ export function ConstituencySheet({
       <WinningMargin candidates={candidates2079} />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="2079">2079 Results</TabsTrigger>
-          <TabsTrigger value="2082">2082 Candidates</TabsTrigger>
+          <TabsTrigger value="2079">Election 2079</TabsTrigger>
+          <TabsTrigger value="2082">Candidates 2082</TabsTrigger>
         </TabsList>
         <TabsContent value="2079" className="mt-4">
-          <div className="flex flex-col gap-4 px-0 pb-6">
+          <Accordion type="multiple">
             {candidates2079
               .sort(
                 (a, b) =>
@@ -82,7 +88,7 @@ export function ConstituencySheet({
                   setActiveTab={setActiveTab}
                 />
               ))}
-          </div>
+          </Accordion>
         </TabsContent>
         <TabsContent value="2082" className="mt-4">
           <div className="flex flex-col gap-4 px-0 pb-6">
@@ -91,14 +97,16 @@ export function ConstituencySheet({
                 No candidates registered for 2082.
               </div>
             ) : (
-              candidates2082ForConstituency.map((candidate2082) => (
-                <CandidateCard2082
-                  key={candidate2082.CandidateID}
-                  candidate={candidate2082}
-                  setSelectedConstituencyCode={setSelectedConstituencyCode}
-                  setActiveTab={setActiveTab}
-                />
-              ))
+              <Accordion type="multiple">
+                {candidates2082ForConstituency.map((candidate2082) => (
+                  <CandidateCard2082
+                    key={candidate2082.CandidateID}
+                    candidate={candidate2082}
+                    setSelectedConstituencyCode={setSelectedConstituencyCode}
+                    setActiveTab={setActiveTab}
+                  />
+                ))}
+              </Accordion>
             )}
           </div>
         </TabsContent>
@@ -152,12 +160,12 @@ export function ConstituencySheet({
       }}
     >
       <SheetContent
-        className={'overflow-y-auto pb-4'}
+        className={'overflow-y-auto pb-4 sm:max-w-111'}
         onInteractOutside={(e) => e.preventDefault()}
       >
-        <SheetHeader>
-          <SheetTitle className="text-lg">
-            Constituency {districtName}-{constituencyId}
+        <SheetHeader className="border-b sticky top-0 bg-background z-5">
+          <SheetTitle className="text-2xl">
+            {districtName}-{constituencyId}
           </SheetTitle>
           <SheetDescription className="sr-only">
             List of candidates
@@ -174,7 +182,7 @@ const CandidateCard2082 = ({
   setSelectedConstituencyCode,
   setActiveTab,
 }: {
-  candidate: Candidate
+  candidate: Candidate2082
   setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
   setActiveTab: Dispatch<SetStateAction<string>>
 }) => {
@@ -195,63 +203,78 @@ const CandidateCard2082 = ({
   }
 
   return (
-    <div className="p-3 rounded-lg border bg-gray-50 border-gray-200">
-      <div className="flex items-start mb-2 gap-2">
-        <img
-          src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-          alt={candidate.CandidateName}
-          className="w-16 h-16 object-cover rounded-lg"
-        />
-        <h4 className="font-semibold text-gray-900">
-          {candidate.CandidateName}
-        </h4>
-        {/* <img
-                        src={`https://result.election.gov.np/Images/Symbols/${candidate.SYMBOLCODE}.jpg`}
-                        className="size-8 object-contain rounded-lg"
-                        alt={candidate.SymbolName}
-                      /> */}
-      </div>
-      <div className="text-sm text-gray-600 space-y-1">
-        <p>
-          <span className="font-medium">Party:</span>{' '}
-          {candidate.PoliticalPartyName}
-        </p>
-        <p>
-          <span className="font-medium">Age:</span> {candidate.AGE_YR} (
-          {candidate.Gender})
-        </p>
-        <p>
-          <span className="font-medium">Education:</span>{' '}
-          {candidate.QUALIFICATION}
-        </p>
-        {candidate.FATHER_NAME && (
+    <AccordionItem
+      className={cn('border-b-0 rounded-lg')}
+      key={candidate.CandidateID}
+      value={String(candidate.CandidateID)}
+    >
+      <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
+        <div className="flex flex-col w-full">
+          <div className="flex items-start gap-2">
+            <img
+              src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
+              alt={candidate.CandidateName}
+              className="size-14 object-cover rounded-lg"
+            />
+            <div className="flex-1 flex justify-between items-center gap-2">
+              <div className="flex flex-col flex-1">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-medium text-gray-900 text-base">
+                    {candidate.CandidateName}
+                  </h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {candidate.PoliticalPartyName}
+                </p>
+              </div>
+            </div>
+          </div>
+          {candidacy2079 && (
+            <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
+              <Button
+                onClick={handleCandidacyClick}
+                variant="link"
+                className="p-0 leading-none h-auto"
+              >
+                {candidacy2079.DistrictName}-{candidacy2079.SCConstID}
+              </Button>
+              <span className="font-medium text-sm">
+                &nbsp;Candidate for 2079
+              </span>
+            </div>
+          )}
+        </div>
+      </AccordionTrigger>
+      <AccordionContent>
+        <div className="text-sm text-gray-600 space-y-1">
           <p>
-            <span className="font-medium">Father:</span> {candidate.FATHER_NAME}
+            <span className="font-medium">Age:</span> {candidate.AGE_YR} (
+            {candidate.Gender})
           </p>
-        )}
-        {candidate.ADDRESS && (
           <p>
-            <span className="font-medium">Address:</span> {candidate.ADDRESS}
+            <span className="font-medium">Education:</span>
+            {candidate.QUALIFICATION}
           </p>
-        )}
-      </div>
-      {candidacy2079 && (
-        <>
-          <Separator className="my-2" />
-          <Button
-            onClick={handleCandidacyClick}
-            variant="link"
-            className="p-0 leading-none h-auto"
-          >
-            {candidacy2079.DistrictName}-{candidacy2079.SCConstID}
-          </Button>
-          <span className="font-medium text-sm">
-            &nbsp;{candidacy2079.Remarks === 'Elected' ? 'Winner' : 'Candidate'}{' '}
-            for 2079
-          </span>
-        </>
-      )}
-    </div>
+          {candidate.FATHER_NAME && (
+            <p>
+              <span className="font-medium">Father:</span>
+              {candidate.FATHER_NAME}
+            </p>
+          )}
+          {candidate.SPOUCE_NAME && (
+            <p>
+              <span className="font-medium">Spouse:</span>
+              {candidate.SPOUCE_NAME}
+            </p>
+          )}
+          {candidate.ADDRESS && (
+            <p>
+              <span className="font-medium">Address:</span> {candidate.ADDRESS}
+            </p>
+          )}
+        </div>
+      </AccordionContent>
+    </AccordionItem>
   )
 }
 
@@ -260,7 +283,7 @@ const CandidateCard2079 = ({
   setSelectedConstituencyCode,
   setActiveTab,
 }: {
-  candidate: Candidate
+  candidate: Candidate2079
   setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
   setActiveTab: Dispatch<SetStateAction<string>>
 }) => {
@@ -268,7 +291,7 @@ const CandidateCard2079 = ({
   const candidacy2082 = candidates2082.find(
     (candidate2082) =>
       candidate2082.CandidateName === candidate.CandidateName &&
-      candidate2082.SPOUCE_NAME === candidate.SPOUCE_NAME &&
+      candidate2082.FATHER_NAME === candidate.FATHER_NAME &&
       candidate2082.CTZDIST === candidate.CTZDIST,
   )
 
@@ -281,78 +304,94 @@ const CandidateCard2079 = ({
   }
 
   return (
-    <div
-      className={`p-3 rounded-lg border ${
-        candidate.Remarks === 'Elected'
-          ? 'bg-green-50 border-green-200'
-          : 'bg-gray-50 border-gray-200'
-      }`}
-    >
-      <div className="flex items-start mb-2 gap-2">
-        <img
-          src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-          alt={candidate.CandidateName}
-          className="w-16 h-16 object-cover rounded-lg"
-        />
-        <h4 className="font-semibold text-gray-900">
-          {candidate.CandidateName}
-        </h4>
-        <img
-          src={`https://result.election.gov.np/Images/Symbols/${candidate.SymbolID}.jpg`}
-          className="size-8 object-contain rounded-lg"
-        />
-        {candidate.Remarks === 'Elected' && (
-          <span className="text-xs bg-green-600 text-white px-2 py-1 rounded-full">
-            Elected
-          </span>
-        )}
-      </div>
-      <div className="text-sm text-gray-600 space-y-1">
-        <p>
-          <span className="font-medium">Party:</span>{' '}
-          {candidate.PoliticalPartyName}
-        </p>
-        <p>
-          <span className="font-medium">Age:</span> {candidate.Age} (
-          {candidate.Gender})
-        </p>
-        <p>
-          <span className="font-medium">Votes:</span>{' '}
-          {candidate.TotalVoteReceived.toLocaleString()}
-        </p>
-        <p>
-          <span className="font-medium">Education:</span>{' '}
-          {candidate.QUALIFICATION}
-        </p>
-        {candidate.FATHER_NAME && (
-          <p>
-            <span className="font-medium">Father:</span> {candidate.FATHER_NAME}
-          </p>
-        )}
-        {candidate.SPOUCE_NAME && (
-          <p>
-            <span className="font-medium">Spouse:</span> {candidate.SPOUCE_NAME}
-          </p>
-        )}
-        {candidate.ADDRESS && (
-          <p>
-            <span className="font-medium">Address:</span> {candidate.ADDRESS}
-          </p>
-        )}
-      </div>
-      {candidacy2082 && (
-        <>
-          <Separator className="my-2" />
-          <Button
-            onClick={handleCandidacyClick}
-            variant="link"
-            className="p-0 leading-none h-auto"
-          >
-            {candidacy2082.DistrictName}-{candidacy2082.SCConstID}
-          </Button>
-          <span className="font-medium text-sm">&nbsp;Candidate for 2082</span>
-        </>
+    <AccordionItem
+      className={cn(
+        'border-b-0 rounded-lg',
+        candidate.Remarks === 'Elected' && 'bg-green-50 border-green-200',
       )}
-    </div>
+      key={candidate.CandidateID}
+      value={String(candidate.CandidateID)}
+    >
+      <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
+        <div className="flex flex-col w-full">
+          <div className="flex items-start gap-2">
+            <img
+              src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
+              alt={candidate.CandidateName}
+              className="size-14 object-cover rounded-lg"
+            />
+            <div className="flex-1 flex justify-between items-center gap-2">
+              <div className="flex flex-col flex-1">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-medium text-gray-900 text-base">
+                    {candidate.CandidateName}
+                  </h4>
+                  {candidate.Remarks === 'Elected' && (
+                    <span className="text-xs self-start bg-green-600 text-white px-2 py-1 rounded-full">
+                      Elected
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {candidate.PoliticalPartyName}
+                </p>
+              </div>
+              <div className="flex gap-6">
+                <span className="text-xl">
+                  {candidate.TotalVoteReceived.toLocaleString()}
+                </span>
+                <img
+                  src={`https://result.election.gov.np/Images/Symbols/${candidate.SymbolID}.jpg`}
+                  className="size-8 object-contain rounded-lg"
+                />
+              </div>
+            </div>
+          </div>
+          {candidacy2082 && (
+            <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
+              <Button
+                onClick={handleCandidacyClick}
+                variant="link"
+                className="p-0 leading-none h-auto"
+              >
+                {candidacy2082.DistrictName}-{candidacy2082.SCConstID}
+              </Button>
+              <span className="font-medium text-sm">
+                &nbsp;Candidate for 2082
+              </span>
+            </div>
+          )}
+        </div>
+      </AccordionTrigger>
+      <AccordionContent>
+        <div className="text-sm text-gray-600 space-y-1">
+          <p>
+            <span className="font-medium">Age:</span> {candidate.Age} (
+            {candidate.Gender})
+          </p>
+          <p>
+            <span className="font-medium">Education:</span>{' '}
+            {candidate.QUALIFICATION}
+          </p>
+          {candidate.FATHER_NAME && (
+            <p>
+              <span className="font-medium">Father:</span>{' '}
+              {candidate.FATHER_NAME}
+            </p>
+          )}
+          {candidate.SPOUCE_NAME && (
+            <p>
+              <span className="font-medium">Spouse:</span>{' '}
+              {candidate.SPOUCE_NAME}
+            </p>
+          )}
+          {candidate.ADDRESS && (
+            <p>
+              <span className="font-medium">Address:</span> {candidate.ADDRESS}
+            </p>
+          )}
+        </div>
+      </AccordionContent>
+    </AccordionItem>
   )
 }
