@@ -1,4 +1,5 @@
 import previousResults from '@/data/previous-results.json'
+import winningMargins2079 from '@/data/margin-percentage-2079.json'
 
 export interface ElectionInsights {
   winner: {
@@ -154,4 +155,14 @@ export function getDistrictInsights(
     totalCandidates: districtResults.length,
     totalVotes,
   }
+}
+
+export function computeMarginPercentile(currentMarginPct: number): number {
+  const allMargins = winningMargins2079.map((m) => m.margin)
+  const validMargins = allMargins.filter(
+    (m) => typeof m === 'number' && !isNaN(m),
+  )
+  const greaterCount = validMargins.filter((m) => m > currentMarginPct).length
+
+  return Math.round((greaterCount / validMargins.length) * 100)
 }

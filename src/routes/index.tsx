@@ -93,7 +93,7 @@ function App() {
       if (dcode && constituencyId) {
         const insights = getConstituencyInsights(Number(dcode), constituencyId)
         const marginPercentage = insights?.marginPercentage || 0
-        if ((feature.id != null && marginPercentage) || 0 != null) {
+        if (feature.id != null && marginPercentage) {
           map.setFeatureState(
             {
               source: 'constituencies',
@@ -287,7 +287,6 @@ function App() {
                 name="show-party-symbols-checkbox"
                 checked={showPartySymbols}
                 onCheckedChange={(newChecked) => {
-                  console.log(newChecked)
                   setShowPartySymbols(newChecked)
                 }}
               />
