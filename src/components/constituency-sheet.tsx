@@ -194,7 +194,7 @@ const CandidateCard2082 = ({
   const candidacy2079 = previousResults.find(
     (candidate2079) =>
       candidate2079.CandidateName === candidate.CandidateName &&
-      candidate2079.SPOUCE_NAME === candidate.SPOUCE_NAME &&
+      candidate2079.FATHER_NAME === candidate.FATHER_NAME &&
       candidate2079.CTZDIST === candidate.CTZDIST,
   )
 
@@ -243,7 +243,9 @@ const CandidateCard2082 = ({
                 {candidacy2079.DistrictName}-{candidacy2079.SCConstID}
               </Button>
               <span className="font-medium text-sm">
-                &nbsp;Candidate for 2079
+                &nbsp;
+                {candidacy2079.Remarks === 'Elected' ? 'Winner' : 'Candidate'}
+                &nbsp;for 2079
               </span>
             </div>
           )}

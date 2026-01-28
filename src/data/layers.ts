@@ -117,7 +117,7 @@ export const getConstituenciesLayer = (
       marginColors.safe,
       ['>=', ['feature-state', 'margin'], 5],
       marginColors.medium,
-      ['>=', ['feature-state', 'margin'], 0.1],
+      ['>=', ['feature-state', 'margin'], 0.001],
       marginColors.tight,
       // Fallback
       '#ffffff',
