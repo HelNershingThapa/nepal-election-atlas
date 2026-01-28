@@ -24,6 +24,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { cn } from '@/lib/utils'
+import { Progress } from '@/components/ui/progress'
+import { parties } from '@/data/constants'
 
 export function ConstituencySheet({
   selectedConstituencyCode,
@@ -50,6 +52,7 @@ export function ConstituencySheet({
       : []
 
   const districtName = candidates2079[0]?.DistrictName || ''
+  const winnerVotes = candidates2079[0]?.TotalVoteReceived || 0
 
   const [isOpen, setIsOpen] = useState(candidates2079.length > 0)
 
@@ -86,6 +89,7 @@ export function ConstituencySheet({
                   candidate={candidate}
                   setSelectedConstituencyCode={setSelectedConstituencyCode}
                   setActiveTab={setActiveTab}
+                  winnerVotes={winnerVotes}
                 />
               ))}
           </Accordion>
@@ -282,10 +286,12 @@ const CandidateCard2079 = ({
   candidate,
   setSelectedConstituencyCode,
   setActiveTab,
+  winnerVotes,
 }: {
   candidate: Candidate2079
   setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
   setActiveTab: Dispatch<SetStateAction<string>>
+  winnerVotes: number
 }) => {
   // Find out where this candidate is giving their candidacy in 2082 elections
   const candidacy2082 = candidates2082.find(
@@ -303,6 +309,12 @@ const CandidateCard2079 = ({
     )
   }
 
+  const progressValue = winnerVotes
+    ? (candidate.TotalVoteReceived / winnerVotes) * 100
+    : 0
+
+  const partyColor = parties[candidate.SymbolID]?.color || '#000000'
+
   return (
     <AccordionItem
       className={cn(
@@ -313,7 +325,7 @@ const CandidateCard2079 = ({
       value={String(candidate.CandidateID)}
     >
       <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
-        <div className="flex flex-col w-full">
+        <div className="flex flex-col w-full gap-1">
           <div className="flex items-start gap-2">
             <img
               src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
@@ -360,6 +372,13 @@ const CandidateCard2079 = ({
                 &nbsp;Candidate for 2082
               </span>
             </div>
+          )}
+          {progressValue && progressValue !== 100 && (
+            <Progress
+              className="h-0.5 bg-primary/5"
+              indicatorStyle={{ backgroundColor: partyColor }}
+              value={progressValue}
+            />
           )}
         </div>
       </AccordionTrigger>
