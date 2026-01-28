@@ -26,6 +26,10 @@ export function ConstituencySheet({
   const [activeTab, setActiveTab] = useState('2079')
   const isMobile = useIsMobile()
 
+  const [districtId, constituencyId] = selectedConstituencyCode
+    ? selectedConstituencyCode.split('-')
+    : [null, null]
+
   const candidates =
     selectedConstituencyCode !== null
       ? previousResults.filter(
@@ -36,21 +40,19 @@ export function ConstituencySheet({
         )
       : []
 
+  const districtName = candidates[0]?.DistrictName || ''
+
   const [isOpen, setIsOpen] = useState(candidates.length > 0)
 
   useEffect(() => {
     setIsOpen(candidates.length > 0)
   }, [candidates])
 
-  // Get district and constituency info from first candidate
-  const districtName = candidates[0]?.DistrictName
-  const scConstID = candidates[0]?.SCConstID
-
   // 2082 candidates for this constituency
   const candidates2082ForConstituency = candidates2082.filter(
-    (c: any) =>
-      c.DistrictName === districtName &&
-      String(c.SCConstID) === String(scConstID),
+    (candidate2082: any) =>
+      candidate2082.DistrictCd === Number(districtId) &&
+      String(candidate2082.SCConstID) === String(constituencyId),
   )
 
   const content = (
@@ -222,7 +224,7 @@ export function ConstituencySheet({
                 className="mx-auto w-12 h-1.5 shrink-0 rounded-full bg-gray-300 mb-8"
               />
               <Label className="text-lg font-medium">
-                Constituency {districtName}-{scConstID}
+                Constituency {districtName}-{constituencyId}
               </Label>
               {content}
             </div>
@@ -249,7 +251,7 @@ export function ConstituencySheet({
       >
         <SheetHeader>
           <SheetTitle className="text-lg">
-            Constituency {districtName}-{scConstID}
+            Constituency {districtName}-{constituencyId}
           </SheetTitle>
           <SheetDescription className="sr-only">
             List of candidates
