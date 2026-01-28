@@ -178,7 +178,7 @@ export const constituenciesBorderLayer: LineLayerSpecification = {
   source: 'constituencies',
   layout: {},
   paint: {
-    'line-color': '#475569',
+    'line-color': '#f5f5f5',
     'line-width': [
       'case',
       ['boolean', ['feature-state', 'hover'], false],

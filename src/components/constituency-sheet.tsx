@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Drawer } from 'vaul'
 import type { Dispatch, SetStateAction } from 'react'
+import type { Candidate } from '@/types/results'
 import { TopVotesChart } from '@/components/votes-count-chart'
 import { Label } from '@/components/ui/label'
 import {
@@ -15,6 +16,8 @@ import candidates2082 from '@/data/candidates-2082.json'
 import previousResults from '@/data/previous-results.json'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { WinningMargin } from '@/components/winning-margin'
+import { Separator } from '@/components/ui/separator'
+import { Button } from '@/components/ui/button'
 
 export function ConstituencySheet({
   selectedConstituencyCode,
@@ -30,7 +33,7 @@ export function ConstituencySheet({
     ? selectedConstituencyCode.split('-')
     : [null, null]
 
-  const candidates =
+  const candidates2079 =
     selectedConstituencyCode !== null
       ? previousResults.filter(
           (candidate) =>
@@ -40,13 +43,13 @@ export function ConstituencySheet({
         )
       : []
 
-  const districtName = candidates[0]?.DistrictName || ''
+  const districtName = candidates2079[0]?.DistrictName || ''
 
-  const [isOpen, setIsOpen] = useState(candidates.length > 0)
+  const [isOpen, setIsOpen] = useState(candidates2079.length > 0)
 
   useEffect(() => {
-    setIsOpen(candidates.length > 0)
-  }, [candidates])
+    setIsOpen(candidates2079.length > 0)
+  }, [candidates2079])
 
   // 2082 candidates for this constituency
   const candidates2082ForConstituency = candidates2082.filter(
@@ -57,8 +60,8 @@ export function ConstituencySheet({
 
   const content = (
     <div className="flex flex-col gap-6 px-4">
-      <TopVotesChart candidates={candidates} />
-      <WinningMargin candidates={candidates} />
+      <TopVotesChart candidates={candidates2079} />
+      <WinningMargin candidates={candidates2079} />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="2079">2079 Results</TabsTrigger>
@@ -66,73 +69,18 @@ export function ConstituencySheet({
         </TabsList>
         <TabsContent value="2079" className="mt-4">
           <div className="flex flex-col gap-4 px-0 pb-6">
-            {candidates
-              .sort((a: any, b: any) => Number(a.Rank) - Number(b.Rank))
-              .map((candidate: any, index: number) => (
-                <div
-                  key={`${candidate.CandidateID}-${index}`}
-                  className={`p-3 rounded-lg border ${
-                    candidate.Remarks === 'Elected'
-                      ? 'bg-green-50 border-green-200'
-                      : 'bg-gray-50 border-gray-200'
-                  }`}
-                >
-                  <div className="flex items-start mb-2 gap-2">
-                    <img
-                      src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-                      alt={candidate.CandidateName}
-                      className="w-16 h-16 object-cover rounded-lg"
-                    />
-                    <h4 className="font-semibold text-gray-900">
-                      {candidate.CandidateName}
-                    </h4>
-                    <img
-                      src={`https://result.election.gov.np/Images/Symbols/${candidate.SymbolID}.jpg`}
-                      className="size-8 object-contain rounded-lg"
-                    />
-                    {candidate.Remarks === 'Elected' && (
-                      <span className="text-xs bg-green-600 text-white px-2 py-1 rounded-full">
-                        Elected
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p>
-                      <span className="font-medium">Party:</span>{' '}
-                      {candidate.PoliticalPartyName}
-                    </p>
-                    <p>
-                      <span className="font-medium">Age:</span> {candidate.Age}{' '}
-                      ({candidate.Gender})
-                    </p>
-                    <p>
-                      <span className="font-medium">Votes:</span>{' '}
-                      {candidate.TotalVoteReceived.toLocaleString()}
-                    </p>
-                    <p>
-                      <span className="font-medium">Education:</span>{' '}
-                      {candidate.QUALIFICATION}
-                    </p>
-                    {candidate.FATHER_NAME && (
-                      <p>
-                        <span className="font-medium">Father:</span>{' '}
-                        {candidate.FATHER_NAME}
-                      </p>
-                    )}
-                    {candidate.SPOUCE_NAME && (
-                      <p>
-                        <span className="font-medium">Spouse:</span>{' '}
-                        {candidate.SPOUCE_NAME}
-                      </p>
-                    )}
-                    {candidate.ADDRESS && (
-                      <p>
-                        <span className="font-medium">Address:</span>{' '}
-                        {candidate.ADDRESS}
-                      </p>
-                    )}
-                  </div>
-                </div>
+            {candidates2079
+              .sort(
+                (a, b) =>
+                  Number(b.TotalVoteReceived) - Number(a.TotalVoteReceived),
+              )
+              .map((candidate) => (
+                <CandidateCard2079
+                  key={candidate.CandidateID}
+                  candidate={candidate}
+                  setSelectedConstituencyCode={setSelectedConstituencyCode}
+                  setActiveTab={setActiveTab}
+                />
               ))}
           </div>
         </TabsContent>
@@ -143,56 +91,14 @@ export function ConstituencySheet({
                 No candidates registered for 2082.
               </div>
             ) : (
-              candidates2082ForConstituency.map(
-                (candidate: any, index: number) => (
-                  <div
-                    key={`${candidate.CandidateID}-${index}`}
-                    className="p-3 rounded-lg border bg-gray-50 border-gray-200"
-                  >
-                    <div className="flex items-start mb-2 gap-2">
-                      <img
-                        src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-                        alt={candidate.CandidateName}
-                        className="w-16 h-16 object-cover rounded-lg"
-                      />
-                      <h4 className="font-semibold text-gray-900">
-                        {candidate.CandidateName}
-                      </h4>
-                      {/* <img
-                        src={`https://result.election.gov.np/Images/Symbols/${candidate.SYMBOLCODE}.jpg`}
-                        className="size-8 object-contain rounded-lg"
-                        alt={candidate.SymbolName}
-                      /> */}
-                    </div>
-                    <div className="text-sm text-gray-600 space-y-1">
-                      <p>
-                        <span className="font-medium">Party:</span>{' '}
-                        {candidate.PoliticalPartyName}
-                      </p>
-                      <p>
-                        <span className="font-medium">Age:</span>{' '}
-                        {candidate.AGE_YR} ({candidate.Gender})
-                      </p>
-                      <p>
-                        <span className="font-medium">Education:</span>{' '}
-                        {candidate.QUALIFICATION}
-                      </p>
-                      {candidate.FATHER_NAME && (
-                        <p>
-                          <span className="font-medium">Father:</span>{' '}
-                          {candidate.FATHER_NAME}
-                        </p>
-                      )}
-                      {candidate.ADDRESS && (
-                        <p>
-                          <span className="font-medium">Address:</span>{' '}
-                          {candidate.ADDRESS}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ),
-              )
+              candidates2082ForConstituency.map((candidate2082) => (
+                <CandidateCard2082
+                  key={candidate2082.CandidateID}
+                  candidate={candidate2082}
+                  setSelectedConstituencyCode={setSelectedConstituencyCode}
+                  setActiveTab={setActiveTab}
+                />
+              ))
             )}
           </div>
         </TabsContent>
@@ -260,5 +166,193 @@ export function ConstituencySheet({
         {content}
       </SheetContent>
     </Sheet>
+  )
+}
+
+const CandidateCard2082 = ({
+  candidate,
+  setSelectedConstituencyCode,
+  setActiveTab,
+}: {
+  candidate: Candidate
+  setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
+  setActiveTab: Dispatch<SetStateAction<string>>
+}) => {
+  // Find out where this candidate is giving their candidacy in 2082 elections
+  const candidacy2079 = previousResults.find(
+    (candidate2079) =>
+      candidate2079.CandidateName === candidate.CandidateName &&
+      candidate2079.SPOUCE_NAME === candidate.SPOUCE_NAME &&
+      candidate2079.CTZDIST === candidate.CTZDIST,
+  )
+
+  const handleCandidacyClick = () => {
+    if (!candidacy2079) return
+    setActiveTab('2079')
+    setSelectedConstituencyCode(
+      `${candidacy2079.DistrictCd}-${candidacy2079.SCConstID}`,
+    )
+  }
+
+  return (
+    <div className="p-3 rounded-lg border bg-gray-50 border-gray-200">
+      <div className="flex items-start mb-2 gap-2">
+        <img
+          src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
+          alt={candidate.CandidateName}
+          className="w-16 h-16 object-cover rounded-lg"
+        />
+        <h4 className="font-semibold text-gray-900">
+          {candidate.CandidateName}
+        </h4>
+        {/* <img
+                        src={`https://result.election.gov.np/Images/Symbols/${candidate.SYMBOLCODE}.jpg`}
+                        className="size-8 object-contain rounded-lg"
+                        alt={candidate.SymbolName}
+                      /> */}
+      </div>
+      <div className="text-sm text-gray-600 space-y-1">
+        <p>
+          <span className="font-medium">Party:</span>{' '}
+          {candidate.PoliticalPartyName}
+        </p>
+        <p>
+          <span className="font-medium">Age:</span> {candidate.AGE_YR} (
+          {candidate.Gender})
+        </p>
+        <p>
+          <span className="font-medium">Education:</span>{' '}
+          {candidate.QUALIFICATION}
+        </p>
+        {candidate.FATHER_NAME && (
+          <p>
+            <span className="font-medium">Father:</span> {candidate.FATHER_NAME}
+          </p>
+        )}
+        {candidate.ADDRESS && (
+          <p>
+            <span className="font-medium">Address:</span> {candidate.ADDRESS}
+          </p>
+        )}
+      </div>
+      {candidacy2079 && (
+        <>
+          <Separator className="my-2" />
+          <Button
+            onClick={handleCandidacyClick}
+            variant="link"
+            className="p-0 leading-none h-auto"
+          >
+            {candidacy2079.DistrictName}-{candidacy2079.SCConstID}
+          </Button>
+          <span className="font-medium text-sm">
+            &nbsp;{candidacy2079.Remarks === 'Elected' ? 'Winner' : 'Candidate'}{' '}
+            for 2079
+          </span>
+        </>
+      )}
+    </div>
+  )
+}
+
+const CandidateCard2079 = ({
+  candidate,
+  setSelectedConstituencyCode,
+  setActiveTab,
+}: {
+  candidate: Candidate
+  setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
+  setActiveTab: Dispatch<SetStateAction<string>>
+}) => {
+  // Find out where this candidate is giving their candidacy in 2082 elections
+  const candidacy2082 = candidates2082.find(
+    (candidate2082) =>
+      candidate2082.CandidateName === candidate.CandidateName &&
+      candidate2082.SPOUCE_NAME === candidate.SPOUCE_NAME &&
+      candidate2082.CTZDIST === candidate.CTZDIST,
+  )
+
+  const handleCandidacyClick = () => {
+    if (!candidacy2082) return
+    setActiveTab('2082')
+    setSelectedConstituencyCode(
+      `${candidacy2082.DistrictCd}-${candidacy2082.SCConstID}`,
+    )
+  }
+
+  return (
+    <div
+      className={`p-3 rounded-lg border ${
+        candidate.Remarks === 'Elected'
+          ? 'bg-green-50 border-green-200'
+          : 'bg-gray-50 border-gray-200'
+      }`}
+    >
+      <div className="flex items-start mb-2 gap-2">
+        <img
+          src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
+          alt={candidate.CandidateName}
+          className="w-16 h-16 object-cover rounded-lg"
+        />
+        <h4 className="font-semibold text-gray-900">
+          {candidate.CandidateName}
+        </h4>
+        <img
+          src={`https://result.election.gov.np/Images/Symbols/${candidate.SymbolID}.jpg`}
+          className="size-8 object-contain rounded-lg"
+        />
+        {candidate.Remarks === 'Elected' && (
+          <span className="text-xs bg-green-600 text-white px-2 py-1 rounded-full">
+            Elected
+          </span>
+        )}
+      </div>
+      <div className="text-sm text-gray-600 space-y-1">
+        <p>
+          <span className="font-medium">Party:</span>{' '}
+          {candidate.PoliticalPartyName}
+        </p>
+        <p>
+          <span className="font-medium">Age:</span> {candidate.Age} (
+          {candidate.Gender})
+        </p>
+        <p>
+          <span className="font-medium">Votes:</span>{' '}
+          {candidate.TotalVoteReceived.toLocaleString()}
+        </p>
+        <p>
+          <span className="font-medium">Education:</span>{' '}
+          {candidate.QUALIFICATION}
+        </p>
+        {candidate.FATHER_NAME && (
+          <p>
+            <span className="font-medium">Father:</span> {candidate.FATHER_NAME}
+          </p>
+        )}
+        {candidate.SPOUCE_NAME && (
+          <p>
+            <span className="font-medium">Spouse:</span> {candidate.SPOUCE_NAME}
+          </p>
+        )}
+        {candidate.ADDRESS && (
+          <p>
+            <span className="font-medium">Address:</span> {candidate.ADDRESS}
+          </p>
+        )}
+      </div>
+      {candidacy2082 && (
+        <>
+          <Separator className="my-2" />
+          <Button
+            onClick={handleCandidacyClick}
+            variant="link"
+            className="p-0 leading-none h-auto"
+          >
+            {candidacy2082.DistrictName}-{candidacy2082.SCConstID}
+          </Button>
+          <span className="font-medium text-sm">&nbsp;Candidate for 2082</span>
+        </>
+      )}
+    </div>
   )
 }

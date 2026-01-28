@@ -54,7 +54,7 @@ export const WinningMargin = ({
     if (percentile >= 95) {
       return 'One of the closest contests in the entire election.'
     }
-    return `${percentile}% of seats had a larger margin nationwide.`
+    return `${percentile}% of constituencies had a larger margin percentage nationwide.`
   }
 
   // Based on percentage margin, get contextual competitiveness
