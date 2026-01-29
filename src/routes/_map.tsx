@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -10,6 +10,7 @@ import type {
 } from 'react-map-gl/maplibre'
 import type { HoverInfo } from '@/components/hover-popup'
 import type { ColorMode } from '@/types/miscellaneous'
+import type { CheckedState } from '@radix-ui/react-checkbox'
 import { Label } from '@/components/ui/label'
 import { NEPAL_BOUNDS, winningPartiesSymbolIds } from '@/data/constants'
 import {
@@ -25,7 +26,6 @@ import {
   provincesLayer,
 } from '@/data/layers'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ConstituencySheet } from '@/components/constituency-sheet'
 import { DistrictSheet } from '@/components/district-sheet'
 import { HoverPopup } from '@/components/hover-popup'
 import {
@@ -42,23 +42,23 @@ import {
 import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute('/_map')({
+  component: App,
+})
 
 function App() {
   const mapRef = useRef<MapRef>(null)
+  const navigate = useNavigate()
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
   >(null)
   const [selectedDistrictCode, setSelectedDistrictCode] = useState<
     number | null
   >(null)
-  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
-    string | null
-  >(null)
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
-  const [showPartySymbols, setShowPartySymbols] = useState(false)
-  const [showLabels, setShowLabels] = useState(true)
+  const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
+  const [showLabels, setShowLabels] = useState<CheckedState>(true)
   const [adminLevel, setAdminLevel] = useState<
     'province' | 'district' | 'constituency'
   >('constituency')
@@ -127,14 +127,18 @@ function App() {
       switch (feature.source) {
         case 'provinces':
           setSelectedProvinceCode(Number(feature.id))
-          setSelectedConstituencyCode(null)
           break
         case 'districts':
           setSelectedDistrictCode(Number(feature.id))
-          setSelectedConstituencyCode(null)
           break
         case 'constituencies':
-          setSelectedConstituencyCode(feature.id as string)
+          navigate({
+            to: '/$districtId/$constituencyId',
+            params: {
+              districtId: (feature.id as string).split('-')[0],
+              constituencyId: (feature.id as string).split('-')[1],
+            },
+          })
           break
       }
       if (feature.source === 'constituencies') return
@@ -397,13 +401,8 @@ function App() {
           </Source>
         )}
         <HoverPopup hoverInfo={hoverInfo} />
+        <Outlet />
       </Map>
-      {selectedConstituencyCode && (
-        <ConstituencySheet
-          selectedConstituencyCode={selectedConstituencyCode}
-          setSelectedConstituencyCode={setSelectedConstituencyCode}
-        />
-      )}
       {selectedDistrictCode && (
         <DistrictSheet districtCode={selectedDistrictCode || 0} />
       )}
