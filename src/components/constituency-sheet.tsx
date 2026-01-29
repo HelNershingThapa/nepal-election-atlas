@@ -26,6 +26,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { parties } from '@/data/constants'
+import { Demographics } from '@/components/demography'
 
 export function ConstituencySheet({
   selectedConstituencyCode,
@@ -71,6 +72,10 @@ export function ConstituencySheet({
     <div className="flex flex-col gap-6 px-4">
       <TopVotesChart candidates={candidates2079} />
       <WinningMargin candidates={candidates2079} />
+      <Demographics
+        districtId={Number(districtId)}
+        constituencyId={Number(constituencyId)}
+      />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="2079">Election 2079</TabsTrigger>

@@ -63,7 +63,9 @@ export const WinningMargin = ({
   return (
     <div className="mb-4">
       <div className="flex gap-2 justify-between items-center">
-        <Label className="font-semibold text-base">Victory Margin</Label>
+        <Label className="font-semibold text-lg tracking-tight">
+          Victory Margin
+        </Label>
         <span className="inline-block px-2 py-1 bg-gray-200 text-xs font-semibold rounded-full">
           {scale}
         </span>
