@@ -21,6 +21,30 @@ export const Demographics = ({
   districtId: number
   constituencyId: number
 }) => {
+  const { data: demographics } = useQuery({
+    queryKey: ['gender-demographics', districtId, constituencyId],
+    queryFn: async () => {
+      const response = await fetch('data/demo_gender.json')
+      const data = await response.json()
+      return data as Array<GenderDemography>
+    },
+    staleTime: Infinity,
+  })
+
+  if (!demographics) {
+    return null
+  }
+
+  const genderDemography = demographics.find(
+    (demography) =>
+      demography.DistrictCd === districtId &&
+      demography.F_CONST === constituencyId,
+  )
+
+  const population = genderDemography
+    ? genderDemography.Male + genderDemography.Female + genderDemography.Other
+    : 0
+
   return (
     <div className="flex flex-col">
       <div className="flex justify-between items-baseline">
@@ -31,14 +55,24 @@ export const Demographics = ({
       </div>
       <Separator className="my-2 mb-3" />
       <Tabs defaultValue="gender" className="justify-self-end">
-        <TabsList className="ml-auto">
-          <TabsTrigger value="gender" className="w-20">
-            Gender
-          </TabsTrigger>
-          <TabsTrigger value="age" className="w-20">
-            Age
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex justify-between">
+          <div className="flex flex-col">
+            <span className="text-[10px] uppercase text-muted-foreground font-semibold">
+              Population
+            </span>
+            <span className="text-base uppercase text-gray-600 font-semibold">
+              {population.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <TabsList className="ml-auto">
+            <TabsTrigger value="gender" className="w-20">
+              Gender
+            </TabsTrigger>
+            <TabsTrigger value="age" className="w-20">
+              Age
+            </TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="gender">
           <GenderDemography
             districtId={districtId}
