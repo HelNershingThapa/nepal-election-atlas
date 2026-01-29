@@ -171,7 +171,7 @@ export function ConstituencySheet({
         className={'overflow-y-auto pb-4 sm:max-w-111'}
         onInteractOutside={(e) => e.preventDefault()}
       >
-        <SheetHeader className="border-b sticky top-0 bg-background z-5">
+        <SheetHeader className="border-b sticky top-0 bg-background z-2">
           <SheetTitle className="text-2xl">
             {districtName}-{constituencyId}
           </SheetTitle>
