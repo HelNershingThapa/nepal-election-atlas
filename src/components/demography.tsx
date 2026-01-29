@@ -111,20 +111,19 @@ const AgeDemography = ({
         data={chartie}
         layout="vertical"
         margin={{
-          right: 24,
+          right: 40,
         }}
       >
         <CartesianGrid horizontal={false} />
+        <XAxis dataKey="count" type="number" hide />
         <YAxis
           dataKey="group"
           type="category"
           tickLine={false}
-          tickMargin={12}
+          tickMargin={10}
           axisLine={false}
-          tickFormatter={(value) => value.slice(0, 3)}
-          hide
+          minTickGap={0}
         />
-        <XAxis dataKey="count" type="number" hide />
         <ChartTooltip
           cursor={false}
           content={<ChartTooltipContent indicator="line" />}
@@ -135,13 +134,6 @@ const AgeDemography = ({
           fill="var(--color-count)"
           radius={4}
         >
-          <LabelList
-            dataKey="group"
-            position="insideLeft"
-            offset={4}
-            className="fill-(--color-label)"
-            fontSize={12}
-          />
           <LabelList
             dataKey="count"
             position="right"

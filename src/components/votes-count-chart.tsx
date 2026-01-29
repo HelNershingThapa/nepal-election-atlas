@@ -80,6 +80,8 @@ export function TopVotesChart({
         <YAxis
           dataKey="PoliticalPartyName"
           type="category"
+          tickLine={false}
+          axisLine={false}
           tick={(props) => {
             const {
               payload: { value },
@@ -91,7 +93,12 @@ export function TopVotesChart({
             )
           }}
         />
-        <XAxis dataKey="TotalVoteReceived" type="number" hide />
+        <XAxis
+          dataKey="TotalVoteReceived"
+          axisLine={false}
+          type="number"
+          hide
+        />
         <ChartTooltip
           cursor={false}
           content={<ChartTooltipContent hideLabel />}
