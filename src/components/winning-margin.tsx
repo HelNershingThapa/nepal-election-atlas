@@ -70,7 +70,7 @@ export const WinningMargin = ({
           {scale}
         </span>
       </div>
-      <Separator className="my-2 mb-4" />
+      <Separator className="my-2 mb-3" />
       <div className="flex gap-16">
         <div className="flex flex-col">
           <span className="font-semibold uppercase text-xs text-muted-foreground tracking-tight">

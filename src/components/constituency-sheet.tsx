@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/accordion'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
+import { Separator } from '@/components/ui/separator'
 import { parties } from '@/data/constants'
 import { Demographics } from '@/components/demography'
 
@@ -135,20 +136,18 @@ export function ConstituencySheet({
         open={selectedConstituencyCode !== null}
         modal={false}
       >
-        {/* <Drawer.Trigger className="relative flex h-10 flex-shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-4 text-sm font-medium shadow-sm transition-all hover:bg-[#FAFAFA] dark:bg-[#161615] dark:hover:bg-[#1A1A19] dark:text-white">
-          Open Drawer
-        </Drawer.Trigger> */}
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-          <Drawer.Content className="bg-gray-100 flex flex-col rounded-t-[10px] mt-24 h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
-            <div className="p-4 bg-white rounded-t-[10px] flex-1 overflow-y-auto">
+          <Drawer.Content className="bg-gray-100 border-t shadow flex flex-col rounded-t-3xl mt-24 max-h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
+            <div className="py-4 bg-white rounded-t-3xl flex-1 overflow-y-auto">
               <div
                 aria-hidden
-                className="mx-auto w-12 h-1.5 shrink-0 rounded-full bg-gray-300 mb-8"
+                className="mx-auto w-12 h-1.5 shrink-0 rounded-full bg-gray-300 mb-6"
               />
-              <Label className="text-lg font-medium">
+              <Label className="text-xl font-semibold px-4">
                 Constituency {districtName}-{constituencyId}
               </Label>
+              <Separator className="my-4" />
               {content}
             </div>
           </Drawer.Content>
