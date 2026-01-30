@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import type { Candidate2079, Candidate2082 } from '@/types/results'
+import { Link, useNavigate } from '@tanstack/react-router'
 import type { Dispatch, SetStateAction } from 'react'
-import candidates2082 from '@/data/candidates-2082.json'
+import type { Candidate } from '@/types/elections'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import previousResults from '@/data/previous-results.json'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -18,32 +17,15 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 
 export const Candidacies = ({
-  districtId,
-  constituencyId,
-  setSelectedConstituencyCode,
+  candidates79,
+  candidates82,
 }: {
-  districtId: number
-  constituencyId: number
-  setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
+  candidates79: Candidate[]
+  candidates82: Candidate[]
 }) => {
   const [activeTab, setActiveTab] = useState('2079')
-  // 2082 candidates for this constituency
-  const candidates2082ForConstituency = candidates2082.filter(
-    (candidate2082: any) =>
-      candidate2082.DistrictCd === Number(districtId) &&
-      String(candidate2082.SCConstID) === String(constituencyId),
-  )
 
-  const candidates2079 =
-    districtId && constituencyId
-      ? previousResults.filter(
-          (candidate) =>
-            candidate.DistrictCd === districtId &&
-            candidate.SCConstID === String(constituencyId),
-        )
-      : []
-
-  const winnerVotes = candidates2079[0]?.TotalVoteReceived || 0
+  const winnerVotes = candidates79[0]?.votes || 0
 
   return (
     <div className="flex flex-col">
@@ -56,36 +38,33 @@ export const Candidacies = ({
         </TabsList>
         <TabsContent value="2079" className="mt-4">
           <Accordion type="multiple">
-            {candidates2079
-              .sort(
-                (a, b) =>
-                  Number(b.TotalVoteReceived) - Number(a.TotalVoteReceived),
-              )
-              .map((candidate) => (
+            {candidates79
+              .sort((a, b) => Number(b.votes) - Number(a.votes))
+              .map((candidate79) => (
                 <CandidateCard2079
-                  key={candidate.CandidateID}
-                  candidate={candidate}
-                  setSelectedConstituencyCode={setSelectedConstituencyCode}
+                  key={candidate79.id}
+                  candidate={candidate79}
                   setActiveTab={setActiveTab}
                   winnerVotes={winnerVotes}
+                  candidates82={candidates82}
                 />
               ))}
           </Accordion>
         </TabsContent>
         <TabsContent value="2082" className="mt-4">
           <div className="flex flex-col gap-4 px-0 pb-6">
-            {candidates2082ForConstituency.length === 0 ? (
+            {candidates82.length === 0 ? (
               <div className="text-muted-foreground text-center">
                 No candidates registered for 2082.
               </div>
             ) : (
               <Accordion type="multiple">
-                {candidates2082ForConstituency.map((candidate2082) => (
+                {candidates82.map((candidate2082) => (
                   <CandidateCard2082
-                    key={candidate2082.CandidateID}
+                    key={candidate2082.id}
                     candidate={candidate2082}
-                    setSelectedConstituencyCode={setSelectedConstituencyCode}
                     setActiveTab={setActiveTab}
+                    candidates79={candidates79}
                   />
                 ))}
               </Accordion>
@@ -99,68 +78,80 @@ export const Candidacies = ({
 
 const CandidateCard2082 = ({
   candidate,
-  setSelectedConstituencyCode,
   setActiveTab,
+  candidates79,
 }: {
-  candidate: Candidate2082
-  setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
+  candidate: Candidate
   setActiveTab: Dispatch<SetStateAction<string>>
+  candidates79: Array<Candidate>
 }) => {
+  const navigate = useNavigate()
   // Find out where this candidate is giving their candidacy in 2082 elections
-  const candidacy2079 = previousResults.find(
+  const candidacy2079 = candidates79.find(
     (candidate2079) =>
-      candidate2079.CandidateName === candidate.CandidateName &&
-      candidate2079.FATHER_NAME === candidate.FATHER_NAME &&
-      candidate2079.CTZDIST === candidate.CTZDIST,
+      candidate2079.name === candidate.name &&
+      candidate2079.fatherName === candidate.fatherName &&
+      candidate2079.citizenshipDistrict === candidate.citizenshipDistrict,
   )
 
   const handleCandidacyClick = () => {
     if (!candidacy2079) return
     setActiveTab('2079')
-    setSelectedConstituencyCode(
-      `${candidacy2079.DistrictCd}-${candidacy2079.SCConstID}`,
-    )
+    navigate({
+      to: '/$districtId/$constituencyId',
+      params: {
+        districtId: candidacy2079.districtCode,
+        constituencyId: candidacy2079.constituencyNumber,
+      },
+    })
   }
 
   return (
     <AccordionItem
       className={cn('border-b-0 rounded-lg')}
-      key={candidate.CandidateID}
-      value={String(candidate.CandidateID)}
+      value={String(candidate.id)}
     >
       <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
         <div className="flex flex-col w-full">
           <div className="flex items-start gap-2">
             <img
-              src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-              alt={candidate.CandidateName}
+              src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
+              alt={candidate.name}
               className="size-14 object-cover rounded-lg"
             />
             <div className="flex-1 flex justify-between items-center gap-2">
               <div className="flex flex-col flex-1">
                 <div className="flex items-center gap-2">
                   <h4 className="font-medium text-gray-900 text-base">
-                    {candidate.CandidateName}
+                    {candidate.name}
                   </h4>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {candidate.PoliticalPartyName}
+                  {candidate.partyName}
                 </p>
               </div>
             </div>
           </div>
           {candidacy2079 && (
             <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
-              <Button
-                onClick={handleCandidacyClick}
-                variant="link"
-                className="p-0 leading-none h-auto"
+              <Link
+                to="/$districtId/$constituencyId"
+                params={{
+                  districtId: candidacy2079.districtCode,
+                  constituencyId: candidacy2079.constituencyNumber,
+                }}
               >
-                {candidacy2079.DistrictName}-{candidacy2079.SCConstID}
-              </Button>
+                <span
+                  onClick={handleCandidacyClick}
+                  className="p-0 leading-none h-auto"
+                >
+                  {candidacy2079.districtCode}-
+                  {candidacy2079.constituencyNumber}
+                </span>
+              </Link>
               <span className="font-medium text-sm">
                 &nbsp;
-                {candidacy2079.Remarks === 'Elected' ? 'Winner' : 'Candidate'}
+                {candidacy2079.isElected ? 'Winner' : 'Candidate'}
                 &nbsp;for 2079
               </span>
             </div>
@@ -170,28 +161,28 @@ const CandidateCard2082 = ({
       <AccordionContent>
         <div className="text-sm text-gray-600 space-y-1">
           <p>
-            <span className="font-medium">Age:</span> {candidate.AGE_YR} (
-            {candidate.Gender})
+            <span className="font-medium">Age:</span> {candidate.age} (
+            {candidate.gender})
           </p>
           <p>
             <span className="font-medium">Education:</span>
-            {candidate.QUALIFICATION}
+            {candidate.qualification}
           </p>
-          {candidate.FATHER_NAME && (
+          {candidate.fatherName && (
             <p>
               <span className="font-medium">Father:</span>
-              {candidate.FATHER_NAME}
+              {candidate.fatherName}
             </p>
           )}
-          {candidate.SPOUCE_NAME && (
+          {candidate.spouseName && (
             <p>
               <span className="font-medium">Spouse:</span>
-              {candidate.SPOUCE_NAME}
+              {candidate.spouseName}
             </p>
           )}
-          {candidate.ADDRESS && (
+          {candidate.address && (
             <p>
-              <span className="font-medium">Address:</span> {candidate.ADDRESS}
+              <span className="font-medium">Address:</span> {candidate.address}
             </p>
           )}
         </div>
@@ -202,76 +193,78 @@ const CandidateCard2082 = ({
 
 const CandidateCard2079 = ({
   candidate,
-  setSelectedConstituencyCode,
   setActiveTab,
   winnerVotes,
+  candidates82,
 }: {
-  candidate: Candidate2079
-  setSelectedConstituencyCode: Dispatch<SetStateAction<string | null>>
+  candidate: Candidate
   setActiveTab: Dispatch<SetStateAction<string>>
   winnerVotes: number
+  candidates82: Array<Candidate>
 }) => {
+  const navigate = useNavigate()
   // Find out where this candidate is giving their candidacy in 2082 elections
-  const candidacy2082 = candidates2082.find(
+  const candidacy2082 = candidates82.find(
     (candidate2082) =>
-      candidate2082.CandidateName === candidate.CandidateName &&
-      candidate2082.FATHER_NAME === candidate.FATHER_NAME &&
-      candidate2082.CTZDIST === candidate.CTZDIST,
+      candidate2082.name === candidate.name &&
+      candidate2082.fatherName === candidate.fatherName &&
+      candidate2082.citizenshipDistrict === candidate.citizenshipDistrict,
   )
 
   const handleCandidacyClick = () => {
     if (!candidacy2082) return
     setActiveTab('2082')
-    setSelectedConstituencyCode(
-      `${candidacy2082.DistrictCd}-${candidacy2082.SCConstID}`,
-    )
+    navigate({
+      to: '/$districtId/$constituencyId',
+      params: {
+        districtId: candidacy2082.districtCode,
+        constituencyId: candidacy2082.constituencyNumber,
+      },
+    })
   }
 
-  const progressValue = winnerVotes
-    ? (candidate.TotalVoteReceived / winnerVotes) * 100
-    : 0
+  const progressValue = winnerVotes ? (candidate.votes! / winnerVotes) * 100 : 0
 
-  const partyColor = parties[candidate.SymbolID]?.color || '#000000'
+  const partyColor = parties[candidate.partyId]?.color || '#000000'
 
   return (
     <AccordionItem
       className={cn(
         'border-b-0 rounded-lg',
-        candidate.Remarks === 'Elected' && 'bg-green-50 border-green-200',
+        candidate.isElected && 'bg-green-50 border-green-200',
       )}
-      key={candidate.CandidateID}
-      value={String(candidate.CandidateID)}
+      value={String(candidate.id)}
     >
       <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
         <div className="flex flex-col w-full gap-1">
           <div className="flex items-start gap-2">
             <img
-              src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-              alt={candidate.CandidateName}
+              src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
+              alt={candidate.name}
               className="size-14 object-cover rounded-lg"
             />
             <div className="flex-1 flex justify-between items-center gap-2">
               <div className="flex flex-col flex-1">
                 <div className="flex items-center gap-2">
                   <h4 className="font-medium text-gray-900 text-base">
-                    {candidate.CandidateName}
+                    {candidate.name}
                   </h4>
-                  {candidate.Remarks === 'Elected' && (
+                  {candidate.isElected && (
                     <span className="text-xs self-start bg-green-600 text-white px-2 py-1 rounded-full">
                       Elected
                     </span>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {candidate.PoliticalPartyName}
+                  {candidate.partyName}
                 </p>
               </div>
               <div className="flex gap-6">
                 <span className="text-xl">
-                  {candidate.TotalVoteReceived.toLocaleString()}
+                  {candidate.votes.toLocaleString()}
                 </span>
                 <img
-                  src={`https://result.election.gov.np/Images/Symbols/${candidate.SymbolID}.jpg`}
+                  src={`https://result.election.gov.np/Images/Symbols/${candidate.partyId}.jpg`}
                   className="size-8 object-contain rounded-lg"
                 />
               </div>
@@ -284,7 +277,7 @@ const CandidateCard2079 = ({
                 variant="link"
                 className="p-0 leading-none h-auto"
               >
-                {candidacy2082.DistrictName}-{candidacy2082.SCConstID}
+                {candidacy2082.districtCode}-{candidacy2082.constituencyNumber}
               </Button>
               <span className="font-medium text-sm">
                 &nbsp;Candidate for 2082
@@ -303,28 +296,28 @@ const CandidateCard2079 = ({
       <AccordionContent>
         <div className="text-sm text-gray-600 space-y-1">
           <p>
-            <span className="font-medium">Age:</span> {candidate.Age} (
-            {candidate.Gender})
+            <span className="font-medium">Age:</span> {candidate.age} (
+            {candidate.gender})
           </p>
           <p>
             <span className="font-medium">Education:</span>{' '}
-            {candidate.QUALIFICATION}
+            {candidate.qualification}
           </p>
-          {candidate.FATHER_NAME && (
+          {candidate.fatherName && (
             <p>
               <span className="font-medium">Father:</span>{' '}
-              {candidate.FATHER_NAME}
+              {candidate.fatherName}
             </p>
           )}
-          {candidate.SPOUCE_NAME && (
+          {candidate.spouseName && (
             <p>
               <span className="font-medium">Spouse:</span>{' '}
-              {candidate.SPOUCE_NAME}
+              {candidate.spouseName}
             </p>
           )}
-          {candidate.ADDRESS && (
+          {candidate.address && (
             <p>
-              <span className="font-medium">Address:</span> {candidate.ADDRESS}
+              <span className="font-medium">Address:</span> {candidate.address}
             </p>
           )}
         </div>

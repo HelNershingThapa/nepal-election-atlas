@@ -1,7 +1,7 @@
 import { Bar, BarChart, XAxis, YAxis } from 'recharts'
 
-import type { Candidate2079 } from '@/types/results'
 import type { ChartConfig } from '@/components/ui/chart'
+import type { Candidate } from '@/types/elections'
 import {
   ChartContainer,
   ChartTooltip,
@@ -49,22 +49,22 @@ const chartData = [
 export function TopVotesChart({
   candidates,
 }: {
-  candidates: Array<Candidate2079>
+  candidates: Array<Candidate>
 }) {
   const chartConfig: ChartConfig = Object.entries(parties).reduce(
-    (acc, [symbolId, party]) => {
-      acc[symbolId] = { label: party.name, color: party.color }
+    (acc, [partyId, party]) => {
+      acc[partyId] = { label: party.name, color: party.color }
       return acc
     },
     { votes: { label: 'Votes' } } as ChartConfig,
   )
 
   const topCandidates = candidates
-    .sort((a, b) => b.TotalVoteReceived - a.TotalVoteReceived)
+    .sort((a, b) => b.votes - a.votes)
     .slice(0, 5)
     .map((candidate) => ({
       ...candidate,
-      fill: parties[candidate.SymbolID]?.color || 'var(--color-gray)',
+      fill: parties[candidate.partyId]?.color || 'var(--color-gray)',
     }))
 
   return (
@@ -78,7 +78,7 @@ export function TopVotesChart({
         }}
       >
         <YAxis
-          dataKey="PoliticalPartyName"
+          dataKey="partyName"
           type="category"
           tickLine={false}
           axisLine={false}
@@ -88,22 +88,17 @@ export function TopVotesChart({
             } = props
             return (
               <div {...props}>
-                <SymbolImage symbolId={String(value)} />
+                <SymbolImage partyId={Number(value)} />
               </div>
             )
           }}
         />
-        <XAxis
-          dataKey="TotalVoteReceived"
-          axisLine={false}
-          type="number"
-          hide
-        />
+        <XAxis dataKey="votes" axisLine={false} type="number" hide />
         <ChartTooltip
           cursor={false}
           content={<ChartTooltipContent hideLabel />}
         />
-        <Bar dataKey="TotalVoteReceived" layout="vertical" radius={5} />
+        <Bar dataKey="votes" layout="vertical" radius={5} />
       </BarChart>
     </ChartContainer>
   )

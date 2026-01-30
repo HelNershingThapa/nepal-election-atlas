@@ -1,4 +1,4 @@
-import type { Candidate } from '@/types/results'
+import type { RawCandidate } from '@/types/results'
 import previousResults from '@/data/previous-results.json'
 
 // Function to calculate dominant party SymbolID for each constituency
@@ -7,7 +7,9 @@ export function calculateDominantPartySymbolID(
   constituencyNumber: number,
 ): number | null {
   // Filter candidates for this specific constituency
-  const constituencyCandidates = (previousResults as Array<Candidate>).filter(
+  const constituencyCandidates = (
+    previousResults as Array<RawCandidate>
+  ).filter(
     (candidate) =>
       candidate.DistrictCd === districtCode &&
       candidate.SCConstID === constituencyNumber.toString(),

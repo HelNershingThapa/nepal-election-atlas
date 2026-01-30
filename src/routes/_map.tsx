@@ -41,14 +41,23 @@ import {
 } from '@/utils/election-insights'
 import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
+import { normalizeCandidates } from '@/utils/elections/normalize'
+import { groupByConstituency } from '@/utils/elections/groupBy'
 
 export const Route = createFileRoute('/_map')({
-  component: App,
+  component: MapLayout,
+  loader: async () => {
+    const candidates79Raw = await fetch('/data/previous-results.json')
+    const candidates79Json = await candidates79Raw.json()
+    const normalizedCandidates79 = normalizeCandidates(candidates79Json, 2079)
+    return { candidates79: normalizedCandidates79 }
+  },
 })
 
-function App() {
+function MapLayout() {
   const mapRef = useRef<MapRef>(null)
   const navigate = useNavigate()
+  const { candidates79 } = Route.useLoaderData()
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
   >(null)
@@ -92,7 +101,10 @@ function App() {
     features.forEach((feature) => {
       const [dcode, constituencyId] = (feature.id! as string).split('-')
       if (dcode && constituencyId) {
-        const insights = getConstituencyInsights(Number(dcode), constituencyId)
+        const byConstituency = groupByConstituency(candidates79)
+        const insights = getConstituencyInsights(
+          byConstituency.get(`${dcode}-${constituencyId}`) || [],
+        )
         const marginPercentage = insights?.marginPercentage || 0
         if (feature.id != null && marginPercentage) {
           map.setFeatureState(
@@ -135,8 +147,8 @@ function App() {
           navigate({
             to: '/$districtId/$constituencyId',
             params: {
-              districtId: (feature.id as string).split('-')[0],
-              constituencyId: (feature.id as string).split('-')[1],
+              districtId: feature.properties.DCODE,
+              constituencyId: feature.properties.Constituency,
             },
           })
           break
@@ -212,18 +224,19 @@ function App() {
           featureType = 'District'
           insights = getDistrictInsights(feature.properties.DCODE)
           break
-        case 'constituencies':
+        case 'constituencies': {
           featureName =
             feature.properties.Constituency ||
             `Constituency ${feature.properties.Constituency_ID}`
           featureType = 'Constituency'
-          insights = getConstituencyInsights(
-            feature.properties.DCODE,
-            feature.properties.Constituency_ID?.toString() ||
-              feature.properties.Constituency?.toString() ||
-              '0',
-          )
+          const byConstituency = groupByConstituency(candidates79)
+          const constituencyCandidates =
+            byConstituency.get(
+              `${feature.properties.DCODE}-${feature.properties.Constituency}`,
+            ) || []
+          insights = getConstituencyInsights(constituencyCandidates)
           break
+        }
       }
 
       setHoverInfo({
@@ -403,9 +416,9 @@ function App() {
         <HoverPopup hoverInfo={hoverInfo} />
         <Outlet />
       </Map>
-      {selectedDistrictCode && (
+      {/* {selectedDistrictCode && (
         <DistrictSheet districtCode={selectedDistrictCode || 0} />
-      )}
+      )} */}
       <Legend colorMode={colorMode} />
     </div>
   )

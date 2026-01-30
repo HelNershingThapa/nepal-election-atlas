@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { Mars, Transgender, Venus } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
 import type { AgeDemography, GenderDemography } from '@/types/miscellaneous'
@@ -15,35 +14,14 @@ import {
 } from '@/components/ui/chart'
 
 export const Demographics = ({
-  districtId,
-  constituencyId,
+  genderDemography,
+  ageDemography,
 }: {
-  districtId: number
-  constituencyId: number
+  genderDemography: GenderDemography
+  ageDemography: AgeDemography
 }) => {
-  const { data: demographics } = useQuery({
-    queryKey: ['gender-demographics', districtId, constituencyId],
-    queryFn: async () => {
-      const response = await fetch('data/demo_gender.json')
-      const data = await response.json()
-      return data as Array<GenderDemography>
-    },
-    staleTime: Infinity,
-  })
-
-  if (!demographics) {
-    return null
-  }
-
-  const genderDemography = demographics.find(
-    (demography) =>
-      demography.DistrictCd === districtId &&
-      demography.F_CONST === constituencyId,
-  )
-
-  const population = genderDemography
-    ? genderDemography.Male + genderDemography.Female + genderDemography.Other
-    : 0
+  const population =
+    genderDemography.Male + genderDemography.Female + genderDemography.Other
 
   return (
     <div className="flex flex-col">
@@ -74,16 +52,10 @@ export const Demographics = ({
           </TabsList>
         </div>
         <TabsContent value="gender">
-          <GenderDemography
-            districtId={districtId}
-            constituencyId={constituencyId}
-          />
+          <GenderDemography genderDemography={genderDemography} />
         </TabsContent>
         <TabsContent value="age">
-          <AgeDemography
-            districtId={districtId}
-            constituencyId={constituencyId}
-          />
+          <AgeDemography ageDemography={ageDemography} />
         </TabsContent>
       </Tabs>
     </div>
@@ -100,41 +72,13 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-const AgeDemography = ({
-  districtId,
-  constituencyId,
-}: {
-  districtId: number
-  constituencyId: number
-}) => {
-  const { data: demographics } = useQuery({
-    queryKey: ['age-demographics', districtId, constituencyId],
-    queryFn: async () => {
-      const response = await fetch('data/demo_age.json')
-      const data = await response.json()
-      return data as Array<AgeDemography>
-    },
-    staleTime: Infinity,
-  })
-
-  if (!demographics) {
-    return null
-  }
-
-  const demographyData = demographics.find(
-    (demography) =>
-      demography.DistrictCd === districtId &&
-      demography.F_CONST === constituencyId,
-  )
-
-  const keys = Object.keys(demographyData ?? {}).filter((key) =>
-    /^[0-9]+$/.test(key),
-  )
+const AgeDemography = ({ ageDemography }: { ageDemography: AgeDemography }) => {
+  const keys = Object.keys(ageDemography).filter((key) => /^[0-9]+$/.test(key))
   const chartie = keys.map((key, idx) => {
     const nextKey = keys[idx + 1]
     return {
       group: nextKey ? `${key}-${nextKey}` : `${key}+`,
-      count: demographyData ? (demographyData as any)[key] : 0,
+      count: (ageDemography as any)[key],
     }
   })
 
@@ -183,39 +127,13 @@ const AgeDemography = ({
 }
 
 const GenderDemography = ({
-  districtId,
-  constituencyId,
+  genderDemography,
 }: {
-  districtId: number
-  constituencyId: number
+  genderDemography: GenderDemography
 }) => {
-  const { data: demographics } = useQuery({
-    queryKey: ['demographics', districtId, constituencyId],
-    queryFn: async () => {
-      const response = await fetch('data/demo_gender.json')
-      const data = await response.json()
-      return data as Array<GenderDemography>
-    },
-    staleTime: Infinity,
-  })
-
-  if (!demographics) {
-    return null
-  }
-
-  const constituencyDemographics = demographics.find(
-    (demography) =>
-      demography.DistrictCd === districtId &&
-      demography.F_CONST === constituencyId,
-  )
-
-  if (!constituencyDemographics) {
-    return null
-  }
-
-  const male = constituencyDemographics.Male
-  const female = constituencyDemographics.Female
-  const other = constituencyDemographics.Other
+  const male = genderDemography.Male
+  const female = genderDemography.Female
+  const other = genderDemography.Other
   const total = male + female
 
   const config = [

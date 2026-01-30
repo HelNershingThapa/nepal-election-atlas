@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Candidate } from '@/types/results'
+import type { RawCandidate } from '@/types/results'
 import {
   Sheet,
   SheetContent,
@@ -26,7 +26,7 @@ type ConstituencyResult = {
   electedCandidate: string
   party: string
   votes: number
-  allCandidates: Array<Candidate>
+  allCandidates: Array<RawCandidate>
 }
 
 type Candidate2082 = {
@@ -258,7 +258,7 @@ const ConstituencyResult = ({
   districtName: string
 }) => {
   const totalVotes = result.allCandidates.reduce(
-    (acc: number, candidate: Candidate) => acc + candidate.TotalVoteReceived,
+    (acc: number, candidate: RawCandidate) => acc + candidate.TotalVoteReceived,
     0,
   )
   return (
@@ -292,7 +292,7 @@ const CandidateCard = ({
   candidate,
   totalVotes,
 }: {
-  candidate: Candidate
+  candidate: RawCandidate
   totalVotes: number
 }) => {
   const percentage = ((candidate.TotalVoteReceived / totalVotes) * 100).toFixed(
