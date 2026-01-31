@@ -40,17 +40,15 @@ import {
 } from '@/utils/election-insights'
 import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
-import { groupByConstituency } from '@/utils/elections/groupBy'
-import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
+import { ELECTION_2079 } from '@/domain/elections'
+import { Search } from '@/components/search'
 
 export const Route = createFileRoute('/_map')({
   component: MapLayout,
   loader: () => {
     return {
       candidates79: ELECTION_2079.byConstituency,
-      candidates82: ELECTION_2082.byConstituency,
       candidates79ByDistrict: ELECTION_2079.byDistrict,
-      candidates82ByDistrict: ELECTION_2082.byDistrict,
     }
   },
 })
@@ -60,15 +58,11 @@ type AdminLevel = 'province' | 'district' | 'constituency'
 function MapLayout() {
   const mapRef = useRef<MapRef>(null)
   const navigate = useNavigate()
-  const {
-    candidates79,
-    candidates82,
-    candidates79ByDistrict,
-    candidates82ByDistrict,
-  } = Route.useLoaderData()
+  const { candidates79, candidates79ByDistrict } = Route.useLoaderData()
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
   >(null)
+
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
   const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
@@ -287,6 +281,7 @@ function MapLayout() {
     <div className="h-screen w-screen relative">
       <div className="fixed top-4 left-4 bg-background border px-4 py-2 z-50">
         <div className="flex gap-6 items-center">
+          <Search />
           <div className="flex flex-col gap-2">
             <Label>Admin Level</Label>
             <Select

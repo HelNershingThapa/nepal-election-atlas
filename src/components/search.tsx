@@ -1,0 +1,180 @@
+import * as React from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import Fuse from 'fuse.js'
+import { SearchIcon } from 'lucide-react'
+import type { BaseCandidate } from '@/types/elections'
+import { Button } from '@/components/ui/button'
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
+import constituencies from '@/data/constituencies.json'
+
+const options = {
+  includeScore: true,
+  threshold: 0.2, // 0.0 = exact match, 1.0 = match anything. 0.2 is ideal
+  ignoreLocation: true, // Searches the entire string, not just the beginning
+  shouldSort: true, // Sort by score
+  minMatchCharLength: 2, // Minimum characters before matching
+  useExtendedSearch: true,
+  keys: ['nameEn'],
+}
+
+const districtFuseOptions = {
+  includeScore: true,
+  threshold: 0.2,
+  shouldSort: true, // Sort by score
+  minMatchCharLength: 2, // Minimum characters before matching
+  keys: ['DistrictName_EN', 'DistrictName_NP'],
+}
+
+const candidatesFuse = new Fuse(
+  [...ELECTION_2079.candidates, ...ELECTION_2082.candidates],
+  options,
+)
+
+const constituenciesFuse = new Fuse(constituencies, districtFuseOptions)
+
+export function Search() {
+  const [open, setOpen] = React.useState(false)
+  const [query, setQuery] = React.useState('')
+  const candidatesResults = candidatesFuse.search(query).slice(0, 10)
+  const constituenciesResults = constituenciesFuse.search(query).slice(0, 10)
+  const navigate = useNavigate()
+
+  // Toggle the menu when ⌘K is pressed
+  React.useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        setOpen((newOpen) => !newOpen)
+      }
+    }
+
+    document.addEventListener('keydown', down)
+    return () => document.removeEventListener('keydown', down)
+  }, [])
+
+  const handleCandidateSelect = (candidate: BaseCandidate) => {
+    navigate({
+      to: '/$districtId/$constituencyId',
+      params: {
+        districtId: candidate.districtCode,
+        constituencyId: candidate.constituencyNumber,
+      },
+    })
+    setOpen(false)
+  }
+
+  const handleConstituencySelect = (
+    constituency: (typeof constituencies)[0],
+  ) => {
+    navigate({
+      to: '/$districtId/$constituencyId',
+      params: {
+        districtId: constituency.DistrictID,
+        constituencyId: Number(constituency.ConstituencyNo),
+      },
+    })
+    setOpen(false)
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Button
+        size="lg"
+        onClick={() => setOpen(true)}
+        variant="outline"
+        className="pr-10 rounded-full has-[>svg]:px-4 has-[>svg]:pr-6"
+      >
+        <SearchIcon />
+        Search...
+      </Button>
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Search candidates and districts..."
+            value={query}
+            onValueChange={setQuery}
+          />
+          <CommandList>
+            {query && <CommandEmpty>No results found.</CommandEmpty>}
+            {constituenciesResults.length > 0 && (
+              <CommandGroup heading="Constituencies">
+                {constituenciesResults.map(({ item: constituency }) => (
+                  <CommandItem
+                    key={`${constituency.DistrictID}-${constituency.ConstituencyNo}`}
+                    onSelect={() => handleConstituencySelect(constituency)}
+                  >
+                    <div className="flex flex-col w-full gap-1">
+                      <div className="flex items-start gap-2">
+                        <div className="flex-1 flex justify-between items-center gap-2">
+                          <div className="flex flex-col flex-1">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-medium text-gray-900 text-base">
+                                {`${constituency.DistrictName_NP}-${constituency.ConstituencyNo}`}
+                              </h4>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+            {candidatesResults.length > 0 && (
+              <CommandGroup heading="Candidates">
+                {candidatesResults.map(({ item: candidate }) => (
+                  <CommandItem
+                    key={candidate.id}
+                    onSelect={() => handleCandidateSelect(candidate)}
+                  >
+                    <div className="flex flex-col w-full gap-1">
+                      <div className="flex items-start gap-2">
+                        <img
+                          src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
+                          alt={candidate.name}
+                          className="size-14 object-cover rounded-lg"
+                        />
+                        <div className="flex-1 flex justify-between items-center gap-2">
+                          <div className="flex flex-col flex-1">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-medium text-gray-900 text-base">
+                                {candidate.name}
+                              </h4>
+                              {candidate.isElected && (
+                                <span className="text-xs self-start bg-green-600 text-white px-2 py-1 rounded-full">
+                                  Elected
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              {candidate.partyName}
+                            </p>
+                          </div>
+                          <div className="flex gap-6">
+                            <img
+                              src={`https://result.election.gov.np/Images/Symbols/${candidate.partyId}.jpg`}
+                              className="size-8 object-contain rounded-lg"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+          </CommandList>
+        </Command>
+      </CommandDialog>
+    </div>
+  )
+}

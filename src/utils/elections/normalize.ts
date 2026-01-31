@@ -10,9 +10,12 @@ export function normalizeCandidates(
       constituencyId: `${candidate.DistrictCd}-${candidate.SCConstID}`,
       id: candidate.CandidateID,
       name: candidate.CandidateName,
+      nameEn: candidate.CandidateName_EN,
       partyId: candidate.SymbolID,
       votes: Number(candidate.TotalVoteReceived),
       partyName: candidate.PoliticalPartyName,
+      partyNameEn: candidate.PoliticalPartyName_EN,
+      districtNameEn: candidate.DistrictName_EN,
       fatherName: candidate.FATHER_NAME,
       age: candidate?.Age || candidate.AGE_YR,
       qualification: candidate.QUALIFICATION,
@@ -34,6 +37,7 @@ export function normalizeCandidates(
 
 type RawCandidate = {
   CandidateName: string
+  CandidateName_EN: string
   Gender: string
   Age: number
   PartyID: number
@@ -64,4 +68,6 @@ type RawCandidate = {
   OTHERDETAILS: string
   NAMEOFINST: string
   ADDRESS: string
+  PoliticalPartyName_EN: string
+  DistrictName_EN: string
 }
