@@ -1,22 +1,25 @@
-import type { Candidate } from '@/types/results'
+import type { BaseCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { computeMarginPercentile } from '@/utils/election-insights'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
+import { Route } from '@/routes/_map/$districtId.$constituencyId'
 
 export const WinningMargin = ({
   candidates,
+  percentile,
 }: {
-  candidates: Array<Candidate>
+  candidates: Array<BaseCandidate>
+  percentile?: number
 }) => {
+  const { constituencyId, districtId } = Route.useParams()
   if (candidates.length < 2) {
     return null
   }
   const winner = candidates[0]
   const runnerUp = candidates[1]
-  const absMargin = winner.TotalVoteReceived - runnerUp.TotalVoteReceived
+  const absMargin = winner.votes - runnerUp.votes
   const percentMargin = (
-    (absMargin / (winner.TotalVoteReceived + runnerUp.TotalVoteReceived)) *
+    (absMargin / (winner.votes + runnerUp.votes)) *
     100
   ).toFixed(2)
   // Visual scale thresholds (example):
@@ -29,14 +32,11 @@ export const WinningMargin = ({
   else if (percent > 2) scale = '⚖️ Marginal'
   else scale = '🔥 Nail-biter'
 
-  const percentile = computeMarginPercentile(Number(percentMargin))
-
   const getContextualText = () => {
     const total = marginPercentages2079.length
     const rank =
       marginPercentages2079.findIndex(
-        (item) =>
-          item.constituencyId === `${winner.DistrictCd}-${winner.SCConstID}`,
+        (item) => item.constituencyId === `${districtId}-${constituencyId}`,
       ) + 1 // +1 to convert index to rank
     if (rank === 1) {
       return 'The most competitive constituency in the election.'
@@ -54,7 +54,7 @@ export const WinningMargin = ({
     if (percentile >= 95) {
       return 'One of the closest contests in the entire election.'
     }
-    return `${percentile}% of constituencies had a larger margin percentage nationwide.`
+    return `${percentile?.toFixed()}% of constituencies had a larger margin percentage nationwide.`
   }
 
   // Based on percentage margin, get contextual competitiveness

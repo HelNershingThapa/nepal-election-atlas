@@ -43,9 +43,7 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
         {hoverInfo.insights ? (
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
-              <SymbolImage
-                symbolId={hoverInfo.insights.winner?.symbolId || ''}
-              />
+              <SymbolImage partyId={hoverInfo.insights.winner?.partyId || ''} />
               <div className="flex-1">
                 <div className="font-semibold text-green-600 text-[10px] uppercase">
                   <span className="text-[9px]">🏆&nbsp;</span>Winner
@@ -66,7 +64,7 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
               hoverInfo.insights.runnerUp.name !== 'N/A' && (
                 <div className="flex items-center space-x-2">
                   <SymbolImage
-                    symbolId={hoverInfo.insights.runnerUp?.symbolId || ''}
+                    partyId={hoverInfo.insights.runnerUp?.partyId || ''}
                   />
                   <div className="flex-1">
                     <div className="font-semibold text-blue-700 uppercase text-[10px]">

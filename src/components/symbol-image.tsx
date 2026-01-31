@@ -1,10 +1,10 @@
-export const SymbolImage = ({ symbolId }: { symbolId: string }) => {
-  const imageUrl = `https://result.election.gov.np/Images/Symbols/${symbolId}.jpg`
+export const SymbolImage = ({ partyId }: { partyId: number }) => {
+  const imageUrl = `https://result.election.gov.np/Images/Symbols/${partyId}.jpg`
 
   return (
     <img
       src={imageUrl}
-      alt={`Symbol ${symbolId}`}
+      alt={`Symbol ${partyId}`}
       className="w-6 h-6 object-contain"
     />
   )

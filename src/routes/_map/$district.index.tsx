@@ -1,5 +1,7 @@
+import { createFileRoute, useLoaderData } from '@tanstack/react-router'
+
 import { useEffect, useState } from 'react'
-import type { Candidate } from '@/types/results'
+import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
 import {
   Sheet,
   SheetContent,
@@ -8,17 +10,20 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import previousResults from '@/data/previous-results.json'
-import candidates2082 from '@/data/candidates-2082.json'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
+import { groupByDistrict } from '@/utils/elections/groupBy'
+
+export const Route = createFileRoute('/_map/$district/')({
+  component: DistrictSheet,
+})
 
 type PartyWin = {
   partyName: string
   constituenciesWon: number
   percentage: number
-  SymbolID: number
+  partyId: number
 }
 
 type ConstituencyResult = {
@@ -26,67 +31,51 @@ type ConstituencyResult = {
   electedCandidate: string
   party: string
   votes: number
-  allCandidates: Array<Candidate>
+  allCandidates: Array<ResultCandidate>
 }
 
-type Candidate2082 = {
-  CandidateID: number
-  CandidateName: string
-  AGE_YR: number
-  Gender: string
-  PoliticalPartyName: string
-  SYMBOLCODE: number
-  SymbolName: string
-  DistrictName: string
-  SCConstID: number
-  ConstName: number
-  ADDRESS: string
-  FATHER_NAME: string
-  QUALIFICATION: string
-}
+function DistrictSheet() {
+  const { district: districtCode } = Route.useParams()
+  const { candidates79 } = useLoaderData({ from: '/_map' })
+  const districtGrouped = groupByDistrict(candidates79)
+  const districtCandidates = districtGrouped.get(Number(districtCode)) || []
 
-export function DistrictSheet({ districtCode }: { districtCode: number }) {
-  const [isOpen, setIsOpen] = useState(districtCode > 0)
+  const [isOpen, setIsOpen] = useState(!!districtCode)
   const [activeTab, setActiveTab] = useState('2079')
 
   useEffect(() => {
-    setIsOpen(districtCode > 0)
+    setIsOpen(!!districtCode)
   }, [districtCode])
 
-  const candidates = previousResults.filter(
-    (candidate) => candidate.DistrictCd === districtCode,
-  )
-
   // Get district name from the first candidate
-  const districtName = candidates[0]?.DistrictName || `District ${districtCode}`
+  const districtName =
+    districtCandidates[0]?.districtName || `District ${districtCode}`
 
   // Calculate party wins for this district
-  const electedCandidates = candidates.filter(
-    (candidate) => candidate.Remarks === 'Elected',
+  const electedDistrictCandidates = districtCandidates.filter(
+    (candidate) => candidate.isElected,
   )
 
-  const partyWins = electedCandidates.reduce(
+  const partyWins = electedDistrictCandidates.reduce(
     (acc: Array<PartyWin>, candidate) => {
-      const existingParty = acc.find(
-        (p) => p.partyName === candidate.PoliticalPartyName,
-      )
+      const existingParty = acc.find((p) => p.partyName === candidate.partyName)
       if (existingParty) {
         existingParty.constituenciesWon++
       } else {
         acc.push({
-          partyName: candidate.PoliticalPartyName,
+          partyName: candidate.partyName,
           constituenciesWon: 1,
           percentage: 0,
-          SymbolID: candidate.SymbolID,
+          partyId: candidate.partyId,
         })
       }
       return acc
     },
-    [] as Array<PartyWin>,
+    [],
   )
 
   // Calculate percentages
-  const totalConstituencies = electedCandidates.length
+  const totalConstituencies = electedDistrictCandidates.length
   partyWins.forEach((party) => {
     party.percentage = (party.constituenciesWon / totalConstituencies) * 100
   })
@@ -95,46 +84,23 @@ export function DistrictSheet({ districtCode }: { districtCode: number }) {
   partyWins.sort((a, b) => b.constituenciesWon - a.constituenciesWon)
 
   // Group candidates by constituency
-  const constituencyResults = electedCandidates.map((candidate) => {
-    const constituencyCandidates = candidates.filter(
-      (c) => c.SCConstID === candidate.SCConstID,
+  const constituencyResults = electedDistrictCandidates.map((candidate) => {
+    const constituencyCandidates = districtCandidates.filter(
+      (c) => c.constituencyNumber === candidate.constituencyNumber,
     )
 
     return {
-      constituencyId: candidate.SCConstID,
-      electedCandidate: candidate.CandidateName,
-      party: candidate.PoliticalPartyName,
-      votes: candidate.TotalVoteReceived,
+      constituencyId: candidate.constituencyNumber,
+      electedCandidate: candidate.name,
+      party: candidate.partyName,
+      votes: candidate.votes,
       allCandidates: constituencyCandidates,
     }
   })
 
-  // Sort constituency results by constituency ID
-  constituencyResults.sort((a, b) =>
-    a.constituencyId.localeCompare(b.constituencyId),
-  )
-
-  const totalVotes = candidates.reduce(
-    (acc, candidate) => acc + candidate.TotalVoteReceived,
+  const totalVotes = districtCandidates.reduce(
+    (acc, candidate) => acc + candidate.votes,
     0,
-  )
-
-  // Get 2082 candidates for this district
-  const candidates2082ForDistrict = candidates2082.filter(
-    (candidate: any) => candidate.DistrictName === districtName,
-  )
-
-  // Group 2082 candidates by constituency
-  const constituencies2082 = candidates2082ForDistrict.reduce(
-    (acc: any, candidate: any) => {
-      const constId = candidate.SCConstID
-      if (!acc[constId]) {
-        acc[constId] = []
-      }
-      acc[constId].push(candidate)
-      return acc
-    },
-    {} as Record<number, any[]>,
   )
 
   return (
@@ -184,7 +150,7 @@ export function DistrictSheet({ districtCode }: { districtCode: number }) {
                     >
                       <div className="flex gap-2 flex-1 min-w-0">
                         <img
-                          src={`https://result.election.gov.np/Images/Symbols/${party.SymbolID}.jpg`}
+                          src={`https://result.election.gov.np/Images/Symbols/${party.partyId}.jpg`}
                           className="size-8 rounded-lg"
                         />
                         <div className="flex flex-col gap-1 min-w-0 flex-1">
@@ -228,25 +194,51 @@ export function DistrictSheet({ districtCode }: { districtCode: number }) {
             </div>
           </TabsContent>
           <TabsContent value="2082" className="mt-4">
-            <div className="text-sm text-muted-foreground mb-4">
-              {candidates2082ForDistrict.length} candidates registered
-            </div>
-            <div className="space-y-4">
-              {Object.keys(constituencies2082)
-                .sort((a, b) => Number(a) - Number(b))
-                .map((constId) => (
-                  <Constituency2082View
-                    key={constId}
-                    constituencyId={Number(constId)}
-                    candidates={constituencies2082[Number(constId)]}
-                    districtName={districtName}
-                  />
-                ))}
-            </div>
+            <TabContent2082 districtName={districtName} />
           </TabsContent>
         </Tabs>
       </SheetContent>
     </Sheet>
+  )
+}
+
+const TabContent2082 = ({ districtName }: { districtName: string }) => {
+  const { candidates82 } = useLoaderData({ from: '/_map' })
+  const { district: districtCode } = Route.useParams()
+  const districtGrouped = groupByDistrict(candidates82)
+  const districtCandidates = districtGrouped.get(Number(districtCode)) || []
+
+  // Group 2082 candidates by constituency
+  const constituencies2082 = districtCandidates.reduce(
+    (acc: any, candidate: any) => {
+      const constId = candidate.constituencyNumber
+      if (!acc[constId]) {
+        acc[constId] = []
+      }
+      acc[constId].push(candidate)
+      return acc
+    },
+    {} as Record<number, UpcomingCandidate[]>,
+  )
+
+  return (
+    <div>
+      <div className="text-sm text-muted-foreground mb-4">
+        {districtCandidates.length} candidates registered
+      </div>
+      <div className="space-y-4">
+        {Object.keys(constituencies2082)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((constId) => (
+            <Constituency2082Card
+              key={constId}
+              constituencyId={Number(constId)}
+              candidates={constituencies2082[Number(constId)]}
+              districtName={districtName}
+            />
+          ))}
+      </div>
+    </div>
   )
 }
 
@@ -258,7 +250,7 @@ const ConstituencyResult = ({
   districtName: string
 }) => {
   const totalVotes = result.allCandidates.reduce(
-    (acc: number, candidate: Candidate) => acc + candidate.TotalVoteReceived,
+    (acc: number, candidate: ResultCandidate) => acc + candidate.votes,
     0,
   )
   return (
@@ -274,10 +266,10 @@ const ConstituencyResult = ({
       <ScrollArea className="space-y-2 px-3 min-h-0 flex-1">
         <div className="flex flex-col gap-2 pb-2">
           {result.allCandidates
-            .sort((a, b) => b.TotalVoteReceived - a.TotalVoteReceived)
+            .sort((a, b) => b.votes - a.votes)
             .map((candidate) => (
               <CandidateCard
-                key={candidate.CandidateID}
+                key={candidate.id}
                 candidate={candidate}
                 totalVotes={totalVotes}
               />
@@ -292,33 +284,31 @@ const CandidateCard = ({
   candidate,
   totalVotes,
 }: {
-  candidate: Candidate
+  candidate: ResultCandidate
   totalVotes: number
 }) => {
-  const percentage = ((candidate.TotalVoteReceived / totalVotes) * 100).toFixed(
-    2,
-  )
+  const percentage = ((candidate.votes / totalVotes) * 100).toFixed(2)
   return (
     <div
       className={cn(
         'flex items-center justify-between p-2 gap-2 rounded-lg bg-gray-50 border',
-        candidate.Remarks === 'Elected' && 'bg-green-50 border-green-400',
+        candidate.isElected && 'bg-green-50 border-green-400',
       )}
     >
       <div className="flex gap-2 flex-1 min-w-0">
         <img
-          src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-          alt={candidate.CandidateName}
+          src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
+          alt={candidate.name}
           width={64}
           height={64}
           className="size-16 object-cover rounded-md"
         />
         <div className="flex flex-col gap-1 flex-1 min-w-0">
           <div className="font-semibold text-gray-900 text-sm">
-            {candidate.CandidateName}
+            {candidate.name}
           </div>
           <div className="text-xs text-muted-foreground">
-            {candidate.PoliticalPartyName}
+            {candidate.partyName}
           </div>
           <Progress value={parseFloat(percentage)} />
         </div>
@@ -326,14 +316,14 @@ const CandidateCard = ({
       <div className="flex gap-2">
         <div className="text-right flex flex-col">
           <div className="font-semibold text-gray-900 text-sm leading-none">
-            {candidate.TotalVoteReceived.toLocaleString()}
+            {candidate.votes.toLocaleString()}
           </div>
           <span className="text-[10px] text-muted-foreground leading-none">
             votes
           </span>
         </div>
         <img
-          src={`https://result.election.gov.np/Images/Symbols/${candidate.SymbolID}.jpg`}
+          src={`https://result.election.gov.np/Images/Symbols/${candidate.partyId}.jpg`}
           className="size-8 object-contain rounded-lg"
         />
       </div>
@@ -341,13 +331,13 @@ const CandidateCard = ({
   )
 }
 
-const Constituency2082View = ({
+const Constituency2082Card = ({
   constituencyId,
   candidates,
   districtName,
 }: {
   constituencyId: number
-  candidates: any[]
+  candidates: UpcomingCandidate[]
   districtName: string
 }) => {
   return (
@@ -363,10 +353,7 @@ const Constituency2082View = ({
       <ScrollArea className="space-y-2 px-3 min-h-0 flex-1">
         <div className="flex flex-col gap-2 pb-2">
           {candidates.map((candidate) => (
-            <Candidate2082Card
-              key={candidate.CandidateID}
-              candidate={candidate}
-            />
+            <Candidate2082Card key={candidate.id} candidate={candidate} />
           ))}
         </div>
       </ScrollArea>
@@ -374,26 +361,26 @@ const Constituency2082View = ({
   )
 }
 
-const Candidate2082Card = ({ candidate }: { candidate: any }) => {
+const Candidate2082Card = ({ candidate }: { candidate: UpcomingCandidate }) => {
   return (
     <div className="flex items-center justify-between p-2 gap-2 rounded-lg bg-gray-50 border">
       <div className="flex gap-2 flex-1 min-w-0">
         <img
-          src={`https://result.election.gov.np/Images/Candidate/${candidate.CandidateID}.jpg`}
-          alt={candidate.CandidateName}
+          src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
+          alt={candidate.name}
           width={64}
           height={64}
           className="size-16 object-cover rounded-md"
         />
         <div className="flex flex-col gap-1 flex-1 min-w-0">
           <div className="font-semibold text-gray-900 text-sm">
-            {candidate.CandidateName}
+            {candidate.name}
           </div>
           <div className="text-xs text-muted-foreground">
-            {candidate.PoliticalPartyName}
+            {candidate.partyName}
           </div>
           <div className="text-xs text-gray-600">
-            Age: {candidate.AGE_YR} • {candidate.QUALIFICATION}
+            Age: {candidate.age} • {candidate.qualification}
           </div>
         </div>
       </div>

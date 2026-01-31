@@ -1,4 +1,4 @@
-import previousResults from '@/data/previous-results.json'
+import type { ResultCandidate } from '@/types/elections'
 import winningMargins2079 from '@/data/margin-percentage-2079.json'
 
 export interface ElectionInsights {
@@ -6,13 +6,13 @@ export interface ElectionInsights {
     name: string
     party: string
     votes: number
-    symbolId: number
+    partyId: number
   }
   runnerUp: {
     name: string
     party: string
     votes: number
-    symbolId: string
+    partyId: string
   }
   margin: number
   marginPercentage: number
@@ -23,71 +23,53 @@ export interface ElectionInsights {
 }
 
 export function getConstituencyInsights(
-  districtCode: number,
-  constituencyId: string,
+  candidates: Array<ResultCandidate>,
 ): ElectionInsights | null {
-  const constituencyResults = previousResults.filter(
-    (result) =>
-      result.DistrictCd === districtCode &&
-      result.SCConstID === constituencyId.toString(),
-  )
-
-  if (constituencyResults.length === 0) return null
-
-  const sortedResults = constituencyResults.sort(
-    (a, b) => b.TotalVoteReceived - a.TotalVoteReceived,
-  )
-
+  const sortedResults = candidates.sort((a, b) => b.votes - a.votes)
   const winner = sortedResults[0]
   const runnerUp = sortedResults[1]
   const totalVotes = sortedResults.reduce(
-    (sum, result) => sum + result.TotalVoteReceived,
+    (sum, result) => sum + result.votes,
     0,
   )
 
-  const margin = runnerUp
-    ? winner.TotalVoteReceived - runnerUp.TotalVoteReceived
-    : 0
+  const margin = winner.votes - runnerUp.votes
   const marginPercentage = totalVotes > 0 ? (margin / totalVotes) * 100 : 0
 
   return {
     winner: {
-      name: winner.CandidateName,
-      party: winner.PoliticalPartyName,
-      votes: winner.TotalVoteReceived,
-      symbolId: winner.SymbolID || 0,
+      name: winner.name,
+      party: winner.partyName,
+      votes: winner.votes,
+      partyId: winner.partyId,
     },
-    runnerUp: runnerUp
-      ? {
-          name: runnerUp.CandidateName,
-          party: runnerUp.PoliticalPartyName,
-          votes: runnerUp.TotalVoteReceived,
-          symbolId: runnerUp.SymbolID || 0,
-        }
-      : { name: 'N/A', party: 'N/A', votes: 0, symbolId: 0 },
+    runnerUp: {
+      name: runnerUp.name,
+      party: runnerUp.partyName,
+      votes: runnerUp.votes,
+      partyId: runnerUp.partyId,
+    },
     margin,
     marginPercentage,
-    totalCandidates: constituencyResults.length,
+    totalCandidates: candidates.length,
     totalVotes,
-    districtName: winner.DistrictName,
+    districtName: winner.districtName,
   }
 }
 
 export function getDistrictInsights(
-  districtCode: number,
+  candidates: Array<ResultCandidate>,
 ): ElectionInsights | null {
-  const districtResults = previousResults.filter(
-    (result) => result.DistrictCd === districtCode,
-  )
+  const districtResults = candidates
 
   if (districtResults.length === 0) return null
 
   // Group by constituency and find winners
-  const constituencyWinners: Array<any> = []
+  const constituencyWinners: Array<ResultCandidate> = []
   const constituencyMap = new Map()
 
   districtResults.forEach((result) => {
-    const key = `${result.DistrictCd}-${result.SCConstID}`
+    const key = `${result.districtCode}-${result.constituencyNumber}`
     if (!constituencyMap.has(key)) {
       constituencyMap.set(key, [])
     }
@@ -96,7 +78,7 @@ export function getDistrictInsights(
 
   constituencyMap.forEach((constituencyResults) => {
     const sorted = constituencyResults.sort(
-      (a: any, b: any) => b.TotalVoteReceived - a.TotalVoteReceived,
+      (a: ResultCandidate, b: ResultCandidate) => b.votes - a.votes,
     )
     constituencyWinners.push(sorted[0])
   })
@@ -106,9 +88,9 @@ export function getDistrictInsights(
   // Calculate party performance in the district
   const partyVotes = new Map()
   constituencyWinners.forEach((winner) => {
-    const party = winner.PoliticalPartyName
+    const party = winner.partyName
     const currentVotes = partyVotes.get(party) || 0
-    partyVotes.set(party, currentVotes + winner.TotalVoteReceived)
+    partyVotes.set(party, currentVotes + winner.votes)
   })
 
   const sortedParties = Array.from(partyVotes.entries())
@@ -116,23 +98,23 @@ export function getDistrictInsights(
     .map(([party, votes]) => ({ party, votes: votes as number }))
 
   const totalVotes = districtResults.reduce(
-    (sum, result) => sum + result.TotalVoteReceived,
+    (sum, result) => sum + result.votes,
     0,
   )
 
   const winnerParty = sortedParties[0]
   const runnerUpParty = sortedParties[1]
 
-  const margin = runnerUpParty ? winnerParty.votes - runnerUpParty.votes : 0
+  const margin = winnerParty.votes - runnerUpParty.votes
   const marginPercentage = totalVotes > 0 ? (margin / totalVotes) * 100 : 0
 
   // Find a representative winner from the winning party
   const representativeWinner = constituencyWinners.find(
-    (winner) => winner.PoliticalPartyName === winnerParty.party,
+    (winner) => winner.partyName === winnerParty.party,
   )
 
   const representativeRunnerUp = constituencyWinners.find(
-    (winner) => winner.PoliticalPartyName === runnerUpParty?.party,
+    (winner) => winner.partyName === runnerUpParty.party,
   )
 
   return {
@@ -140,16 +122,14 @@ export function getDistrictInsights(
       name: `${winnerParty.party} (Won ${sortedParties.filter((p) => p.party === winnerParty.party).length} seats)`,
       party: winnerParty.party,
       votes: winnerParty.votes,
-      symbolId: representativeWinner?.SymbolID || 0,
+      partyId: representativeWinner?.partyId || 0,
     },
-    runnerUp: runnerUpParty
-      ? {
-          name: `${runnerUpParty.party} (${sortedParties.filter((p) => p.party === runnerUpParty.party).length} seats)`,
-          party: runnerUpParty.party,
-          votes: runnerUpParty.votes,
-          symbolId: representativeRunnerUp?.SymbolID || 0,
-        }
-      : { name: 'N/A', party: 'N/A', votes: 0, symbolId: 0 },
+    runnerUp: {
+      name: `${runnerUpParty.party} (${sortedParties.filter((p) => p.party === runnerUpParty.party).length} seats)`,
+      party: runnerUpParty.party,
+      votes: runnerUpParty.votes,
+      partyId: representativeRunnerUp?.partyId || 0,
+    },
     margin,
     marginPercentage,
     totalCandidates: districtResults.length,

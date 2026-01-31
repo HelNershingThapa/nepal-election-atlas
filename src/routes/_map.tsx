@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -9,7 +9,8 @@ import type {
   MapRef,
 } from 'react-map-gl/maplibre'
 import type { HoverInfo } from '@/components/hover-popup'
-import type { ColorMode } from '@/types/miscellaneous'
+import type { ColorMode } from '@/types/demography'
+import type { CheckedState } from '@radix-ui/react-checkbox'
 import { Label } from '@/components/ui/label'
 import { NEPAL_BOUNDS, winningPartiesSymbolIds } from '@/data/constants'
 import {
@@ -25,8 +26,6 @@ import {
   provincesLayer,
 } from '@/data/layers'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ConstituencySheet } from '@/components/constituency-sheet'
-import { DistrictSheet } from '@/components/district-sheet'
 import { HoverPopup } from '@/components/hover-popup'
 import {
   Select,
@@ -41,27 +40,40 @@ import {
 } from '@/utils/election-insights'
 import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
+import { groupByConstituency } from '@/utils/elections/groupBy'
+import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute('/_map')({
+  component: MapLayout,
+  loader: () => {
+    return {
+      candidates79: ELECTION_2079.byConstituency,
+      candidates82: ELECTION_2082.byConstituency,
+      candidates79ByDistrict: ELECTION_2079.byDistrict,
+      candidates82ByDistrict: ELECTION_2082.byDistrict,
+    }
+  },
+})
 
-function App() {
+type AdminLevel = 'province' | 'district' | 'constituency'
+
+function MapLayout() {
   const mapRef = useRef<MapRef>(null)
+  const navigate = useNavigate()
+  const {
+    candidates79,
+    candidates82,
+    candidates79ByDistrict,
+    candidates82ByDistrict,
+  } = Route.useLoaderData()
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
   >(null)
-  const [selectedDistrictCode, setSelectedDistrictCode] = useState<
-    number | null
-  >(null)
-  const [selectedConstituencyCode, setSelectedConstituencyCode] = useState<
-    string | null
-  >(null)
   const [hoveredFeature, setHoveredFeature] =
     useState<MapGeoJSONFeature | null>(null)
-  const [showPartySymbols, setShowPartySymbols] = useState(false)
-  const [showLabels, setShowLabels] = useState(true)
-  const [adminLevel, setAdminLevel] = useState<
-    'province' | 'district' | 'constituency'
-  >('constituency')
+  const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
+  const [showLabels, setShowLabels] = useState<CheckedState>(true)
+  const [adminLevel, setAdminLevel] = useState<AdminLevel>('constituency')
   const [colorMode, setColorMode] = useState<ColorMode>('party')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
   const [isMapLoaded, setIsMapLoaded] = useState(false)
@@ -92,7 +104,9 @@ function App() {
     features.forEach((feature) => {
       const [dcode, constituencyId] = (feature.id! as string).split('-')
       if (dcode && constituencyId) {
-        const insights = getConstituencyInsights(Number(dcode), constituencyId)
+        const insights = getConstituencyInsights(
+          candidates79.get(`${dcode}-${constituencyId}`) || [],
+        )
         const marginPercentage = insights?.marginPercentage || 0
         if (feature.id != null && marginPercentage) {
           map.setFeatureState(
@@ -127,14 +141,24 @@ function App() {
       switch (feature.source) {
         case 'provinces':
           setSelectedProvinceCode(Number(feature.id))
-          setSelectedConstituencyCode(null)
           break
         case 'districts':
-          setSelectedDistrictCode(Number(feature.id))
-          setSelectedConstituencyCode(null)
+          navigate({
+            to: '/$district',
+            params: {
+              district: feature.id as string,
+            },
+          })
           break
         case 'constituencies':
-          setSelectedConstituencyCode(feature.id as string)
+          if (feature.properties.Constituency === 100) return
+          navigate({
+            to: '/$districtId/$constituencyId',
+            params: {
+              districtId: feature.properties.DCODE,
+              constituencyId: feature.properties.Constituency,
+            },
+          })
           break
       }
       if (feature.source === 'constituencies') return
@@ -194,6 +218,11 @@ function App() {
       let featureType = ''
       let insights: any = null
 
+      if (feature.properties.Constituency === 100) {
+        setHoverInfo(null)
+        return
+      }
+
       switch (feature.source) {
         case 'provinces':
           featureName =
@@ -201,27 +230,30 @@ function App() {
             `Province ${feature.properties.STATE_C}`
           featureType = 'Province'
           break
-        case 'districts':
+        case 'districts': {
           featureName =
             feature.properties.DISTRICT ||
             `District ${feature.properties.DCODE}`
           featureType = 'District'
-          insights = getDistrictInsights(feature.properties.DCODE)
+          const districtCandidates = candidates79ByDistrict.get(
+            feature.properties.DCODE,
+          )
+          insights = getDistrictInsights(districtCandidates || [])
           break
-        case 'constituencies':
+        }
+        case 'constituencies': {
           featureName =
             feature.properties.Constituency ||
             `Constituency ${feature.properties.Constituency_ID}`
           featureType = 'Constituency'
-          insights = getConstituencyInsights(
-            feature.properties.DCODE,
-            feature.properties.Constituency_ID?.toString() ||
-              feature.properties.Constituency?.toString() ||
-              '0',
-          )
+          const candidates =
+            candidates79.get(
+              `${feature.properties.DCODE}-${feature.properties.Constituency}`,
+            ) || []
+          insights = getConstituencyInsights(candidates)
           break
+        }
       }
-
       setHoverInfo({
         featureName,
         featureType,
@@ -257,7 +289,10 @@ function App() {
         <div className="flex gap-6 items-center">
           <div className="flex flex-col gap-2">
             <Label>Admin Level</Label>
-            <Select value={adminLevel} onValueChange={setAdminLevel}>
+            <Select
+              value={adminLevel}
+              onValueChange={(value) => setAdminLevel(value as AdminLevel)}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Theme" />
               </SelectTrigger>
@@ -332,30 +367,32 @@ function App() {
           setIsMapLoaded(true)
         }}
       >
-        <Source
-          id="provinces"
-          type="vector"
-          url="pmtiles:///tiles/nepal_admin.pmtiles"
-          promoteId="STATE_C"
-        >
-          <Layer
-            {...provincesLayer}
-            source-layer="provinces"
-            filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-          />
-          <Layer
-            {...provincesBorderLayer}
-            source-layer="provinces"
-            filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-          />
-          {showLabels && (
+        {adminLevel === 'province' && (
+          <Source
+            id="provinces"
+            type="vector"
+            url="pmtiles:///tiles/nepal_admin.pmtiles"
+            promoteId="STATE_C"
+          >
             <Layer
-              {...provinceLabelLayer}
+              {...provincesLayer}
               source-layer="provinces"
               filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
             />
-          )}
-        </Source>
+            <Layer
+              {...provincesBorderLayer}
+              source-layer="provinces"
+              filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+            />
+            {showLabels && (
+              <Layer
+                {...provinceLabelLayer}
+                source-layer="provinces"
+                filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+              />
+            )}
+          </Source>
+        )}
         {adminLevel === 'district' && (
           <Source
             id="districts"
@@ -370,7 +407,7 @@ function App() {
             )}
           </Source>
         )}
-        {(adminLevel === 'constituency' || selectedDistrictCode) && (
+        {adminLevel === 'constituency' && (
           <Source
             id="constituencies"
             type="vector"
@@ -384,29 +421,27 @@ function App() {
             <Layer
               {...constituenciesBorderLayer}
               source-layer="constituencies"
+              filter={['!=', ['get', 'Constituency'], 100]}
             />
             {showLabels && (
               <Layer
                 {...constituencyLabelLayer}
                 source-layer="constituencies"
+                filter={['!=', ['get', 'Constituency'], 100]}
               />
             )}
             {showPartySymbols && (
-              <Layer {...dominantPartyLayer} source-layer="constituencies" />
+              <Layer
+                {...dominantPartyLayer}
+                source-layer="constituencies"
+                filter={['!=', ['get', 'Constituency'], 100]}
+              />
             )}
           </Source>
         )}
         <HoverPopup hoverInfo={hoverInfo} />
+        <Outlet />
       </Map>
-      {selectedConstituencyCode && (
-        <ConstituencySheet
-          selectedConstituencyCode={selectedConstituencyCode}
-          setSelectedConstituencyCode={setSelectedConstituencyCode}
-        />
-      )}
-      {selectedDistrictCode && (
-        <DistrictSheet districtCode={selectedDistrictCode || 0} />
-      )}
       <Legend colorMode={colorMode} />
     </div>
   )
