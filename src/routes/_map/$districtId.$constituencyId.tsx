@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Drawer } from 'vaul'
 import { Candidacies } from '@/components/candidacies'
@@ -15,9 +15,9 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { WinningMargin } from '@/components/winning-margin'
 import { Separator } from '@/components/ui/separator'
 import { Demographics } from '@/components/demography'
-import { groupByConstituency } from '@/utils/elections/groupBy'
-import { normalizeCandidates } from '@/utils/elections/normalize'
 import { computeMarginPercentiles } from '@/utils/elections/insights'
+import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
+import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 
 export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
   params: {
@@ -26,42 +26,23 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
       constituencyId: Number(constituencyId),
     }),
   },
-  loader: async ({ params }) => {
-    const candidates79Raw = await fetch('/data/previous-results.json')
-    const candidates79Json = await candidates79Raw.json()
-    const candidates82Raw = await fetch('/data/candidates-2082.json')
-    const candidates82Json = await candidates82Raw.json()
-    const genderDemographyData = await fetch('/data/demo_gender.json')
-    const genderDemography = await genderDemographyData.json()
-    const ageDemographyData = await fetch('/data/demo_age.json')
-    const ageDemography = await ageDemographyData.json()
-    const normalizedCandidates79 = normalizeCandidates(candidates79Json, 2079)
-    const normalizedCandidates82 = normalizeCandidates(candidates82Json, 2082)
-    const byConstituency = groupByConstituency(normalizedCandidates79)
-    const candidates79 = byConstituency.get(
-      `${params.districtId}-${params.constituencyId}`,
+  loader: ({ params }) => {
+    const constituencyKey = `${params.districtId}-${params.constituencyId}`
+    const constituencyPercentiles = computeMarginPercentiles(
+      ELECTION_2079.byConstituency,
     )
-    const candidates82 = groupByConstituency(normalizedCandidates82).get(
-      `${params.districtId}-${params.constituencyId}`,
-    )
-    const constituencyPercentiles = computeMarginPercentiles(byConstituency)
+
     return {
-      candidates79,
-      candidates82,
+      candidates79: ELECTION_2079.byConstituency.get(constituencyKey) ?? [],
+      candidates82: ELECTION_2082.byConstituency.get(constituencyKey) ?? [],
       constituencyPercentiles,
-      genderDemography: genderDemography.find(
-        (demography) =>
-          demography.DistrictCd === params.districtId &&
-          demography.F_CONST === params.constituencyId,
+      genderDemography: getGenderDemography(
+        params.districtId,
+        params.constituencyId,
       ),
-      ageDemography: ageDemography.find(
-        (demography) =>
-          demography.DistrictCd === params.districtId &&
-          demography.F_CONST === params.constituencyId,
-      ),
+      ageDemography: getAgeDemography(params.districtId, params.constituencyId),
     }
   },
-  // component: () => <div>kera</div>,
   component: ConstituencySheet,
 })
 
@@ -77,6 +58,8 @@ function ConstituencySheet() {
   const [isOpen, setIsOpen] = useState(candidates79.length > 0)
   const isMobile = useIsMobile()
   const navigate = useNavigate()
+  const districtName = candidates79[0].districtName
+  const constituencyName = `${districtName}-${constituencyId}`
 
   useEffect(() => {
     setIsOpen(candidates79.length > 0)
@@ -92,8 +75,8 @@ function ConstituencySheet() {
         )}
       />
       <Demographics
-        genderDemography={genderDemography}
-        ageDemography={ageDemography}
+        genderDemography={genderDemography!}
+        ageDemography={ageDemography!}
       />
       <Candidacies candidates79={candidates79} candidates82={candidates82} />
     </div>
@@ -120,7 +103,7 @@ function ConstituencySheet() {
                 className="mx-auto w-12 h-1.5 shrink-0 rounded-full bg-gray-300 mb-6"
               />
               <Label className="text-xl font-semibold px-4">
-                Constituency {districtId}-{constituencyId}
+                {constituencyName}
               </Label>
               <Separator className="my-4" />
               {content}
@@ -147,9 +130,7 @@ function ConstituencySheet() {
         onInteractOutside={(e) => e.preventDefault()}
       >
         <SheetHeader className="border-b sticky top-0 bg-background z-2">
-          <SheetTitle className="text-2xl">
-            {districtId}-{constituencyId}
-          </SheetTitle>
+          <SheetTitle className="text-2xl">{constituencyName}</SheetTitle>
           <SheetDescription className="sr-only">
             List of candidates
           </SheetDescription>

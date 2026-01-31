@@ -1,6 +1,6 @@
 import { Mars, Transgender, Venus } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
-import type { AgeDemography, GenderDemography } from '@/types/miscellaneous'
+import type { AgeDemography, GenderDemography } from '@/types/demography'
 import type { ChartConfig } from '@/components/ui/chart'
 import { Separator } from '@/components/ui/separator'
 import { CircularProgress } from '@/components/circular-progress'

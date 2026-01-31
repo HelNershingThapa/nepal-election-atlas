@@ -1,7 +1,7 @@
 import { Bar, BarChart, XAxis, YAxis } from 'recharts'
 
 import type { ChartConfig } from '@/components/ui/chart'
-import type { Candidate } from '@/types/elections'
+import type { ResultCandidate } from '@/types/elections'
 import {
   ChartContainer,
   ChartTooltip,
@@ -49,7 +49,7 @@ const chartData = [
 export function TopVotesChart({
   candidates,
 }: {
-  candidates: Array<Candidate>
+  candidates: Array<ResultCandidate>
 }) {
   const chartConfig: ChartConfig = Object.entries(parties).reduce(
     (acc, [partyId, party]) => {

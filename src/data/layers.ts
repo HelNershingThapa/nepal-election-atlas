@@ -4,7 +4,7 @@ import type {
   LineLayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl'
-import type { ColorMode } from '@/types/miscellaneous'
+import type { ColorMode } from '@/types/demography'
 import { marginColors, parties } from '@/data/constants'
 
 export const provincesLayer: FillLayerSpecification = {

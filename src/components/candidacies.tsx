@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
+import { getPartyColor } from '../data/constants'
 import type { Dispatch, SetStateAction } from 'react'
-import type { Candidate } from '@/types/elections'
+import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
 import {
   Accordion,
   AccordionContent,
@@ -10,8 +11,6 @@ import {
 } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { parties } from '@/data/constants'
 import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
@@ -20,8 +19,8 @@ export const Candidacies = ({
   candidates79,
   candidates82,
 }: {
-  candidates79: Candidate[]
-  candidates82: Candidate[]
+  candidates79: ResultCandidate[]
+  candidates82: UpcomingCandidate[]
 }) => {
   const [activeTab, setActiveTab] = useState('2079')
 
@@ -81,11 +80,10 @@ const CandidateCard2082 = ({
   setActiveTab,
   candidates79,
 }: {
-  candidate: Candidate
+  candidate: UpcomingCandidate
   setActiveTab: Dispatch<SetStateAction<string>>
-  candidates79: Array<Candidate>
+  candidates79: Array<ResultCandidate>
 }) => {
-  const navigate = useNavigate()
   // Find out where this candidate is giving their candidacy in 2082 elections
   const candidacy2079 = candidates79.find(
     (candidate2079) =>
@@ -93,18 +91,6 @@ const CandidateCard2082 = ({
       candidate2079.fatherName === candidate.fatherName &&
       candidate2079.citizenshipDistrict === candidate.citizenshipDistrict,
   )
-
-  const handleCandidacyClick = () => {
-    if (!candidacy2079) return
-    setActiveTab('2079')
-    navigate({
-      to: '/$districtId/$constituencyId',
-      params: {
-        districtId: candidacy2079.districtCode,
-        constituencyId: candidacy2079.constituencyNumber,
-      },
-    })
-  }
 
   return (
     <AccordionItem
@@ -140,14 +126,11 @@ const CandidateCard2082 = ({
                   districtId: candidacy2079.districtCode,
                   constituencyId: candidacy2079.constituencyNumber,
                 }}
+                onClick={() => {
+                  setActiveTab('2079')
+                }}
               >
-                <span
-                  onClick={handleCandidacyClick}
-                  className="p-0 leading-none h-auto"
-                >
-                  {candidacy2079.districtCode}-
-                  {candidacy2079.constituencyNumber}
-                </span>
+                {candidacy2079.districtName}-{candidacy2079.constituencyNumber}
               </Link>
               <span className="font-medium text-sm">
                 &nbsp;
@@ -197,12 +180,11 @@ const CandidateCard2079 = ({
   winnerVotes,
   candidates82,
 }: {
-  candidate: Candidate
+  candidate: ResultCandidate
   setActiveTab: Dispatch<SetStateAction<string>>
   winnerVotes: number
-  candidates82: Array<Candidate>
+  candidates82: Array<UpcomingCandidate>
 }) => {
-  const navigate = useNavigate()
   // Find out where this candidate is giving their candidacy in 2082 elections
   const candidacy2082 = candidates82.find(
     (candidate2082) =>
@@ -211,21 +193,8 @@ const CandidateCard2079 = ({
       candidate2082.citizenshipDistrict === candidate.citizenshipDistrict,
   )
 
-  const handleCandidacyClick = () => {
-    if (!candidacy2082) return
-    setActiveTab('2082')
-    navigate({
-      to: '/$districtId/$constituencyId',
-      params: {
-        districtId: candidacy2082.districtCode,
-        constituencyId: candidacy2082.constituencyNumber,
-      },
-    })
-  }
-
-  const progressValue = winnerVotes ? (candidate.votes! / winnerVotes) * 100 : 0
-
-  const partyColor = parties[candidate.partyId]?.color || '#000000'
+  const progressValue = winnerVotes ? (candidate.votes / winnerVotes) * 100 : 0
+  const partyColor = getPartyColor(candidate.partyId)
 
   return (
     <AccordionItem
@@ -272,13 +241,18 @@ const CandidateCard2079 = ({
           </div>
           {candidacy2082 && (
             <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
-              <Button
-                onClick={handleCandidacyClick}
-                variant="link"
-                className="p-0 leading-none h-auto"
+              <Link
+                to="/$districtId/$constituencyId"
+                params={{
+                  districtId: candidacy2082.districtCode,
+                  constituencyId: candidacy2082.constituencyNumber,
+                }}
+                onClick={() => {
+                  setActiveTab('2082')
+                }}
               >
-                {candidacy2082.districtCode}-{candidacy2082.constituencyNumber}
-              </Button>
+                {candidacy2082.districtName}-{candidacy2082.constituencyNumber}
+              </Link>
               <span className="font-medium text-sm">
                 &nbsp;Candidate for 2082
               </span>

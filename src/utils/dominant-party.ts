@@ -1,30 +1,14 @@
-import type { RawCandidate } from '@/types/results'
-import previousResults from '@/data/previous-results.json'
+import type { BaseCandidate } from '@/types/elections'
 
 // Function to calculate dominant party SymbolID for each constituency
 export function calculateDominantPartySymbolID(
-  districtCode: number,
-  constituencyNumber: number,
+  candidates:BaseCandidate[]
 ): number | null {
-  // Filter candidates for this specific constituency
-  const constituencyCandidates = (
-    previousResults as Array<RawCandidate>
-  ).filter(
-    (candidate) =>
-      candidate.DistrictCd === districtCode &&
-      candidate.SCConstID === constituencyNumber.toString(),
+  const winner = candidates.reduce((prev, current) =>
+    (prev.votes || 0) > (current.votes || 0) ? prev : current,
   )
 
-  if (constituencyCandidates.length === 0) {
-    return null
-  }
-
-  // Find the candidate with the most votes (winner)
-  const winner = constituencyCandidates.reduce((prev, current) =>
-    prev.TotalVoteReceived > current.TotalVoteReceived ? prev : current,
-  )
-
-  return winner.SymbolID
+  return winner.partyId
 }
 
 // Function to enhance constituency GeoJSON with dominant party SymbolID

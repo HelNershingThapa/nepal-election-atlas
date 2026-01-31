@@ -1,4 +1,4 @@
-import type { Candidate } from '@/types/elections'
+import type { BaseCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
@@ -8,7 +8,7 @@ export const WinningMargin = ({
   candidates,
   percentile,
 }: {
-  candidates: Array<Candidate>
+  candidates: Array<BaseCandidate>
   percentile?: number
 }) => {
   const { constituencyId, districtId } = Route.useParams()

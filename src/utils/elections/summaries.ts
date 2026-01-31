@@ -1,7 +1,7 @@
-import type { Candidate, ConstituencySummary } from '@/types/elections'
+import type { ConstituencySummary, ResultCandidate } from '@/types/elections'
 
 export function computeSummaries(
-  grouped: Map<string, Candidate[]>,
+  grouped: Map<string, ResultCandidate[]>,
 ): ConstituencySummary[] {
   const summaries: ConstituencySummary[] = []
 

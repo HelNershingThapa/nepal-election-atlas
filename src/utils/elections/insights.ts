@@ -1,17 +1,17 @@
-import type { Candidate } from '@/types/elections'
+import type { ResultCandidate } from '@/types/elections'
 
-export function computeMargin(candidates: Candidate[]): number {
+export function computeMargin(candidates: ResultCandidate[]): number {
   const votes = candidates.map((c) => c.votes).sort((a, b) => b - a)
   return votes[0] - votes[1] // winner votes - runner-up votes
 }
 
-export function computeMarginPercent(candidates: Candidate[]): number {
+export function computeMarginPercent(candidates: ResultCandidate[]): number {
   const totalVotes = candidates.reduce((acc, c) => acc + c.votes, 0)
   return computeMargin(candidates) / totalVotes
 }
 
 export function computeMarginPercentiles(
-  byConstituency: Map<string, Candidate[]>,
+  byConstituency: Map<string, ResultCandidate[]>,
 ) {
   // 1. Compute margin % for all
   const entries = [...byConstituency.entries()].map(([id, cands]) => ({
