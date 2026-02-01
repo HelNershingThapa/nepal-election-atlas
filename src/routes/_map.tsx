@@ -68,7 +68,7 @@ function MapLayout() {
   const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
   const [showLabels, setShowLabels] = useState<CheckedState>(true)
   const [adminLevel, setAdminLevel] = useState<AdminLevel>('constituency')
-  const [colorMode, setColorMode] = useState<ColorMode>('party')
+  const [colorMode, setColorMode] = useState<ColorMode>('margin')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
@@ -97,9 +97,10 @@ function MapLayout() {
     })
     features.forEach((feature) => {
       const [dcode, constituencyId] = (feature.id! as string).split('-')
-      if (dcode && constituencyId) {
+      if (dcode && constituencyId && constituencyId !== '100') {
+        const constituencyCandidates = candidates79.get(`${dcode}-${constituencyId}`) || []
         const insights = getConstituencyInsights(
-          candidates79.get(`${dcode}-${constituencyId}`) || [],
+          constituencyCandidates,
         )
         const marginPercentage = insights?.marginPercentage || 0
         if (feature.id != null && marginPercentage) {

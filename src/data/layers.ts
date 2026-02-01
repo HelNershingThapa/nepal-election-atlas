@@ -113,6 +113,8 @@ export const getConstituenciesLayer = (
   if (colorMode === 'margin') {
     fillColorExpr = [
       'case',
+      ['==', ['feature-state', 'margin'], null],
+      'transparent',
       ['>', ['feature-state', 'margin'], 15],
       marginColors.safe,
       ['>=', ['feature-state', 'margin'], 5],
@@ -120,7 +122,7 @@ export const getConstituenciesLayer = (
       ['>=', ['feature-state', 'margin'], 0.001],
       marginColors.tight,
       // Fallback
-      '#ffffff',
+      'transparent',
     ]
   } else if (colorMode === 'turnout') {
     // Example: color by turnout (can be customized)
