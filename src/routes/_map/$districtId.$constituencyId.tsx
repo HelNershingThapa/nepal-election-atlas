@@ -90,7 +90,7 @@ function ConstituencySheet() {
             const viewportHeight = window.innerHeight
             const drawerHeight = viewportHeight * 0.6
             // Add extra buffer for UI elements and ensure constituency is visible
-            const bottomPadding = Math.max(drawerHeight + 100, 400)
+            const bottomPadding = Math.max(drawerHeight + 40, 400)
 
             return {
               bottom: bottomPadding,

@@ -41,6 +41,7 @@ import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
 import { ELECTION_2079 } from '@/domain/elections'
 import { Search } from '@/components/search'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export const Route = createFileRoute('/_map')({
   component: MapLayout,
@@ -57,6 +58,8 @@ type AdminLevel = 'province' | 'district' | 'constituency'
 function MapLayout() {
   const mapRef = useRef<MapRef>(null)
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
+
   const { candidates79, candidates79ByDistrict } = Route.useLoaderData()
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
@@ -254,9 +257,9 @@ function MapLayout() {
   }
 
   return (
-    <div className="h-screen w-screen relative">
-      <div className="fixed top-4 left-4 bg-background border px-4 py-2 z-50">
-        <div className="flex gap-6 items-center">
+    <div className="h-screen w-screen flex flex-col relative">
+      <div className="bg-background border px-4 py-2 z-50">
+        <div className="flex gap-3 md:gap-6 items-center flex-wrap">
           <Search />
           <div className="flex flex-col gap-2">
             <Label>Admin Level</Label>
@@ -323,96 +326,98 @@ function MapLayout() {
           </div>
         </div>
       </div>
-      <Map
-        ref={mapRef}
-        initialViewState={{
-          bounds: NEPAL_BOUNDS,
-          fitBoundsOptions: { padding: 40 },
-        }}
-        interactiveLayerIds={['provinces', 'districts', 'constituencies']}
-        onMouseMove={onMouseMove}
-        onMouseLeave={onMouseLeave}
-        onClick={onClick}
-        onLoad={() => {
-          loadWinningPartiesSymbol()
-          setIsMapLoaded(true)
-        }}
-      >
-        {adminLevel === 'province' && (
-          <Source
-            id="provinces"
-            type="vector"
-            url="pmtiles:///tiles/nepal_admin.pmtiles"
-            promoteId="STATE_C"
-          >
-            <Layer
-              {...provincesLayer}
-              source-layer="provinces"
-              filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-            />
-            <Layer
-              {...provincesBorderLayer}
-              source-layer="provinces"
-              filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-            />
-            {showLabels && (
+      <div className="flex-1">
+        <Map
+          ref={mapRef}
+          initialViewState={{
+            bounds: NEPAL_BOUNDS,
+            fitBoundsOptions: { padding: 40 },
+          }}
+          interactiveLayerIds={['provinces', 'districts', 'constituencies']}
+          onMouseMove={onMouseMove}
+          onMouseLeave={onMouseLeave}
+          onClick={onClick}
+          onLoad={() => {
+            loadWinningPartiesSymbol()
+            setIsMapLoaded(true)
+          }}
+        >
+          {adminLevel === 'province' && (
+            <Source
+              id="provinces"
+              type="vector"
+              url="pmtiles:///tiles/nepal_admin.pmtiles"
+              promoteId="STATE_C"
+            >
               <Layer
-                {...provinceLabelLayer}
+                {...provincesLayer}
                 source-layer="provinces"
                 filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
               />
-            )}
-          </Source>
-        )}
-        {adminLevel === 'district' && (
-          <Source
-            id="districts"
-            type="vector"
-            url="pmtiles:///tiles/nepal_admin.pmtiles"
-            promoteId={'DCODE'}
-          >
-            <Layer {...districtsLayer} source-layer="districts" />
-            <Layer {...districtsBorderLayer} source-layer="districts" />
-            {showLabels && (
-              <Layer {...districtLabelLayer} source-layer="districts" />
-            )}
-          </Source>
-        )}
-        {adminLevel === 'constituency' && (
-          <Source
-            id="constituencies"
-            type="vector"
-            url="pmtiles:///tiles/nepal_admin.pmtiles"
-            promoteId={'constituency_id'}
-          >
-            <Layer
-              {...getConstituenciesLayer(colorMode)}
-              source-layer="constituencies"
-            />
-            <Layer
-              {...constituenciesBorderLayer}
-              source-layer="constituencies"
-              filter={['!=', ['get', 'Constituency'], 100]}
-            />
-            {showLabels && (
               <Layer
-                {...constituencyLabelLayer}
+                {...provincesBorderLayer}
+                source-layer="provinces"
+                filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+              />
+              {showLabels && (
+                <Layer
+                  {...provinceLabelLayer}
+                  source-layer="provinces"
+                  filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+                />
+              )}
+            </Source>
+          )}
+          {adminLevel === 'district' && (
+            <Source
+              id="districts"
+              type="vector"
+              url="pmtiles:///tiles/nepal_admin.pmtiles"
+              promoteId={'DCODE'}
+            >
+              <Layer {...districtsLayer} source-layer="districts" />
+              <Layer {...districtsBorderLayer} source-layer="districts" />
+              {showLabels && (
+                <Layer {...districtLabelLayer} source-layer="districts" />
+              )}
+            </Source>
+          )}
+          {adminLevel === 'constituency' && (
+            <Source
+              id="constituencies"
+              type="vector"
+              url="pmtiles:///tiles/nepal_admin.pmtiles"
+              promoteId={'constituency_id'}
+            >
+              <Layer
+                {...getConstituenciesLayer(colorMode)}
+                source-layer="constituencies"
+              />
+              <Layer
+                {...constituenciesBorderLayer}
                 source-layer="constituencies"
                 filter={['!=', ['get', 'Constituency'], 100]}
               />
-            )}
-            {showPartySymbols && (
-              <Layer
-                {...dominantPartyLayer}
-                source-layer="constituencies"
-                filter={['!=', ['get', 'Constituency'], 100]}
-              />
-            )}
-          </Source>
-        )}
-        <HoverPopup hoverInfo={hoverInfo} />
-        <Outlet />
-      </Map>
+              {showLabels && (
+                <Layer
+                  {...constituencyLabelLayer}
+                  source-layer="constituencies"
+                  filter={['!=', ['get', 'Constituency'], 100]}
+                />
+              )}
+              {showPartySymbols && (
+                <Layer
+                  {...dominantPartyLayer}
+                  source-layer="constituencies"
+                  filter={['!=', ['get', 'Constituency'], 100]}
+                />
+              )}
+            </Source>
+          )}
+          {!isMobile && <HoverPopup hoverInfo={hoverInfo} />}
+          <Outlet />
+        </Map>
+      </div>
       <Legend colorMode={colorMode} />
     </div>
   )
