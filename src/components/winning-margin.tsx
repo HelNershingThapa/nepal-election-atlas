@@ -1,4 +1,4 @@
-import type { BaseCandidate } from '@/types/elections'
+import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
@@ -8,7 +8,7 @@ export const WinningMargin = ({
   candidates,
   percentile,
 }: {
-  candidates: Array<BaseCandidate>
+  candidates: Array<ResultCandidate>
   percentile?: number
 }) => {
   const { constituencyId, districtId } = Route.useParams()
@@ -27,9 +27,9 @@ export const WinningMargin = ({
   let scale = ''
   const percent = Math.abs(Number(percentMargin))
   if (percent > 20) scale = '🗳️ Landslide'
-  else if (percent > 10) scale = '😌 Comfortable'
-  else if (percent > 5) scale = '⚔️ Competitive'
-  else if (percent > 2) scale = '⚖️ Marginal'
+  else if (percent > 10) scale = 'Comfortable'
+  else if (percent > 5) scale = 'Competitive'
+  else if (percent > 2) scale = 'Marginal'
   else scale = '🔥 Nail-biter'
 
   const getContextualText = () => {

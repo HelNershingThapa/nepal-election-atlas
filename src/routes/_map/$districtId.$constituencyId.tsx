@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Drawer } from 'vaul'
+import bbox from '@turf/bbox'
+import { useMap } from 'react-map-gl/maplibre'
 import { Candidacies } from '@/components/candidacies'
 import { TopVotesChart } from '@/components/votes-count-chart'
-import { Label } from '@/components/ui/label'
 import {
   Sheet,
   SheetContent,
@@ -13,7 +14,6 @@ import {
 } from '@/components/ui/sheet'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { WinningMargin } from '@/components/winning-margin'
-import { Separator } from '@/components/ui/separator'
 import { Demographics } from '@/components/demography'
 import { computeMarginPercentiles } from '@/utils/elections/insights'
 import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
@@ -48,6 +48,7 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
 
 function ConstituencySheet() {
   const { districtId, constituencyId } = Route.useParams()
+  const { current: map } = useMap()
   const {
     candidates79,
     candidates82,
@@ -60,19 +61,95 @@ function ConstituencySheet() {
   const navigate = useNavigate()
   const districtName = candidates79[0].districtName
   const constituencyName = `${districtName}-${constituencyId}`
+  const constituencyKey = `${districtId}-${constituencyId}`
 
   useEffect(() => {
     setIsOpen(candidates79.length > 0)
   }, [candidates79])
+
+  useEffect(() => {
+    const fitBoundsToConstituency = () => {
+      if (
+        map &&
+        map.getSource('constituencies') &&
+        map.isSourceLoaded('constituencies')
+      ) {
+        const features = map.querySourceFeatures('constituencies', {
+          sourceLayer: 'constituencies',
+          filter: ['==', ['get', 'constituency_id'], constituencyKey],
+        })
+        if (features.length === 0) return false
+        const constituencyFeature = features[0]
+        const [minLng, minLat, maxLng, maxLat] = bbox(constituencyFeature)
+
+        // Calculate dynamic padding based on device type
+        const getPadding = () => {
+          if (isMobile) {
+            // On mobile, add significant bottom padding to account for drawer
+            // Drawer is fixed at bottom with max-h-[60%], so use 60% of viewport height
+            const viewportHeight = window.innerHeight
+            const drawerHeight = viewportHeight * 0.6
+            // Add extra buffer for UI elements and ensure constituency is visible
+            const bottomPadding = Math.max(drawerHeight + 100, 400)
+
+            return {
+              bottom: bottomPadding,
+              left: 20,
+              right: 20,
+              top: 120,
+            }
+          } else {
+            // On desktop, use moderate padding for sheet overlay
+            return {
+              left: 50,
+              right: 400,
+              top: 120,
+            }
+          }
+        }
+
+        map.fitBounds(
+          [
+            [minLng, minLat],
+            [maxLng, maxLat],
+          ],
+          {
+            padding: getPadding(),
+            duration: 1000,
+            maxZoom: 12, // Prevent excessive zoom on small constituencies
+          },
+        )
+        return true // Success
+      }
+      return false // Not ready yet
+    }
+
+    // Try immediately
+    if (fitBoundsToConstituency()) return
+
+    // TODO: Do this better
+    // If not ready, set up intervals to retry with exponential backoff
+    const retryDelays = [100, 300, 600, 1200, 2000] // Progressive delays
+    let retryCount = 0
+
+    const retryInterval = setInterval(() => {
+      if (fitBoundsToConstituency() || retryCount >= retryDelays.length - 1) {
+        clearInterval(retryInterval)
+      }
+      retryCount++
+    }, retryDelays[retryCount] || 2000)
+
+    return () => {
+      clearInterval(retryInterval)
+    }
+  }, [constituencyKey, isMobile, map])
 
   const content = (
     <div className="flex flex-col gap-6 px-4">
       <TopVotesChart candidates={candidates79} />
       <WinningMargin
         candidates={candidates79}
-        percentile={constituencyPercentiles.get(
-          `${districtId}-${constituencyId}`,
-        )}
+        percentile={constituencyPercentiles.get(constituencyKey)}
       />
       <Demographics
         genderDemography={genderDemography!}
@@ -96,16 +173,18 @@ function ConstituencySheet() {
       >
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-          <Drawer.Content className="bg-gray-100 border-t shadow flex flex-col rounded-t-3xl mt-24 max-h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
-            <div className="py-4 bg-white rounded-t-3xl flex-1 overflow-y-auto">
-              <div
-                aria-hidden
-                className="mx-auto w-12 h-1.5 shrink-0 rounded-full bg-gray-300 mb-6"
-              />
-              <Label className="text-xl font-semibold px-4">
-                {constituencyName}
-              </Label>
-              <Separator className="my-4" />
+          <Drawer.Content className="bg-background rounded-t-3xl border-t shadow flex flex-col max-h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
+            <div
+              aria-hidden
+              className="mx-auto w-12 mt-4 h-1.5 shrink-0 rounded-full bg-gray-300 mb-4"
+            />
+            <Drawer.Title className="text-xl pb-3 font-semibold px-4 border-b">
+              {constituencyName}
+            </Drawer.Title>
+            <Drawer.Description className="text-sm text-gray-600 px-4 sr-only">
+              Overvierw of candidates, charts to understand electoral patterns
+            </Drawer.Description>
+            <div className="py-4 rounded-t-3xl flex-1 overflow-y-auto">
               {content}
             </div>
           </Drawer.Content>

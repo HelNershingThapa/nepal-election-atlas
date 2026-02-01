@@ -2,7 +2,6 @@ import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import bbox from '@turf/bbox'
 import type {
   MapGeoJSONFeature,
   MapLayerMouseEvent,
@@ -68,7 +67,7 @@ function MapLayout() {
   const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
   const [showLabels, setShowLabels] = useState<CheckedState>(true)
   const [adminLevel, setAdminLevel] = useState<AdminLevel>('constituency')
-  const [colorMode, setColorMode] = useState<ColorMode>('margin')
+  const [colorMode, setColorMode] = useState<ColorMode>('party')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
@@ -98,10 +97,9 @@ function MapLayout() {
     features.forEach((feature) => {
       const [dcode, constituencyId] = (feature.id! as string).split('-')
       if (dcode && constituencyId && constituencyId !== '100') {
-        const constituencyCandidates = candidates79.get(`${dcode}-${constituencyId}`) || []
-        const insights = getConstituencyInsights(
-          constituencyCandidates,
-        )
+        const constituencyCandidates =
+          candidates79.get(`${dcode}-${constituencyId}`) || []
+        const insights = getConstituencyInsights(constituencyCandidates)
         const marginPercentage = insights?.marginPercentage || 0
         if (feature.id != null && marginPercentage) {
           map.setFeatureState(
@@ -115,7 +113,7 @@ function MapLayout() {
         }
       }
     })
-  }, [])
+  }, [candidates79])
 
   useEffect(() => {
     registerPMTiles()
@@ -131,8 +129,6 @@ function MapLayout() {
     const feature = event.features?.[0]
 
     if (feature) {
-      // calculate the bounding box of the feature
-      const [minLng, minLat, maxLng, maxLat] = bbox(feature)
       switch (feature.source) {
         case 'provinces':
           setSelectedProvinceCode(Number(feature.id))
@@ -155,27 +151,6 @@ function MapLayout() {
             },
           })
           break
-      }
-      if (feature.source === 'constituencies') return
-      if (feature.source !== 'provinces') {
-        mapRef.current?.fitBounds(
-          [
-            [minLng, minLat],
-            [maxLng, maxLat],
-          ],
-          {
-            padding: { left: 200, top: 200, bottom: 200, right: 400 },
-            duration: 1000,
-          },
-        )
-      } else {
-        mapRef.current?.fitBounds(
-          [
-            [minLng, minLat],
-            [maxLng, maxLat],
-          ],
-          { padding: 40, duration: 1000 },
-        )
       }
     }
   }
@@ -255,7 +230,7 @@ function MapLayout() {
         insights,
       })
     },
-    [hoveredFeature],
+    [candidates79, candidates79ByDistrict, hoveredFeature],
   )
 
   const onMouseLeave = useCallback(() => {
