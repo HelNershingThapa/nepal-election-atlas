@@ -158,6 +158,13 @@ export function Search() {
                             <p className="text-sm text-muted-foreground">
                               {candidate.partyName}
                             </p>
+                            <i className="text-xs text-muted-foreground">
+                              {candidate.districtName}-
+                              {candidate.constituencyNumber}&nbsp;
+                              {candidate.isElected ? 'Winner' : 'Candidate'}
+                              &nbsp;
+                              {candidate.year}
+                            </i>
                           </div>
                           <div className="flex gap-6">
                             <img
