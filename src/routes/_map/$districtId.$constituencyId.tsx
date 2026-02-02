@@ -16,9 +16,15 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { WinningMargin } from '@/components/winning-margin'
 import { Demographics } from '@/components/demography'
 import { computeMarginPercentiles } from '@/utils/elections/insights'
-import { ELECTION_2079, ELECTION_2082, PARTIES_2079 } from '@/domain/elections'
+import {
+  ELECTION_2074,
+  ELECTION_2079,
+  ELECTION_2082,
+  PARTIES_2079,
+} from '@/domain/elections'
 import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 import { ProportionalRepresentation } from '@/components/proportional-representation'
+import { HistoricalContext } from '@/components/historical-context'
 
 export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
   params: {
@@ -36,6 +42,7 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
     return {
       candidates79: ELECTION_2079.byConstituency.get(constituencyKey) ?? [],
       candidates82: ELECTION_2082.byConstituency.get(constituencyKey) ?? [],
+      candidates74: ELECTION_2074.byConstituency.get(constituencyKey) ?? [],
       constituencyPercentiles,
       genderDemography: getGenderDemography(
         params.districtId,
@@ -154,6 +161,7 @@ function ConstituencySheet() {
         candidates={candidates79}
         percentile={constituencyPercentiles.get(constituencyKey)}
       />
+      <HistoricalContext />
       <Demographics
         genderDemography={genderDemography!}
         ageDemography={ageDemography!}

@@ -2,6 +2,7 @@ import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
 import raw2079 from '@/data/raw/results-2079.json'
 import raw2082 from '@/data/raw/candidates-2082.json'
 import rawPr2079 from '@/data/raw/pr-2079.json'
+import raw2074 from '@/data/raw/result_2074.json'
 import {
   normalizeCandidates,
   normalizeParties,
@@ -28,6 +29,14 @@ export const ELECTION_2082 = {
   candidates: candidates2082,
   byDistrict: groupByDistrict(candidates2082),
   byConstituency: groupByConstituency(candidates2082),
+}
+
+const candidates74 = normalizeCandidates(raw2074, 2074) as ResultCandidate[]
+
+export const ELECTION_2074 = {
+  year: 2074,
+  candidates: candidates74,
+  byConstituency: groupByConstituency(candidates74),
 }
 
 const parties79 = normalizeParties(rawPr2079, 2079)
