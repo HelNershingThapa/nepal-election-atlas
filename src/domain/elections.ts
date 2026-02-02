@@ -1,7 +1,11 @@
 import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
 import raw2079 from '@/data/raw/results-2079.json'
 import raw2082 from '@/data/raw/candidates-2082.json'
-import { normalizeCandidates } from '@/utils/elections/normalize'
+import rawPr2079 from '@/data/raw/pr-2079.json'
+import {
+  normalizeCandidates,
+  normalizeParties,
+} from '@/utils/elections/normalize'
 import { groupByConstituency, groupByDistrict } from '@/utils/elections/groupBy'
 import { computeMarginPercentiles } from '@/utils/elections/insights'
 
@@ -24,4 +28,12 @@ export const ELECTION_2082 = {
   candidates: candidates2082,
   byDistrict: groupByDistrict(candidates2082),
   byConstituency: groupByConstituency(candidates2082),
+}
+
+const parties79 = normalizeParties(rawPr2079, 2079)
+
+export const PARTIES_2079 = {
+  year: 2079,
+  parties: parties79,
+  byConstituency: groupByConstituency(parties79),
 }

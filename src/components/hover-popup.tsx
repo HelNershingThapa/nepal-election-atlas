@@ -18,6 +18,7 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
   // Don't set popup position to make use of trackPointer
   useEffect(() => {
     popupRef.current?.trackPointer()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [popupRef.current])
 
   if (!hoverInfo) return null

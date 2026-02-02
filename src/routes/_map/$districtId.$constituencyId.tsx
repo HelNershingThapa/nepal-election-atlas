@@ -16,8 +16,9 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { WinningMargin } from '@/components/winning-margin'
 import { Demographics } from '@/components/demography'
 import { computeMarginPercentiles } from '@/utils/elections/insights'
-import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
+import { ELECTION_2079, ELECTION_2082, PARTIES_2079 } from '@/domain/elections'
 import { getAgeDemography, getGenderDemography } from '@/utils/demography'
+import { ProportionalRepresentation } from '@/components/proportional-representation'
 
 export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
   params: {
@@ -41,6 +42,7 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
         params.constituencyId,
       ),
       ageDemography: getAgeDemography(params.districtId, params.constituencyId),
+      parties79: PARTIES_2079.byConstituency.get(constituencyKey) ?? [],
     }
   },
   component: ConstituencySheet,
@@ -55,6 +57,7 @@ function ConstituencySheet() {
     constituencyPercentiles,
     genderDemography,
     ageDemography,
+    parties79,
   } = Route.useLoaderData()
   const [isOpen, setIsOpen] = useState(candidates79.length > 0)
   const isMobile = useIsMobile()
@@ -156,6 +159,7 @@ function ConstituencySheet() {
         ageDemography={ageDemography!}
       />
       <Candidacies candidates79={candidates79} candidates82={candidates82} />
+      <ProportionalRepresentation parties={parties79} />
     </div>
   )
 

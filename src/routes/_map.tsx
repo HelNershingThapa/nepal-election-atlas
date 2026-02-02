@@ -257,7 +257,7 @@ function MapLayout() {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col relative">
+    <div className="h-dvh w-screen flex flex-col relative">
       <div className="bg-background border px-4 py-2 z-50">
         <div className="flex gap-3 md:gap-6 items-center flex-wrap">
           <Search />
@@ -267,8 +267,8 @@ function MapLayout() {
               value={adminLevel}
               onValueChange={(value) => setAdminLevel(value as AdminLevel)}
             >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Theme" />
+              <SelectTrigger className="w-45">
+                <SelectValue placeholder="Admin Level" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="district">Districts</SelectItem>
@@ -284,11 +284,11 @@ function MapLayout() {
                 handleColorModeChange(newColorMode as ColorMode)
               }
             >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Mode" />
+              <SelectTrigger className="w-45">
+                <SelectValue placeholder="Map Color Mode" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="party">Dominant Party</SelectItem>
+                <SelectItem value="party">Winning Party</SelectItem>
                 <SelectItem value="margin">Victory Margin</SelectItem>
                 <SelectItem value="turnout" disabled>
                   Voters Turnout

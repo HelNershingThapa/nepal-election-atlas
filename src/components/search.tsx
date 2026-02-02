@@ -23,7 +23,7 @@ const options = {
   shouldSort: true, // Sort by score
   minMatchCharLength: 2, // Minimum characters before matching
   useExtendedSearch: true,
-  keys: ['nameEn'],
+  keys: ['nameEn', 'name'],
 }
 
 const districtFuseOptions = {

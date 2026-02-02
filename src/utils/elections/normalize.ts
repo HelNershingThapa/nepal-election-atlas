@@ -1,4 +1,4 @@
-import type { ElectionCandidate } from '@/types/elections'
+import type { ElectionCandidate, ElectionParty } from '@/types/elections'
 
 export function normalizeCandidates(
   raw: RawCandidate[],
@@ -30,6 +30,23 @@ export function normalizeCandidates(
       citizenshipDistrict: candidate.CTZDIST || '',
       isElected: candidate.Remarks === 'Elected',
       spouseName: candidate?.SPOUCE_NAME || '',
+      year,
+    }
+  })
+}
+
+export const normalizeParties = (
+  rawParty: RawParty[],
+  year: number,
+): ElectionParty[] => {
+  return rawParty.map((party) => {
+    return {
+      constituencyId: `${party.DistrictCd}-${party.CenterConstID}`,
+      partyId: party.SymbolID,
+      partyName: party.PoliticalPartyName,
+      votes: party.TotalVoteReceived,
+      districtCode: party.DistrictCd,
+      constituencyNumber: Number(party.CenterConstID),
       year,
     }
   })
@@ -70,4 +87,19 @@ type RawCandidate = {
   ADDRESS: string
   PoliticalPartyName_EN: string
   DistrictName_EN: string
+}
+
+type RawParty = {
+  SerialNo: number
+  PartyID: number
+  SymbolID: number
+  SymbolName: string
+  PoliticalPartyName: string
+  DistrictCd: number
+  DistrictName: string | null
+  StateID: number
+  SCConstID: number
+  CenterConstID: number
+  OrderID: number
+  TotalVoteReceived: number
 }

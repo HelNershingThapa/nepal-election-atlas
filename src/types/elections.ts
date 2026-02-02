@@ -42,3 +42,13 @@ export type ConstituencySummary = {
   marginPct: number
   totalVotes: number
 }
+
+export type ElectionParty = {
+  constituencyId: string
+  partyId: number
+  partyName: string
+  votes: number
+  districtCode: number
+  constituencyNumber: number
+  year?: number
+}

@@ -28,7 +28,9 @@ export const Candidacies = ({
 
   return (
     <div className="flex flex-col">
-      <Label className="mb-2 text-lg font-semibold">Candidacies</Label>
+      <Label className="mb-2 text-lg font-semibold">
+        FPTP Candidacies (प्रत्यक्ष)
+      </Label>
       <Separator className="my-2 mb-3" />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
