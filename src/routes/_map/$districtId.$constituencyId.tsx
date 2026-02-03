@@ -106,8 +106,9 @@ function ConstituencySheet() {
         // On desktop, use moderate padding for sheet overlay
         return {
           left: 50,
-          right: 400,
+          right: 469,
           top: 120,
+          bottom: 50,
         }
       }
     }
@@ -118,21 +119,16 @@ function ConstituencySheet() {
           duration: 1000,
           maxZoom: 12, // Prevent excessive zoom on small constituencies
         })
-        return true
-      }
-      if (
-        map &&
-        map.getSource('constituencies') &&
-        map.isSourceLoaded('constituencies')
-      ) {
-        const features = map.querySourceFeatures('constituencies', {
+        return
+      } else {
+        const features = map?.querySourceFeatures('constituencies', {
           sourceLayer: 'constituencies',
           filter: ['==', ['get', 'constituency_id'], constituencyKey],
         })
-        if (features.length === 0) return false
+        if (!features || features.length === 0) return
         const constituencyFeature = features[0]
         const [minLng, minLat, maxLng, maxLat] = bbox(constituencyFeature)
-        map.fitBounds(
+        map?.fitBounds(
           [
             [minLng, minLat],
             [maxLng, maxLat],
@@ -140,31 +136,19 @@ function ConstituencySheet() {
           {
             padding: getPadding(),
             duration: 1000,
-            maxZoom: 12, // Prevent excessive zoom on small constituencies
           },
         )
-        return true // Success
       }
-      return false // Not ready yet
     }
 
-    // Try immediately
-    if (fitBoundsToConstituency()) return
-
-    // TODO: Do this better
-    // If not ready, set up intervals to retry with exponential backoff
-    const retryDelays = [100, 300, 600, 1200, 2000] // Progressive delays
-    let retryCount = 0
-
-    const retryInterval = setInterval(() => {
-      if (fitBoundsToConstituency() || retryCount >= retryDelays.length - 1) {
-        clearInterval(retryInterval)
-      }
-      retryCount++
-    }, retryDelays[retryCount] || 2000)
+    if (map?.isStyleLoaded()) {
+      fitBoundsToConstituency()
+    } else {
+      map?.on('load', fitBoundsToConstituency)
+    }
 
     return () => {
-      clearInterval(retryInterval)
+      map?.off('load', fitBoundsToConstituency)
     }
   }, [constituencyKey, isMobile, map, constituencyBbox])
 
