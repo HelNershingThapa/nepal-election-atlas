@@ -12,6 +12,7 @@ import {
 import { NEPAL_BOUNDS } from '@/data/constants'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export const ConstituencyMinimap = ({
   districtId,
@@ -25,6 +26,7 @@ export const ConstituencyMinimap = ({
   const mapRef = useRef<MapRef>(null)
   const constituencyKey = `${districtId}-${constituencyId}`
   const [popupInfo, setPopupInfo] = useState<PollingBooth | null>(null)
+  const isMobile = useIsMobile()
 
   const { data: booths } = useQuery({
     queryKey: ['constituency-booths', constituencyKey],
@@ -87,7 +89,7 @@ export const ConstituencyMinimap = ({
   }, [districtId, constituencyId, fitBoundsToConstituency])
 
   return (
-    <div className="w-full aspect-square rounded relative overflow-hidden border">
+    <div className="w-full aspect-square rounded relative overflow-hidden border pointer-events-none md:pointer-events-auto">
       <Map
         ref={mapRef}
         initialViewState={{
@@ -96,12 +98,13 @@ export const ConstituencyMinimap = ({
         }}
         onLoad={fitBoundsToConstituency}
         attributionControl={false}
+        interactive={!isMobile}
       >
         <Source
           id="constituencies"
           type="vector"
           url="pmtiles:///tiles/nepal_admin.pmtiles"
-          promoteId={'constituency_id'}
+          promoteId="constituency_id"
         >
           <Layer
             {...layer}
@@ -127,7 +130,7 @@ export const ConstituencyMinimap = ({
               latitude={b.lat}
               longitude={b.lng}
               onClick={() => setPopupInfo(b)}
-              className="hover:cursor-pointer"
+              className="hover:cursor-pointer pointer-events-auto"
             >
               <div
                 className={cn(

@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { ElectionParty } from '@/types/elections'
 import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import { Button } from '@/components/ui/button'
 import { getPartyColor } from '@/data/constants'
 
 export const ProportionalRepresentation = ({
@@ -9,7 +11,12 @@ export const ProportionalRepresentation = ({
 }: {
   parties: ElectionParty[]
 }) => {
+  const [showAll, setShowAll] = useState(false)
   const totalVotes = parties.reduce((acc, party) => acc + party.votes, 0)
+
+  // Sort parties by votes (descending) and take top 5 or all
+  const sortedParties = [...parties].sort((a, b) => b.votes - a.votes)
+  const displayParties = showAll ? sortedParties : sortedParties.slice(0, 5)
 
   return (
     <div className="flex flex-col">
@@ -18,7 +25,7 @@ export const ProportionalRepresentation = ({
       </Label>
       <Separator className="my-2 mb-3" />
       <div className="flex flex-col gap-4">
-        {parties.map((party) => (
+        {displayParties.map((party) => (
           <PartyItem
             key={party.partyId}
             party={party}
@@ -26,6 +33,18 @@ export const ProportionalRepresentation = ({
           />
         ))}
       </div>
+      {parties.length > 5 && (
+        <div className="flex justify-center items-center">
+          <Button
+            size="sm"
+            variant={'ghost'}
+            onClick={() => setShowAll(!showAll)}
+            className="mt-2 text-muted-foreground  underline underline-offset-1"
+          >
+            {showAll ? 'Show Less' : 'Show All'}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

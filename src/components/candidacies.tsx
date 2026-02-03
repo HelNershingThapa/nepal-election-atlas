@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
@@ -23,8 +24,26 @@ export const Candidacies = ({
   candidates82: UpcomingCandidate[]
 }) => {
   const [activeTab, setActiveTab] = useState('2079')
+  const [showAll79, setShowAll79] = useState(false)
+  const [showAll82, setShowAll82] = useState(false)
 
   const winnerVotes = candidates79[0]?.votes || 0
+
+  // Sort and limit candidates for 2079
+  const sortedCandidates79 = [...candidates79].sort(
+    (a, b) => Number(b.votes) - Number(a.votes),
+  )
+  const displayCandidates79 = showAll79
+    ? sortedCandidates79
+    : sortedCandidates79.slice(0, 5)
+
+  // Sort and limit candidates for 2082 (keep original order or sort by name)
+  const sortedCandidates82 = [...candidates82].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )
+  const displayCandidates82 = showAll82
+    ? sortedCandidates82
+    : sortedCandidates82.slice(0, 5)
 
   return (
     <div className="flex flex-col">
@@ -39,18 +58,28 @@ export const Candidacies = ({
         </TabsList>
         <TabsContent value="2079" className="mt-4">
           <Accordion type="multiple">
-            {candidates79
-              .sort((a, b) => Number(b.votes) - Number(a.votes))
-              .map((candidate79) => (
-                <CandidateCard2079
-                  key={candidate79.id}
-                  candidate={candidate79}
-                  setActiveTab={setActiveTab}
-                  winnerVotes={winnerVotes}
-                  candidates82={candidates82}
-                />
-              ))}
+            {displayCandidates79.map((candidate79) => (
+              <CandidateCard2079
+                key={candidate79.id}
+                candidate={candidate79}
+                setActiveTab={setActiveTab}
+                winnerVotes={winnerVotes}
+                candidates82={candidates82}
+              />
+            ))}
           </Accordion>
+          {candidates79.length > 5 && (
+            <div className="flex justify-center items-center">
+              <Button
+                size="sm"
+                variant={'ghost'}
+                onClick={() => setShowAll79(!showAll79)}
+                className="mt-2 underline text-muted-foreground  underline-offset-1"
+              >
+                {showAll79 ? 'Show Less' : 'Show All'}
+              </Button>
+            </div>
+          )}
         </TabsContent>
         <TabsContent value="2082" className="mt-4">
           <div className="flex flex-col gap-4 px-0 pb-6">
@@ -59,16 +88,30 @@ export const Candidacies = ({
                 No candidates registered for 2082.
               </div>
             ) : (
-              <Accordion type="multiple">
-                {candidates82.map((candidate2082) => (
-                  <CandidateCard2082
-                    key={candidate2082.id}
-                    candidate={candidate2082}
-                    setActiveTab={setActiveTab}
-                    candidates79={candidates79}
-                  />
-                ))}
-              </Accordion>
+              <>
+                <Accordion type="multiple">
+                  {displayCandidates82.map((candidate2082) => (
+                    <CandidateCard2082
+                      key={candidate2082.id}
+                      candidate={candidate2082}
+                      setActiveTab={setActiveTab}
+                      candidates79={candidates79}
+                    />
+                  ))}
+                </Accordion>
+                {candidates82.length > 5 && (
+                  <div className="flex justify-center items-center">
+                    <Button
+                      size="sm"
+                      variant={'ghost'}
+                      onClick={() => setShowAll82(!showAll82)}
+                      className="mt-2 underline text-muted-foreground underline-offset-1"
+                    >
+                      {showAll82 ? 'Show Less' : 'Show All'}
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </TabsContent>

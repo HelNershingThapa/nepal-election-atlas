@@ -188,7 +188,7 @@ function ConstituencySheet() {
       >
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-          <Drawer.Content className="bg-background rounded-t-3xl border-t shadow flex flex-col max-h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
+          <Drawer.Content className="bg-background z-5 rounded-t-3xl border-t shadow flex flex-col max-h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
             <div
               aria-hidden
               className="mx-auto w-12 mt-4 h-1.5 shrink-0 rounded-full bg-gray-300 mb-4"
