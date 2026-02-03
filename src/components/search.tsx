@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import Fuse from 'fuse.js'
 import { SearchIcon } from 'lucide-react'
 import type { BaseCandidate } from '@/types/elections'
+import { SidebarSheet } from '@/components/sidebar-sheet'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -41,7 +42,11 @@ const candidatesFuse = new Fuse(
 
 const constituenciesFuse = new Fuse(constituencies, districtFuseOptions)
 
-export function Search() {
+interface SearchProps {
+  sidebarContent?: React.ReactNode
+}
+
+export function Search({ sidebarContent }: SearchProps) {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
   const candidatesResults = candidatesFuse.search(query).slice(0, 10)
@@ -86,16 +91,19 @@ export function Search() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Button
-        size="lg"
-        onClick={() => setOpen(true)}
-        variant="outline"
-        className="pr-10 rounded-full has-[>svg]:px-4 has-[>svg]:pr-6"
-      >
-        <SearchIcon />
-        Search...
-      </Button>
+    <div className="flex flex-col gap-4 w-full md:w-auto">
+      <div className="relative">
+        <Button
+          size="lg"
+          onClick={() => setOpen(true)}
+          variant="outline"
+          className="pr-10 w-full md:w-auto rounded-full justify-start has-[>svg]:px-4 has-[>svg]:pr-6"
+        >
+          <SearchIcon className="invisible md:visible" />
+          Search...
+        </Button>
+        <SidebarSheet>{sidebarContent}</SidebarSheet>
+      </div>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command shouldFilter={false}>
           <CommandInput

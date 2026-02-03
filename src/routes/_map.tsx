@@ -264,80 +264,86 @@ function MapLayout() {
     setColorMode(newColorMode)
   }
 
+  const renderControls = () => (
+    <>
+      <div className="flex flex-col gap-2">
+        <Label>Admin Level</Label>
+        <Select
+          value={adminLevel}
+          onValueChange={(value) => setAdminLevel(value as AdminLevel)}
+        >
+          <SelectTrigger className="w-45">
+            <SelectValue placeholder="Admin Level" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="district">Districts</SelectItem>
+            <SelectItem value="constituency">Constituencies</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label>Map Color Mode</Label>
+        <Select
+          value={colorMode}
+          onValueChange={(newColorMode) =>
+            handleColorModeChange(newColorMode as ColorMode)
+          }
+        >
+          <SelectTrigger className="w-45">
+            <SelectValue placeholder="Map Color Mode" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="party">Winning Party</SelectItem>
+            <SelectItem value="margin">Victory Margin</SelectItem>
+            <SelectItem value="turnout" disabled>
+              Voters Turnout
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-2">
+        {adminLevel === 'constituency' && colorMode === 'party' && (
+          <div className="flex gap-1.5 items-center">
+            <Checkbox
+              id="show-party-symbols-checkbox"
+              name="show-party-symbols-checkbox"
+              checked={showPartySymbols}
+              onCheckedChange={(newChecked) => {
+                setShowPartySymbols(newChecked)
+              }}
+            />
+            <Label htmlFor="show-party-symbols-checkbox">
+              Show party symbols
+            </Label>
+          </div>
+        )}
+        <div className="flex gap-1.5 items-center">
+          <Checkbox
+            id="show-labels-checkbox"
+            name="show-labels-checkbox"
+            checked={showLabels}
+            onCheckedChange={(newChecked) => {
+              setShowLabels(newChecked)
+            }}
+          />
+          <Label htmlFor="show-labels-checkbox">Show labels</Label>
+        </div>
+      </div>
+    </>
+  )
+
   return (
     <div className="h-dvh w-screen flex flex-col relative">
-      <div className="bg-background border px-4 py-2 z-50">
+      <div className="border px-4 py-2 z-50">
         <div className="flex gap-3 md:gap-6 items-center flex-wrap">
-          <div className="relative">
+          <div className="relative hidden md:block">
             <Icons.logo className="h-8 w-auto" />
             <span className="absolute -bottom-3 right-0 text-[8px] text-muted-foreground font-light uppercase">
               beta
             </span>
           </div>
-          <Search />
-          <div className="flex flex-col gap-2">
-            <Label>Admin Level</Label>
-            <Select
-              value={adminLevel}
-              onValueChange={(value) => setAdminLevel(value as AdminLevel)}
-            >
-              <SelectTrigger className="w-45">
-                <SelectValue placeholder="Admin Level" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="district">Districts</SelectItem>
-                <SelectItem value="constituency">Constituencies</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>Map Color Mode</Label>
-            <Select
-              value={colorMode}
-              onValueChange={(newColorMode) =>
-                handleColorModeChange(newColorMode as ColorMode)
-              }
-            >
-              <SelectTrigger className="w-45">
-                <SelectValue placeholder="Map Color Mode" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="party">Winning Party</SelectItem>
-                <SelectItem value="margin">Victory Margin</SelectItem>
-                <SelectItem value="turnout" disabled>
-                  Voters Turnout
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-2">
-            {adminLevel === 'constituency' && colorMode === 'party' && (
-              <div className="flex gap-1.5 items-center">
-                <Checkbox
-                  id="show-party-symbols-checkbox"
-                  name="show-party-symbols-checkbox"
-                  checked={showPartySymbols}
-                  onCheckedChange={(newChecked) => {
-                    setShowPartySymbols(newChecked)
-                  }}
-                />
-                <Label htmlFor="show-party-symbols-checkbox">
-                  Show party symbols
-                </Label>
-              </div>
-            )}
-            <div className="flex gap-1.5 items-center">
-              <Checkbox
-                id="show-labels-checkbox"
-                name="show-labels-checkbox"
-                checked={showLabels}
-                onCheckedChange={(newChecked) => {
-                  setShowLabels(newChecked)
-                }}
-              />
-              <Label htmlFor="show-labels-checkbox">Show labels</Label>
-            </div>
-          </div>
+          <Search sidebarContent={renderControls()} />
+          {!isMobile && renderControls()}
         </div>
       </div>
       <div className="flex-1">

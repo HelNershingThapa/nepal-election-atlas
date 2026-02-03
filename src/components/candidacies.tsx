@@ -249,7 +249,7 @@ const CandidateCard2079 = ({
       )}
       value={String(candidate.id)}
     >
-      <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
+      <AccordionTrigger className="hover:no-underline relative pr-2 py-4 pb-2">
         <div className="flex flex-col w-full gap-1">
           <div className="flex items-start gap-2">
             <img
@@ -303,14 +303,14 @@ const CandidateCard2079 = ({
               </span>
             </div>
           )}
-          {progressValue && progressValue !== 100 && (
-            <Progress
-              className="h-0.5 bg-primary/5"
-              indicatorStyle={{ backgroundColor: partyColor }}
-              value={progressValue}
-            />
-          )}
         </div>
+        {progressValue && progressValue !== 100 && (
+          <Progress
+            className="h-0.5 bg-primary/5 absolute bottom-0"
+            indicatorStyle={{ backgroundColor: partyColor }}
+            value={progressValue}
+          />
+        )}
       </AccordionTrigger>
       <AccordionContent>
         <div className="text-sm text-gray-600 space-y-1">

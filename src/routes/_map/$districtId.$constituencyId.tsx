@@ -90,11 +90,11 @@ function ConstituencySheet() {
     const getPadding = () => {
       if (isMobile) {
         // On mobile, add significant bottom padding to account for drawer
-        // Drawer is fixed at bottom with max-h-[60%], so use 60% of viewport height
+        // Drawer is fixed at bottom with max-h-[69%], so use 69% of viewport height
         const viewportHeight = window.innerHeight
-        const drawerHeight = viewportHeight * 0.6
+        const drawerHeight = viewportHeight * 0.69
         // Add extra buffer for UI elements and ensure constituency is visible
-        const bottomPadding = Math.max(drawerHeight + 40, 400)
+        const bottomPadding = Math.max(drawerHeight + 32, 400)
 
         return {
           bottom: bottomPadding,
@@ -188,7 +188,7 @@ function ConstituencySheet() {
       >
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-          <Drawer.Content className="bg-background z-5 rounded-t-3xl border-t shadow flex flex-col max-h-[60%] lg:h-80 fixed bottom-0 left-0 right-0 outline-none">
+          <Drawer.Content className="bg-background z-5 rounded-t-3xl border-t shadow flex flex-col max-h-[69%] lg:h-80 fixed bottom-0 left-0 right-0 outline-none">
             <div
               aria-hidden
               className="mx-auto w-12 mt-4 h-1.5 shrink-0 rounded-full bg-gray-300 mb-4"
