@@ -20,7 +20,7 @@ export const ProportionalRepresentation = ({
 
   return (
     <div className="flex flex-col">
-      <Label className="mb-2 text-lg font-semibold">
+      <Label className="text-lg font-semibold">
         Proportional Votes (समानुपातिक)
       </Label>
       <Separator className="my-2 mb-3" />

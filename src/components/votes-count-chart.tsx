@@ -1,50 +1,13 @@
-import { Bar, BarChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
+import type { TooltipContentProps, YAxisTickContentProps } from 'recharts'
 
 import type { ChartConfig } from '@/components/ui/chart'
 import type { ResultCandidate } from '@/types/elections'
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart'
-import { parties } from '@/data/constants'
+import { ChartContainer, ChartTooltip } from '@/components/ui/chart'
+import { getPartyColor, parties } from '@/data/constants'
 import { SymbolImage } from '@/components/symbol-image'
 
 export const description = 'A mixed bar chart'
-
-const chartData = [
-  { browser: 'chrome', votes: 275, fill: 'var(--color-chrome)' },
-  { browser: 'safari', votes: 200, fill: 'var(--color-safari)' },
-  { browser: 'firefox', votes: 187, fill: 'var(--color-firefox)' },
-  { browser: 'edge', votes: 173, fill: 'var(--color-edge)' },
-  { browser: 'other', votes: 90, fill: 'var(--color-other)' },
-]
-
-// const chartConfig = {
-//   votes: {
-//     label: 'Votes',
-//   },
-//   'राष्ट्रिय प्रजातन्त्र पार्टी': {
-//     label: 'राष्ट्रिय प्रजातन्त्र पार्टी',
-//     color: 'var(--chart-1)',
-//   },
-//   safari: {
-//     label: 'Safari',
-//     color: 'var(--chart-2)',
-//   },
-//   firefox: {
-//     label: 'Firefox',
-//     color: 'var(--chart-3)',
-//   },
-//   edge: {
-//     label: 'Edge',
-//     color: 'var(--chart-4)',
-//   },
-//   other: {
-//     label: 'Other',
-//     color: 'var(--chart-5)',
-//   },
-// } satisfies ChartConfig
 
 export function TopVotesChart({
   candidates,
@@ -64,8 +27,56 @@ export function TopVotesChart({
     .slice(0, 5)
     .map((candidate) => ({
       ...candidate,
-      fill: parties[candidate.partyId]?.color || 'var(--color-gray)',
+      fill: getPartyColor(candidate.partyId),
     }))
+
+  const CandidateTick = ({ x, y, payload }: YAxisTickContentProps) => {
+    const candidate = topCandidates[payload.index]
+
+    return (
+      <g transform={`translate(${x},${y})`}>
+        <foreignObject x={-24} y={-12} width={24} height={24}>
+          <SymbolImage partyId={candidate.partyId} />
+        </foreignObject>
+      </g>
+    )
+  }
+
+  const CandidateTooltipContent = ({
+    active,
+    payload,
+  }: TooltipContentProps<string | number, string>) => {
+    if (!active || !payload?.length) return null
+    const candidate = payload[0]?.payload
+    if (!candidate) return null
+
+    return (
+      <div className="border-border/50 bg-background grid min-w-48 gap-2 rounded-lg border px-3 py-2 text-xs shadow-xl">
+        <div className="flex items-center gap-2">
+          <img
+            src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
+            alt={candidate.name}
+            className="size-8 rounded object-cover"
+          />
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold">{candidate.name}</span>
+            <span className="text-[11px] text-muted-foreground">
+              {candidate.partyName}
+            </span>
+          </div>
+          <div className="ml-auto">
+            <SymbolImage partyId={candidate.partyId} />
+          </div>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-muted-foreground">Votes</span>
+          <span className="font-mono font-medium">
+            {candidate.votes.toLocaleString()}
+          </span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <ChartContainer config={chartConfig}>
@@ -74,31 +85,37 @@ export function TopVotesChart({
         data={topCandidates}
         layout="vertical"
         margin={{
-          left: 0,
+          right: 40,
         }}
       >
+        <CartesianGrid horizontal={false} />
         <YAxis
-          dataKey="partyName"
+          dataKey="partyId"
           type="category"
           tickLine={false}
           axisLine={false}
-          tick={(props) => {
-            const {
-              payload: { value },
-            } = props
-            return (
-              <div {...props}>
-                <SymbolImage partyId={Number(value)} />
-              </div>
-            )
-          }}
+          tick={CandidateTick}
+          tickMargin={0}
+          width={32}
         />
-        <XAxis dataKey="votes" axisLine={false} type="number" hide />
-        <ChartTooltip
-          cursor={false}
-          content={<ChartTooltipContent hideLabel />}
+        <XAxis
+          dataKey="votes"
+          axisLine={true}
+          type="number"
+          tickFormatter={(value) => value.toLocaleString()}
+          hide
         />
-        <Bar dataKey="votes" layout="vertical" radius={5} />
+        <ChartTooltip cursor={false} content={CandidateTooltipContent} />
+        <Bar dataKey="votes" radius={5}>
+          <LabelList
+            dataKey="votes"
+            position="right"
+            offset={8}
+            className="fill-foreground"
+            fontSize={12}
+            formatter={(v) => v?.toLocaleString()}
+          />
+        </Bar>
       </BarChart>
     </ChartContainer>
   )

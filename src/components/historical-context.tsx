@@ -36,7 +36,7 @@ export const HistoricalContext = () => {
 
   return (
     <div className="flex flex-col">
-      <Label className="mb-2 text-lg font-semibold">Historical Context</Label>
+      <Label className="text-lg font-semibold">Historical Context</Label>
       <Separator className="my-2 mb-3" />
 
       <div className="flex flex-col gap-3">

@@ -61,7 +61,7 @@ export const WinningMargin = ({
   const contextual = getContextualText()
 
   return (
-    <div className="mb-4">
+    <div className="flex flex-col">
       <div className="flex gap-2 justify-between items-center">
         <Label className="font-semibold text-lg tracking-tight">
           Victory Margin

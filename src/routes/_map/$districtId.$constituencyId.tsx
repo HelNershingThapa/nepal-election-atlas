@@ -153,7 +153,7 @@ function ConstituencySheet() {
   }, [constituencyKey, isMobile, map, constituencyBbox])
 
   const content = (
-    <div className="flex flex-col gap-6 px-4">
+    <div className="flex flex-col gap-7 px-4">
       <ConstituencyMinimap
         districtId={districtId}
         constituencyId={constituencyId}
@@ -188,7 +188,7 @@ function ConstituencySheet() {
       >
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-          <Drawer.Content className="bg-background z-5 rounded-t-3xl border-t shadow flex flex-col max-h-[60%] lg:h-[320px] fixed bottom-0 left-0 right-0 outline-none">
+          <Drawer.Content className="bg-background z-5 rounded-t-3xl border-t shadow flex flex-col max-h-[60%] lg:h-80 fixed bottom-0 left-0 right-0 outline-none">
             <div
               aria-hidden
               className="mx-auto w-12 mt-4 h-1.5 shrink-0 rounded-full bg-gray-300 mb-4"
@@ -197,7 +197,7 @@ function ConstituencySheet() {
               {constituencyName}
             </Drawer.Title>
             <Drawer.Description className="text-sm text-gray-600 px-4 sr-only">
-              Overvierw of candidates, charts to understand electoral patterns
+              Overview of candidates, charts to understand electoral patterns
             </Drawer.Description>
             <div className="py-4 rounded-t-3xl flex-1 overflow-y-auto">
               {content}

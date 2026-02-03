@@ -47,7 +47,7 @@ export const Candidacies = ({
 
   return (
     <div className="flex flex-col">
-      <Label className="mb-2 text-lg font-semibold">
+      <Label className="text-lg font-semibold">
         FPTP Candidacies (प्रत्यक्ष)
       </Label>
       <Separator className="my-2 mb-3" />
