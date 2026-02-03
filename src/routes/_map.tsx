@@ -42,6 +42,7 @@ import { Legend } from '@/components/legend'
 import { ELECTION_2079 } from '@/domain/elections'
 import { Search } from '@/components/search'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { Icons } from '@/components/icons'
 
 export const Route = createFileRoute('/_map')({
   component: MapLayout,
@@ -260,6 +261,12 @@ function MapLayout() {
     <div className="h-dvh w-screen flex flex-col relative">
       <div className="bg-background border px-4 py-2 z-50">
         <div className="flex gap-3 md:gap-6 items-center flex-wrap">
+          <div className="relative">
+            <Icons.logo className="h-8 w-auto" />
+            <span className="absolute -bottom-3 right-0 text-[8px] text-muted-foreground font-light uppercase">
+              beta
+            </span>
+          </div>
           <Search />
           <div className="flex flex-col gap-2">
             <Label>Admin Level</Label>
