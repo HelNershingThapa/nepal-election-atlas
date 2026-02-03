@@ -1,167 +1,1157 @@
 [
-  { "DistrictID": 1, "DistrictName_NP": "ताप्लेजुंग", "DistrictName_EN": "Taplejung", "ConstituencyNo": "1" },
-  { "DistrictID": 2, "DistrictName_NP": "पाँचथर", "DistrictName_EN": "Panchthar", "ConstituencyNo": "1" },
-  { "DistrictID": 3, "DistrictName_NP": "इलाम", "DistrictName_EN": "Ilam", "ConstituencyNo": "1" },
-  { "DistrictID": 3, "DistrictName_NP": "इलाम", "DistrictName_EN": "Ilam", "ConstituencyNo": "2" },
-  { "DistrictID": 4, "DistrictName_NP": "झापा", "DistrictName_EN": "Jhapa", "ConstituencyNo": "1" },
-  { "DistrictID": 4, "DistrictName_NP": "झापा", "DistrictName_EN": "Jhapa", "ConstituencyNo": "2" },
-  { "DistrictID": 4, "DistrictName_NP": "झापा", "DistrictName_EN": "Jhapa", "ConstituencyNo": "3" },
-  { "DistrictID": 4, "DistrictName_NP": "झापा", "DistrictName_EN": "Jhapa", "ConstituencyNo": "4" },
-  { "DistrictID": 4, "DistrictName_NP": "झापा", "DistrictName_EN": "Jhapa", "ConstituencyNo": "5" },
-  { "DistrictID": 5, "DistrictName_NP": "संखुवासभा", "DistrictName_EN": "Sankhuwasabha", "ConstituencyNo": "1" },
-  { "DistrictID": 6, "DistrictName_NP": "तेर्हथुम", "DistrictName_EN": "Tehrathum", "ConstituencyNo": "1" },
-  { "DistrictID": 7, "DistrictName_NP": "भोजपुर", "DistrictName_EN": "Bhojpur", "ConstituencyNo": "1" },
-  { "DistrictID": 8, "DistrictName_NP": "धनकुटा", "DistrictName_EN": "Dhankuta", "ConstituencyNo": "1" },
-  { "DistrictID": 9, "DistrictName_NP": "मोरङ्ग", "DistrictName_EN": "Morang", "ConstituencyNo": "1" },
-  { "DistrictID": 9, "DistrictName_NP": "मोरङ्ग", "DistrictName_EN": "Morang", "ConstituencyNo": "2" },
-  { "DistrictID": 9, "DistrictName_NP": "मोरङ्ग", "DistrictName_EN": "Morang", "ConstituencyNo": "3" },
-  { "DistrictID": 9, "DistrictName_NP": "मोरङ्ग", "DistrictName_EN": "Morang", "ConstituencyNo": "4" },
-  { "DistrictID": 9, "DistrictName_NP": "मोरङ्ग", "DistrictName_EN": "Morang", "ConstituencyNo": "5" },
-  { "DistrictID": 9, "DistrictName_NP": "मोरङ्ग", "DistrictName_EN": "Morang", "ConstituencyNo": "6" },
-  { "DistrictID": 10, "DistrictName_NP": "सुनसरी", "DistrictName_EN": "Sunsari", "ConstituencyNo": "1" },
-  { "DistrictID": 10, "DistrictName_NP": "सुनसरी", "DistrictName_EN": "Sunsari", "ConstituencyNo": "2" },
-  { "DistrictID": 10, "DistrictName_NP": "सुनसरी", "DistrictName_EN": "Sunsari", "ConstituencyNo": "3" },
-  { "DistrictID": 10, "DistrictName_NP": "सुनसरी", "DistrictName_EN": "Sunsari", "ConstituencyNo": "4" },
-  { "DistrictID": 11, "DistrictName_NP": "सोलुखुम्बु", "DistrictName_EN": "Solukhumbu", "ConstituencyNo": "1" },
-  { "DistrictID": 12, "DistrictName_NP": "खोटाङ्ग", "DistrictName_EN": "Khotang", "ConstituencyNo": "1" },
-  { "DistrictID": 13, "DistrictName_NP": "ओखलढुंगा", "DistrictName_EN": "Okhaldhunga", "ConstituencyNo": "1" },
-  { "DistrictID": 14, "DistrictName_NP": "उदयपुर", "DistrictName_EN": "Udayapur", "ConstituencyNo": "1" },
-  { "DistrictID": 14, "DistrictName_NP": "उदयपुर", "DistrictName_EN": "Udayapur", "ConstituencyNo": "2" },
-  { "DistrictID": 15, "DistrictName_NP": "सप्तरी", "DistrictName_EN": "Saptari", "ConstituencyNo": "1" },
-  { "DistrictID": 15, "DistrictName_NP": "सप्तरी", "DistrictName_EN": "Saptari", "ConstituencyNo": "2" },
-  { "DistrictID": 15, "DistrictName_NP": "सप्तरी", "DistrictName_EN": "Saptari", "ConstituencyNo": "3" },
-  { "DistrictID": 15, "DistrictName_NP": "सप्तरी", "DistrictName_EN": "Saptari", "ConstituencyNo": "4" },
-  { "DistrictID": 16, "DistrictName_NP": "सिराहा", "DistrictName_EN": "Siraha", "ConstituencyNo": "1" },
-  { "DistrictID": 16, "DistrictName_NP": "सिराहा", "DistrictName_EN": "Siraha", "ConstituencyNo": "2" },
-  { "DistrictID": 16, "DistrictName_NP": "सिराहा", "DistrictName_EN": "Siraha", "ConstituencyNo": "3" },
-  { "DistrictID": 16, "DistrictName_NP": "सिराहा", "DistrictName_EN": "Siraha", "ConstituencyNo": "4" },
-  { "DistrictID": 17, "DistrictName_NP": "दोलखा", "DistrictName_EN": "Dolakha", "ConstituencyNo": "1" },
-  { "DistrictID": 18, "DistrictName_NP": "रामेछाप", "DistrictName_EN": "Ramechhap", "ConstituencyNo": "1" },
-  { "DistrictID": 19, "DistrictName_NP": "सिन्धुली", "DistrictName_EN": "Sindhuli", "ConstituencyNo": "1" },
-  { "DistrictID": 19, "DistrictName_NP": "सिन्धुली", "DistrictName_EN": "Sindhuli", "ConstituencyNo": "2" },
-  { "DistrictID": 20, "DistrictName_NP": "धनुषा", "DistrictName_EN": "Dhanusha", "ConstituencyNo": "1" },
-  { "DistrictID": 20, "DistrictName_NP": "धनुषा", "DistrictName_EN": "Dhanusha", "ConstituencyNo": "2" },
-  { "DistrictID": 20, "DistrictName_NP": "धनुषा", "DistrictName_EN": "Dhanusha", "ConstituencyNo": "3" },
-  { "DistrictID": 20, "DistrictName_NP": "धनुषा", "DistrictName_EN": "Dhanusha", "ConstituencyNo": "4" },
-  { "DistrictID": 21, "DistrictName_NP": "महोत्तरी", "DistrictName_EN": "Mahottari", "ConstituencyNo": "1" },
-  { "DistrictID": 21, "DistrictName_NP": "महोत्तरी", "DistrictName_EN": "Mahottari", "ConstituencyNo": "2" },
-  { "DistrictID": 21, "DistrictName_NP": "महोत्तरी", "DistrictName_EN": "Mahottari", "ConstituencyNo": "3" },
-  { "DistrictID": 21, "DistrictName_NP": "महोत्तरी", "DistrictName_EN": "Mahottari", "ConstituencyNo": "4" },
-  { "DistrictID": 22, "DistrictName_NP": "सर्लाही", "DistrictName_EN": "Sarlahi", "ConstituencyNo": "1" },
-  { "DistrictID": 22, "DistrictName_NP": "सर्लाही", "DistrictName_EN": "Sarlahi", "ConstituencyNo": "2" },
-  { "DistrictID": 22, "DistrictName_NP": "सर्लाही", "DistrictName_EN": "Sarlahi", "ConstituencyNo": "3" },
-  { "DistrictID": 22, "DistrictName_NP": "सर्लाही", "DistrictName_EN": "Sarlahi", "ConstituencyNo": "4" },
-  { "DistrictID": 23, "DistrictName_NP": "रसुवा", "DistrictName_EN": "Rasuwa", "ConstituencyNo": "1" },
-  { "DistrictID": 24, "DistrictName_NP": "धादिङ्ग", "DistrictName_EN": "Dhading", "ConstituencyNo": "1" },
-  { "DistrictID": 24, "DistrictName_NP": "धादिङ्ग", "DistrictName_EN": "Dhading", "ConstituencyNo": "2" },
-  { "DistrictID": 25, "DistrictName_NP": "नुवाकोट", "DistrictName_EN": "Nuwakot", "ConstituencyNo": "1" },
-  { "DistrictID": 25, "DistrictName_NP": "नुवाकोट", "DistrictName_EN": "Nuwakot", "ConstituencyNo": "2" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "1" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "2" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "3" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "4" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "5" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "6" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "7" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "8" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "9" },
-  { "DistrictID": 26, "DistrictName_NP": "काठमाडौं", "DistrictName_EN": "Kathmandu", "ConstituencyNo": "10" },
-  { "DistrictID": 27, "DistrictName_NP": "भक्तपुर", "DistrictName_EN": "Bhaktapur", "ConstituencyNo": "1" },
-  { "DistrictID": 27, "DistrictName_NP": "भक्तपुर", "DistrictName_EN": "Bhaktapur", "ConstituencyNo": "2" },
-  { "DistrictID": 28, "DistrictName_NP": "ललितपुर", "DistrictName_EN": "Lalitpur", "ConstituencyNo": "1" },
-  { "DistrictID": 28, "DistrictName_NP": "ललितपुर", "DistrictName_EN": "Lalitpur", "ConstituencyNo": "2" },
-  { "DistrictID": 28, "DistrictName_NP": "ललितपुर", "DistrictName_EN": "Lalitpur", "ConstituencyNo": "3" },
-  { "DistrictID": 29, "DistrictName_NP": "काभ्रेपलाञ्चोक", "DistrictName_EN": "Kavrepalanchok", "ConstituencyNo": "1" },
-  { "DistrictID": 29, "DistrictName_NP": "काभ्रेपलाञ्चोक", "DistrictName_EN": "Kavrepalanchok", "ConstituencyNo": "2" },
-  { "DistrictID": 30, "DistrictName_NP": "सिन्धुपाल्चोक", "DistrictName_EN": "Sindhupalchok", "ConstituencyNo": "1" },
-  { "DistrictID": 30, "DistrictName_NP": "सिन्धुपाल्चोक", "DistrictName_EN": "Sindhupalchok", "ConstituencyNo": "2" },
-  { "DistrictID": 31, "DistrictName_NP": "मकवानपुर", "DistrictName_EN": "Makwanpur", "ConstituencyNo": "1" },
-  { "DistrictID": 31, "DistrictName_NP": "मकवानपुर", "DistrictName_EN": "Makwanpur", "ConstituencyNo": "2" },
-  { "DistrictID": 32, "DistrictName_NP": "रौतहट", "DistrictName_EN": "Rautahat", "ConstituencyNo": "1" },
-  { "DistrictID": 32, "DistrictName_NP": "रौतहट", "DistrictName_EN": "Rautahat", "ConstituencyNo": "2" },
-  { "DistrictID": 32, "DistrictName_NP": "रौतहट", "DistrictName_EN": "Rautahat", "ConstituencyNo": "3" },
-  { "DistrictID": 32, "DistrictName_NP": "रौतहट", "DistrictName_EN": "Rautahat", "ConstituencyNo": "4" },
-  { "DistrictID": 33, "DistrictName_NP": "बारा", "DistrictName_EN": "Bara", "ConstituencyNo": "1" },
-  { "DistrictID": 33, "DistrictName_NP": "बारा", "DistrictName_EN": "Bara", "ConstituencyNo": "2" },
-  { "DistrictID": 33, "DistrictName_NP": "बारा", "DistrictName_EN": "Bara", "ConstituencyNo": "3" },
-  { "DistrictID": 33, "DistrictName_NP": "बारा", "DistrictName_EN": "Bara", "ConstituencyNo": "4" },
-  { "DistrictID": 34, "DistrictName_NP": "पर्सा", "DistrictName_EN": "Parsa", "ConstituencyNo": "1" },
-  { "DistrictID": 34, "DistrictName_NP": "पर्सा", "DistrictName_EN": "Parsa", "ConstituencyNo": "2" },
-  { "DistrictID": 34, "DistrictName_NP": "पर्सा", "DistrictName_EN": "Parsa", "ConstituencyNo": "3" },
-  { "DistrictID": 34, "DistrictName_NP": "पर्सा", "DistrictName_EN": "Parsa", "ConstituencyNo": "4" },
-  { "DistrictID": 35, "DistrictName_NP": "चितवन", "DistrictName_EN": "Chitwan", "ConstituencyNo": "1" },
-  { "DistrictID": 35, "DistrictName_NP": "चितवन", "DistrictName_EN": "Chitwan", "ConstituencyNo": "2" },
-  { "DistrictID": 35, "DistrictName_NP": "चितवन", "DistrictName_EN": "Chitwan", "ConstituencyNo": "3" },
-  { "DistrictID": 36, "DistrictName_NP": "गोरखा", "DistrictName_EN": "Gorkha", "ConstituencyNo": "1" },
-  { "DistrictID": 36, "DistrictName_NP": "गोरखा", "DistrictName_EN": "Gorkha", "ConstituencyNo": "2" },
-  { "DistrictID": 37, "DistrictName_NP": "मनाङ्ग", "DistrictName_EN": "Manang", "ConstituencyNo": "1" },
-  { "DistrictID": 38, "DistrictName_NP": "लमजुंग", "DistrictName_EN": "Lamjung", "ConstituencyNo": "1" },
-  { "DistrictID": 39, "DistrictName_NP": "कास्की", "DistrictName_EN": "Kaski", "ConstituencyNo": "1" },
-  { "DistrictID": 39, "DistrictName_NP": "कास्की", "DistrictName_EN": "Kaski", "ConstituencyNo": "2" },
-  { "DistrictID": 39, "DistrictName_NP": "कास्की", "DistrictName_EN": "Kaski", "ConstituencyNo": "3" },
-  { "DistrictID": 40, "DistrictName_NP": "तनहुँ", "DistrictName_EN": "Tanahun", "ConstituencyNo": "1" },
-  { "DistrictID": 40, "DistrictName_NP": "तनहुँ", "DistrictName_EN": "Tanahun", "ConstituencyNo": "2" },
-  { "DistrictID": 41, "DistrictName_NP": "स्याङ्जा", "DistrictName_EN": "Syangja", "ConstituencyNo": "1" },
-  { "DistrictID": 41, "DistrictName_NP": "स्याङ्जा", "DistrictName_EN": "Syangja", "ConstituencyNo": "2" },
-  { "DistrictID": 42, "DistrictName_NP": "गुल्मी", "DistrictName_EN": "Gulmi", "ConstituencyNo": "1" },
-  { "DistrictID": 42, "DistrictName_NP": "गुल्मी", "DistrictName_EN": "Gulmi", "ConstituencyNo": "2" },
-  { "DistrictID": 43, "DistrictName_NP": "पाल्पा", "DistrictName_EN": "Palpa", "ConstituencyNo": "1" },
-  { "DistrictID": 43, "DistrictName_NP": "पाल्पा", "DistrictName_EN": "Palpa", "ConstituencyNo": "2" },
-  { "DistrictID": 44, "DistrictName_NP": "अर्घाखांची", "DistrictName_EN": "Arghakhanchi", "ConstituencyNo": "1" },
-  { "DistrictID": 45, "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पूर्व)", "DistrictName_EN": "Nawalparasi (East)", "ConstituencyNo": "1" },
-  { "DistrictID": 45, "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पूर्व)", "DistrictName_EN": "Nawalparasi (East)", "ConstituencyNo": "2" },
-  { "DistrictID": 46, "DistrictName_NP": "रुपन्देही", "DistrictName_EN": "Rupandehi", "ConstituencyNo": "1" },
-  { "DistrictID": 46, "DistrictName_NP": "रुपन्देही", "DistrictName_EN": "Rupandehi", "ConstituencyNo": "2" },
-  { "DistrictID": 46, "DistrictName_NP": "रुपन्देही", "DistrictName_EN": "Rupandehi", "ConstituencyNo": "3" },
-  { "DistrictID": 46, "DistrictName_NP": "रुपन्देही", "DistrictName_EN": "Rupandehi", "ConstituencyNo": "4" },
-  { "DistrictID": 46, "DistrictName_NP": "रुपन्देही", "DistrictName_EN": "Rupandehi", "ConstituencyNo": "5" },
-  { "DistrictID": 47, "DistrictName_NP": "कपिलवस्तु", "DistrictName_EN": "Kapilvastu", "ConstituencyNo": "1" },
-  { "DistrictID": 47, "DistrictName_NP": "कपिलवस्तु", "DistrictName_EN": "Kapilvastu", "ConstituencyNo": "2" },
-  { "DistrictID": 47, "DistrictName_NP": "कपिलवस्तु", "DistrictName_EN": "Kapilvastu", "ConstituencyNo": "3" },
-  { "DistrictID": 48, "DistrictName_NP": "मुस्तांग", "DistrictName_EN": "Mustang", "ConstituencyNo": "1" },
-  { "DistrictID": 49, "DistrictName_NP": "म्याग्दी", "DistrictName_EN": "Myagdi", "ConstituencyNo": "1" },
-  { "DistrictID": 50, "DistrictName_NP": "बागलुङ", "DistrictName_EN": "Baglung", "ConstituencyNo": "1" },
-  { "DistrictID": 50, "DistrictName_NP": "बागलुङ", "DistrictName_EN": "Baglung", "ConstituencyNo": "2" },
-  { "DistrictID": 51, "DistrictName_NP": "पर्वत", "DistrictName_EN": "Parbat", "ConstituencyNo": "1" },
-  { "DistrictID": 52, "DistrictName_NP": "रुकुम पूर्व", "DistrictName_EN": "Rukum East", "ConstituencyNo": "1" },
-  { "DistrictID": 53, "DistrictName_NP": "रोल्पा", "DistrictName_EN": "Rolpa", "ConstituencyNo": "1" },
-  { "DistrictID": 54, "DistrictName_NP": "प्यूठान", "DistrictName_EN": "Pyuthan", "ConstituencyNo": "1" },
-  { "DistrictID": 55, "DistrictName_NP": "सल्यान", "DistrictName_EN": "Salyan", "ConstituencyNo": "1" },
-  { "DistrictID": 56, "DistrictName_NP": "दाङ", "DistrictName_EN": "Dang", "ConstituencyNo": "1" },
-  { "DistrictID": 56, "DistrictName_NP": "दाङ", "DistrictName_EN": "Dang", "ConstituencyNo": "2" },
-  { "DistrictID": 56, "DistrictName_NP": "दाङ", "DistrictName_EN": "Dang", "ConstituencyNo": "3" },
-  { "DistrictID": 57, "DistrictName_NP": "डोल्पा", "DistrictName_EN": "Dolpa", "ConstituencyNo": "1" },
-  { "DistrictID": 58, "DistrictName_NP": "मुगु", "DistrictName_EN": "Mugu", "ConstituencyNo": "1" },
-  { "DistrictID": 59, "DistrictName_NP": "जुम्ला", "DistrictName_EN": "Jumla", "ConstituencyNo": "1" },
-  { "DistrictID": 60, "DistrictName_NP": "कालिकोट", "DistrictName_EN": "Kalikot", "ConstituencyNo": "1" },
-  { "DistrictID": 61, "DistrictName_NP": "हुम्ला", "DistrictName_EN": "Humla", "ConstituencyNo": "1" },
-  { "DistrictID": 62, "DistrictName_NP": "जाजरकोट", "DistrictName_EN": "Jajarkot", "ConstituencyNo": "1" },
-  { "DistrictID": 63, "DistrictName_NP": "दैलेख", "DistrictName_EN": "Dailekh", "ConstituencyNo": "1" },
-  { "DistrictID": 63, "DistrictName_NP": "दैलेख", "DistrictName_EN": "Dailekh", "ConstituencyNo": "2" },
-  { "DistrictID": 64, "DistrictName_NP": "सुर्खेत", "DistrictName_EN": "Surkhet", "ConstituencyNo": "1" },
-  { "DistrictID": 64, "DistrictName_NP": "सुर्खेत", "DistrictName_EN": "Surkhet", "ConstituencyNo": "2" },
-  { "DistrictID": 65, "DistrictName_NP": "बाँके", "DistrictName_EN": "Banke", "ConstituencyNo": "1" },
-  { "DistrictID": 65, "DistrictName_NP": "बाँके", "DistrictName_EN": "Banke", "ConstituencyNo": "2" },
-  { "DistrictID": 65, "DistrictName_NP": "बाँके", "DistrictName_EN": "Banke", "ConstituencyNo": "3" },
-  { "DistrictID": 66, "DistrictName_NP": "बर्दिया", "DistrictName_EN": "Bardiya", "ConstituencyNo": "1" },
-  { "DistrictID": 66, "DistrictName_NP": "बर्दिया", "DistrictName_EN": "Bardiya", "ConstituencyNo": "2" },
-  { "DistrictID": 67, "DistrictName_NP": "बाजुरा", "DistrictName_EN": "Bajura", "ConstituencyNo": "1" },
-  { "DistrictID": 68, "DistrictName_NP": "अछाम", "DistrictName_EN": "Achham", "ConstituencyNo": "1" },
-  { "DistrictID": 68, "DistrictName_NP": "अछाम", "DistrictName_EN": "Achham", "ConstituencyNo": "2" },
-  { "DistrictID": 69, "DistrictName_NP": "बझाङ्ग", "DistrictName_EN": "Bajhang", "ConstituencyNo": "1" },
-  { "DistrictID": 70, "DistrictName_NP": "डोटी", "DistrictName_EN": "Doti", "ConstituencyNo": "1" },
-  { "DistrictID": 71, "DistrictName_NP": "कैलाली", "DistrictName_EN": "Kailali", "ConstituencyNo": "1" },
-  { "DistrictID": 71, "DistrictName_NP": "कैलाली", "DistrictName_EN": "Kailali", "ConstituencyNo": "2" },
-  { "DistrictID": 71, "DistrictName_NP": "कैलाली", "DistrictName_EN": "Kailali", "ConstituencyNo": "3" },
-  { "DistrictID": 71, "DistrictName_NP": "कैलाली", "DistrictName_EN": "Kailali", "ConstituencyNo": "4" },
-  { "DistrictID": 71, "DistrictName_NP": "कैलाली", "DistrictName_EN": "Kailali", "ConstituencyNo": "5" },
-  { "DistrictID": 72, "DistrictName_NP": "दार्चुला", "DistrictName_EN": "Darchula", "ConstituencyNo": "1" },
-  { "DistrictID": 73, "DistrictName_NP": "बैतडी", "DistrictName_EN": "Baitadi", "ConstituencyNo": "1" },
-  { "DistrictID": 74, "DistrictName_NP": "डडेलधुरा", "DistrictName_EN": "Dadeldhura", "ConstituencyNo": "1" },
-  { "DistrictID": 75, "DistrictName_NP": "कन्चनपुर", "DistrictName_EN": "Kanchanpur", "ConstituencyNo": "1" },
-  { "DistrictID": 75, "DistrictName_NP": "कन्चनपुर", "DistrictName_EN": "Kanchanpur", "ConstituencyNo": "2" },
-  { "DistrictID": 75, "DistrictName_NP": "कन्चनपुर", "DistrictName_EN": "Kanchanpur", "ConstituencyNo": "3" },
-  { "DistrictID": 77, "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पश्चिम)", "DistrictName_EN": "Nawalparasi (West)", "ConstituencyNo": "1" },
-  { "DistrictID": 77, "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पश्चिम)", "DistrictName_EN": "Nawalparasi (West)", "ConstituencyNo": "2" },
-  { "DistrictID": 78, "DistrictName_NP": "रुकुम पश्चिम", "DistrictName_EN": "Rukum West", "ConstituencyNo": "1" }
+  {
+    "DistrictID": 1,
+    "DistrictName_NP": "ताप्लेजुंग",
+    "DistrictName_EN": "Taplejung",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 2,
+    "DistrictName_NP": "पाँचथर",
+    "DistrictName_EN": "Panchthar",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 3,
+    "DistrictName_NP": "इलाम",
+    "DistrictName_EN": "Ilam",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 3,
+    "DistrictName_NP": "इलाम",
+    "DistrictName_EN": "Ilam",
+    "ConstituencyNo": "2",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 4,
+    "DistrictName_NP": "झापा",
+    "DistrictName_EN": "Jhapa",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 4,
+    "DistrictName_NP": "झापा",
+    "DistrictName_EN": "Jhapa",
+    "ConstituencyNo": "2",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 4,
+    "DistrictName_NP": "झापा",
+    "DistrictName_EN": "Jhapa",
+    "ConstituencyNo": "3",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 4,
+    "DistrictName_NP": "झापा",
+    "DistrictName_EN": "Jhapa",
+    "ConstituencyNo": "4",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 4,
+    "DistrictName_NP": "झापा",
+    "DistrictName_EN": "Jhapa",
+    "ConstituencyNo": "5",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 5,
+    "DistrictName_NP": "संखुवासभा",
+    "DistrictName_EN": "Sankhuwasabha",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 6,
+    "DistrictName_NP": "तेर्हथुम",
+    "DistrictName_EN": "Tehrathum",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 7,
+    "DistrictName_NP": "भोजपुर",
+    "DistrictName_EN": "Bhojpur",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 8,
+    "DistrictName_NP": "धनकुटा",
+    "DistrictName_EN": "Dhankuta",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 9,
+    "DistrictName_NP": "मोरङ्ग",
+    "DistrictName_EN": "Morang",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 9,
+    "DistrictName_NP": "मोरङ्ग",
+    "DistrictName_EN": "Morang",
+    "ConstituencyNo": "2",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 9,
+    "DistrictName_NP": "मोरङ्ग",
+    "DistrictName_EN": "Morang",
+    "ConstituencyNo": "3",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 9,
+    "DistrictName_NP": "मोरङ्ग",
+    "DistrictName_EN": "Morang",
+    "ConstituencyNo": "4",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 9,
+    "DistrictName_NP": "मोरङ्ग",
+    "DistrictName_EN": "Morang",
+    "ConstituencyNo": "5",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 9,
+    "DistrictName_NP": "मोरङ्ग",
+    "DistrictName_EN": "Morang",
+    "ConstituencyNo": "6",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 10,
+    "DistrictName_NP": "सुनसरी",
+    "DistrictName_EN": "Sunsari",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 10,
+    "DistrictName_NP": "सुनसरी",
+    "DistrictName_EN": "Sunsari",
+    "ConstituencyNo": "2",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 10,
+    "DistrictName_NP": "सुनसरी",
+    "DistrictName_EN": "Sunsari",
+    "ConstituencyNo": "3",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 10,
+    "DistrictName_NP": "सुनसरी",
+    "DistrictName_EN": "Sunsari",
+    "ConstituencyNo": "4",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 11,
+    "DistrictName_NP": "सोलुखुम्बु",
+    "DistrictName_EN": "Solukhumbu",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 12,
+    "DistrictName_NP": "खोटाङ्ग",
+    "DistrictName_EN": "Khotang",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 13,
+    "DistrictName_NP": "ओखलढुंगा",
+    "DistrictName_EN": "Okhaldhunga",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 14,
+    "DistrictName_NP": "उदयपुर",
+    "DistrictName_EN": "Udayapur",
+    "ConstituencyNo": "1",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 14,
+    "DistrictName_NP": "उदयपुर",
+    "DistrictName_EN": "Udayapur",
+    "ConstituencyNo": "2",
+    "STATE_C": 1
+  },
+  {
+    "DistrictID": 15,
+    "DistrictName_NP": "सप्तरी",
+    "DistrictName_EN": "Saptari",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 15,
+    "DistrictName_NP": "सप्तरी",
+    "DistrictName_EN": "Saptari",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 15,
+    "DistrictName_NP": "सप्तरी",
+    "DistrictName_EN": "Saptari",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 15,
+    "DistrictName_NP": "सप्तरी",
+    "DistrictName_EN": "Saptari",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 16,
+    "DistrictName_NP": "सिराहा",
+    "DistrictName_EN": "Siraha",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 16,
+    "DistrictName_NP": "सिराहा",
+    "DistrictName_EN": "Siraha",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 16,
+    "DistrictName_NP": "सिराहा",
+    "DistrictName_EN": "Siraha",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 16,
+    "DistrictName_NP": "सिराहा",
+    "DistrictName_EN": "Siraha",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 17,
+    "DistrictName_NP": "दोलखा",
+    "DistrictName_EN": "Dolakha",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 18,
+    "DistrictName_NP": "रामेछाप",
+    "DistrictName_EN": "Ramechhap",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 19,
+    "DistrictName_NP": "सिन्धुली",
+    "DistrictName_EN": "Sindhuli",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 19,
+    "DistrictName_NP": "सिन्धुली",
+    "DistrictName_EN": "Sindhuli",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 20,
+    "DistrictName_NP": "धनुषा",
+    "DistrictName_EN": "Dhanusha",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 20,
+    "DistrictName_NP": "धनुषा",
+    "DistrictName_EN": "Dhanusha",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 20,
+    "DistrictName_NP": "धनुषा",
+    "DistrictName_EN": "Dhanusha",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 20,
+    "DistrictName_NP": "धनुषा",
+    "DistrictName_EN": "Dhanusha",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 21,
+    "DistrictName_NP": "महोत्तरी",
+    "DistrictName_EN": "Mahottari",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 21,
+    "DistrictName_NP": "महोत्तरी",
+    "DistrictName_EN": "Mahottari",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 21,
+    "DistrictName_NP": "महोत्तरी",
+    "DistrictName_EN": "Mahottari",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 21,
+    "DistrictName_NP": "महोत्तरी",
+    "DistrictName_EN": "Mahottari",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 22,
+    "DistrictName_NP": "सर्लाही",
+    "DistrictName_EN": "Sarlahi",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 22,
+    "DistrictName_NP": "सर्लाही",
+    "DistrictName_EN": "Sarlahi",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 22,
+    "DistrictName_NP": "सर्लाही",
+    "DistrictName_EN": "Sarlahi",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 22,
+    "DistrictName_NP": "सर्लाही",
+    "DistrictName_EN": "Sarlahi",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 23,
+    "DistrictName_NP": "रसुवा",
+    "DistrictName_EN": "Rasuwa",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 24,
+    "DistrictName_NP": "धादिङ्ग",
+    "DistrictName_EN": "Dhading",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 24,
+    "DistrictName_NP": "धादिङ्ग",
+    "DistrictName_EN": "Dhading",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 25,
+    "DistrictName_NP": "नुवाकोट",
+    "DistrictName_EN": "Nuwakot",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 25,
+    "DistrictName_NP": "नुवाकोट",
+    "DistrictName_EN": "Nuwakot",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "3",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "4",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "5",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "6",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "7",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "8",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "9",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 26,
+    "DistrictName_NP": "काठमाडौं",
+    "DistrictName_EN": "Kathmandu",
+    "ConstituencyNo": "10",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 27,
+    "DistrictName_NP": "भक्तपुर",
+    "DistrictName_EN": "Bhaktapur",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 27,
+    "DistrictName_NP": "भक्तपुर",
+    "DistrictName_EN": "Bhaktapur",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 28,
+    "DistrictName_NP": "ललितपुर",
+    "DistrictName_EN": "Lalitpur",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 28,
+    "DistrictName_NP": "ललितपुर",
+    "DistrictName_EN": "Lalitpur",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 28,
+    "DistrictName_NP": "ललितपुर",
+    "DistrictName_EN": "Lalitpur",
+    "ConstituencyNo": "3",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 29,
+    "DistrictName_NP": "काभ्रेपलाञ्चोक",
+    "DistrictName_EN": "Kavrepalanchok",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 29,
+    "DistrictName_NP": "काभ्रेपलाञ्चोक",
+    "DistrictName_EN": "Kavrepalanchok",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 30,
+    "DistrictName_NP": "सिन्धुपाल्चोक",
+    "DistrictName_EN": "Sindhupalchok",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 30,
+    "DistrictName_NP": "सिन्धुपाल्चोक",
+    "DistrictName_EN": "Sindhupalchok",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 31,
+    "DistrictName_NP": "मकवानपुर",
+    "DistrictName_EN": "Makwanpur",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 31,
+    "DistrictName_NP": "मकवानपुर",
+    "DistrictName_EN": "Makwanpur",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 32,
+    "DistrictName_NP": "रौतहट",
+    "DistrictName_EN": "Rautahat",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 32,
+    "DistrictName_NP": "रौतहट",
+    "DistrictName_EN": "Rautahat",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 32,
+    "DistrictName_NP": "रौतहट",
+    "DistrictName_EN": "Rautahat",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 32,
+    "DistrictName_NP": "रौतहट",
+    "DistrictName_EN": "Rautahat",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 33,
+    "DistrictName_NP": "बारा",
+    "DistrictName_EN": "Bara",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 33,
+    "DistrictName_NP": "बारा",
+    "DistrictName_EN": "Bara",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 33,
+    "DistrictName_NP": "बारा",
+    "DistrictName_EN": "Bara",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 33,
+    "DistrictName_NP": "बारा",
+    "DistrictName_EN": "Bara",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 34,
+    "DistrictName_NP": "पर्सा",
+    "DistrictName_EN": "Parsa",
+    "ConstituencyNo": "1",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 34,
+    "DistrictName_NP": "पर्सा",
+    "DistrictName_EN": "Parsa",
+    "ConstituencyNo": "2",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 34,
+    "DistrictName_NP": "पर्सा",
+    "DistrictName_EN": "Parsa",
+    "ConstituencyNo": "3",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 34,
+    "DistrictName_NP": "पर्सा",
+    "DistrictName_EN": "Parsa",
+    "ConstituencyNo": "4",
+    "STATE_C": 2
+  },
+  {
+    "DistrictID": 35,
+    "DistrictName_NP": "चितवन",
+    "DistrictName_EN": "Chitwan",
+    "ConstituencyNo": "1",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 35,
+    "DistrictName_NP": "चितवन",
+    "DistrictName_EN": "Chitwan",
+    "ConstituencyNo": "2",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 35,
+    "DistrictName_NP": "चितवन",
+    "DistrictName_EN": "Chitwan",
+    "ConstituencyNo": "3",
+    "STATE_C": 3
+  },
+  {
+    "DistrictID": 36,
+    "DistrictName_NP": "गोरखा",
+    "DistrictName_EN": "Gorkha",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 36,
+    "DistrictName_NP": "गोरखा",
+    "DistrictName_EN": "Gorkha",
+    "ConstituencyNo": "2",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 37,
+    "DistrictName_NP": "मनाङ्ग",
+    "DistrictName_EN": "Manang",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 38,
+    "DistrictName_NP": "लमजुंग",
+    "DistrictName_EN": "Lamjung",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 39,
+    "DistrictName_NP": "कास्की",
+    "DistrictName_EN": "Kaski",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 39,
+    "DistrictName_NP": "कास्की",
+    "DistrictName_EN": "Kaski",
+    "ConstituencyNo": "2",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 39,
+    "DistrictName_NP": "कास्की",
+    "DistrictName_EN": "Kaski",
+    "ConstituencyNo": "3",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 40,
+    "DistrictName_NP": "तनहुँ",
+    "DistrictName_EN": "Tanahun",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 40,
+    "DistrictName_NP": "तनहुँ",
+    "DistrictName_EN": "Tanahun",
+    "ConstituencyNo": "2",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 41,
+    "DistrictName_NP": "स्याङ्जा",
+    "DistrictName_EN": "Syangja",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 41,
+    "DistrictName_NP": "स्याङ्जा",
+    "DistrictName_EN": "Syangja",
+    "ConstituencyNo": "2",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 42,
+    "DistrictName_NP": "गुल्मी",
+    "DistrictName_EN": "Gulmi",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 42,
+    "DistrictName_NP": "गुल्मी",
+    "DistrictName_EN": "Gulmi",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 43,
+    "DistrictName_NP": "पाल्पा",
+    "DistrictName_EN": "Palpa",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 43,
+    "DistrictName_NP": "पाल्पा",
+    "DistrictName_EN": "Palpa",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 44,
+    "DistrictName_NP": "अर्घाखांची",
+    "DistrictName_EN": "Arghakhanchi",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 45,
+    "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पूर्व)",
+    "DistrictName_EN": "Nawalparasi (East)",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 45,
+    "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पूर्व)",
+    "DistrictName_EN": "Nawalparasi (East)",
+    "ConstituencyNo": "2",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 46,
+    "DistrictName_NP": "रुपन्देही",
+    "DistrictName_EN": "Rupandehi",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 46,
+    "DistrictName_NP": "रुपन्देही",
+    "DistrictName_EN": "Rupandehi",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 46,
+    "DistrictName_NP": "रुपन्देही",
+    "DistrictName_EN": "Rupandehi",
+    "ConstituencyNo": "3",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 46,
+    "DistrictName_NP": "रुपन्देही",
+    "DistrictName_EN": "Rupandehi",
+    "ConstituencyNo": "4",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 46,
+    "DistrictName_NP": "रुपन्देही",
+    "DistrictName_EN": "Rupandehi",
+    "ConstituencyNo": "5",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 47,
+    "DistrictName_NP": "कपिलवस्तु",
+    "DistrictName_EN": "Kapilvastu",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 47,
+    "DistrictName_NP": "कपिलवस्तु",
+    "DistrictName_EN": "Kapilvastu",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 47,
+    "DistrictName_NP": "कपिलवस्तु",
+    "DistrictName_EN": "Kapilvastu",
+    "ConstituencyNo": "3",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 48,
+    "DistrictName_NP": "मुस्तांग",
+    "DistrictName_EN": "Mustang",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 49,
+    "DistrictName_NP": "म्याग्दी",
+    "DistrictName_EN": "Myagdi",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 50,
+    "DistrictName_NP": "बागलुङ",
+    "DistrictName_EN": "Baglung",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 50,
+    "DistrictName_NP": "बागलुङ",
+    "DistrictName_EN": "Baglung",
+    "ConstituencyNo": "2",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 51,
+    "DistrictName_NP": "पर्वत",
+    "DistrictName_EN": "Parbat",
+    "ConstituencyNo": "1",
+    "STATE_C": 4
+  },
+  {
+    "DistrictID": 52,
+    "DistrictName_NP": "रुकुम पूर्व",
+    "DistrictName_EN": "Rukum East",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 53,
+    "DistrictName_NP": "रोल्पा",
+    "DistrictName_EN": "Rolpa",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 54,
+    "DistrictName_NP": "प्यूठान",
+    "DistrictName_EN": "Pyuthan",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 55,
+    "DistrictName_NP": "सल्यान",
+    "DistrictName_EN": "Salyan",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 56,
+    "DistrictName_NP": "दाङ",
+    "DistrictName_EN": "Dang",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 56,
+    "DistrictName_NP": "दाङ",
+    "DistrictName_EN": "Dang",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 56,
+    "DistrictName_NP": "दाङ",
+    "DistrictName_EN": "Dang",
+    "ConstituencyNo": "3",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 57,
+    "DistrictName_NP": "डोल्पा",
+    "DistrictName_EN": "Dolpa",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 58,
+    "DistrictName_NP": "मुगु",
+    "DistrictName_EN": "Mugu",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 59,
+    "DistrictName_NP": "जुम्ला",
+    "DistrictName_EN": "Jumla",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 60,
+    "DistrictName_NP": "कालिकोट",
+    "DistrictName_EN": "Kalikot",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 61,
+    "DistrictName_NP": "हुम्ला",
+    "DistrictName_EN": "Humla",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 62,
+    "DistrictName_NP": "जाजरकोट",
+    "DistrictName_EN": "Jajarkot",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 63,
+    "DistrictName_NP": "दैलेख",
+    "DistrictName_EN": "Dailekh",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 63,
+    "DistrictName_NP": "दैलेख",
+    "DistrictName_EN": "Dailekh",
+    "ConstituencyNo": "2",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 64,
+    "DistrictName_NP": "सुर्खेत",
+    "DistrictName_EN": "Surkhet",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 64,
+    "DistrictName_NP": "सुर्खेत",
+    "DistrictName_EN": "Surkhet",
+    "ConstituencyNo": "2",
+    "STATE_C": 6
+  },
+  {
+    "DistrictID": 65,
+    "DistrictName_NP": "बाँके",
+    "DistrictName_EN": "Banke",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 65,
+    "DistrictName_NP": "बाँके",
+    "DistrictName_EN": "Banke",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 65,
+    "DistrictName_NP": "बाँके",
+    "DistrictName_EN": "Banke",
+    "ConstituencyNo": "3",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 66,
+    "DistrictName_NP": "बर्दिया",
+    "DistrictName_EN": "Bardiya",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 66,
+    "DistrictName_NP": "बर्दिया",
+    "DistrictName_EN": "Bardiya",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 67,
+    "DistrictName_NP": "बाजुरा",
+    "DistrictName_EN": "Bajura",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 68,
+    "DistrictName_NP": "अछाम",
+    "DistrictName_EN": "Achham",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 68,
+    "DistrictName_NP": "अछाम",
+    "DistrictName_EN": "Achham",
+    "ConstituencyNo": "2",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 69,
+    "DistrictName_NP": "बझाङ्ग",
+    "DistrictName_EN": "Bajhang",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 70,
+    "DistrictName_NP": "डोटी",
+    "DistrictName_EN": "Doti",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 71,
+    "DistrictName_NP": "कैलाली",
+    "DistrictName_EN": "Kailali",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 71,
+    "DistrictName_NP": "कैलाली",
+    "DistrictName_EN": "Kailali",
+    "ConstituencyNo": "2",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 71,
+    "DistrictName_NP": "कैलाली",
+    "DistrictName_EN": "Kailali",
+    "ConstituencyNo": "3",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 71,
+    "DistrictName_NP": "कैलाली",
+    "DistrictName_EN": "Kailali",
+    "ConstituencyNo": "4",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 71,
+    "DistrictName_NP": "कैलाली",
+    "DistrictName_EN": "Kailali",
+    "ConstituencyNo": "5",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 72,
+    "DistrictName_NP": "दार्चुला",
+    "DistrictName_EN": "Darchula",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 73,
+    "DistrictName_NP": "बैतडी",
+    "DistrictName_EN": "Baitadi",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 74,
+    "DistrictName_NP": "डडेलधुरा",
+    "DistrictName_EN": "Dadeldhura",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 75,
+    "DistrictName_NP": "कन्चनपुर",
+    "DistrictName_EN": "Kanchanpur",
+    "ConstituencyNo": "1",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 75,
+    "DistrictName_NP": "कन्चनपुर",
+    "DistrictName_EN": "Kanchanpur",
+    "ConstituencyNo": "2",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 75,
+    "DistrictName_NP": "कन्चनपुर",
+    "DistrictName_EN": "Kanchanpur",
+    "ConstituencyNo": "3",
+    "STATE_C": 7
+  },
+  {
+    "DistrictID": 77,
+    "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पश्चिम)",
+    "DistrictName_EN": "Nawalparasi (West)",
+    "ConstituencyNo": "1",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 77,
+    "DistrictName_NP": "नवलपरासी (बर्दघाट सुस्ता पश्चिम)",
+    "DistrictName_EN": "Nawalparasi (West)",
+    "ConstituencyNo": "2",
+    "STATE_C": 5
+  },
+  {
+    "DistrictID": 78,
+    "DistrictName_NP": "रुकुम पश्चिम",
+    "DistrictName_EN": "Rukum West",
+    "ConstituencyNo": "1",
+    "STATE_C": 6
+  }
 ]

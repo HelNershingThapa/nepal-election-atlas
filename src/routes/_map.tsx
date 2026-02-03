@@ -2,6 +2,7 @@ import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import bbox from '@turf/bbox'
 import type {
   MapGeoJSONFeature,
   MapLayerMouseEvent,
@@ -144,17 +145,23 @@ function MapLayout() {
               district: feature.id as string,
             },
           })
+
           break
-        case 'constituencies':
+        case 'constituencies': {
           if (feature.properties.Constituency === 100) return
+          const constituencyBbox = bbox(feature)
           navigate({
             to: '/$districtId/$constituencyId',
             params: {
               districtId: feature.properties.DCODE,
               constituencyId: feature.properties.Constituency,
             },
+            state: {
+              constituencyBbox,
+            },
           })
           break
+        }
       }
     }
   }

@@ -1,4 +1,8 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  useNavigate,
+  useRouterState,
+} from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Drawer } from 'vaul'
 import bbox from '@turf/bbox'
@@ -25,6 +29,7 @@ import {
 import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 import { ProportionalRepresentation } from '@/components/proportional-representation'
 import { HistoricalContext } from '@/components/historical-context'
+import { ConstituencyMinimap } from '@/components/constituency-minimap'
 
 export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
   params: {
@@ -58,6 +63,10 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
 function ConstituencySheet() {
   const { districtId, constituencyId } = Route.useParams()
   const { current: map } = useMap()
+  const { constituencyBbox } = useRouterState({
+    select: (state) => state.location.state,
+  })
+
   const {
     candidates79,
     candidates82,
@@ -78,7 +87,39 @@ function ConstituencySheet() {
   }, [candidates79])
 
   useEffect(() => {
+    const getPadding = () => {
+      if (isMobile) {
+        // On mobile, add significant bottom padding to account for drawer
+        // Drawer is fixed at bottom with max-h-[60%], so use 60% of viewport height
+        const viewportHeight = window.innerHeight
+        const drawerHeight = viewportHeight * 0.6
+        // Add extra buffer for UI elements and ensure constituency is visible
+        const bottomPadding = Math.max(drawerHeight + 40, 400)
+
+        return {
+          bottom: bottomPadding,
+          left: 20,
+          right: 20,
+          top: 120,
+        }
+      } else {
+        // On desktop, use moderate padding for sheet overlay
+        return {
+          left: 50,
+          right: 400,
+          top: 120,
+        }
+      }
+    }
     const fitBoundsToConstituency = () => {
+      if (constituencyBbox) {
+        map?.fitBounds(constituencyBbox, {
+          padding: getPadding(),
+          duration: 1000,
+          maxZoom: 12, // Prevent excessive zoom on small constituencies
+        })
+        return true
+      }
       if (
         map &&
         map.getSource('constituencies') &&
@@ -91,33 +132,6 @@ function ConstituencySheet() {
         if (features.length === 0) return false
         const constituencyFeature = features[0]
         const [minLng, minLat, maxLng, maxLat] = bbox(constituencyFeature)
-
-        // Calculate dynamic padding based on device type
-        const getPadding = () => {
-          if (isMobile) {
-            // On mobile, add significant bottom padding to account for drawer
-            // Drawer is fixed at bottom with max-h-[60%], so use 60% of viewport height
-            const viewportHeight = window.innerHeight
-            const drawerHeight = viewportHeight * 0.6
-            // Add extra buffer for UI elements and ensure constituency is visible
-            const bottomPadding = Math.max(drawerHeight + 40, 400)
-
-            return {
-              bottom: bottomPadding,
-              left: 20,
-              right: 20,
-              top: 120,
-            }
-          } else {
-            // On desktop, use moderate padding for sheet overlay
-            return {
-              left: 50,
-              right: 400,
-              top: 120,
-            }
-          }
-        }
-
         map.fitBounds(
           [
             [minLng, minLat],
@@ -152,10 +166,15 @@ function ConstituencySheet() {
     return () => {
       clearInterval(retryInterval)
     }
-  }, [constituencyKey, isMobile, map])
+  }, [constituencyKey, isMobile, map, constituencyBbox])
 
   const content = (
     <div className="flex flex-col gap-6 px-4">
+      <ConstituencyMinimap
+        districtId={districtId}
+        constituencyId={constituencyId}
+        navBbox={constituencyBbox}
+      />
       <TopVotesChart candidates={candidates79} />
       <WinningMargin
         candidates={candidates79}
