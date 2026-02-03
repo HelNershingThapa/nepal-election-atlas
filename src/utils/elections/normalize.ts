@@ -5,10 +5,13 @@ export function normalizeCandidates(
   year: number,
 ): ElectionCandidate[] {
   return raw.map((candidate) => {
+    const constituencyNumber = candidate.SCConstID
+      ? Number(candidate.SCConstID)
+      : Number(candidate.F_CONST)
     return {
       // 👇 Joining district name and constituency
-      constituencyId: `${candidate.DistrictCd}-${candidate.SCConstID}`,
-      id: candidate.CandidateID,
+      constituencyId: `${candidate.DistrictCd}-${constituencyNumber}`,
+      id: candidate.CandidateID || candidate.OBJECTID,
       name: candidate.CandidateName,
       nameEn: candidate.CandidateName_EN,
       partyId: candidate.SymbolID,
@@ -20,7 +23,7 @@ export function normalizeCandidates(
       age: candidate?.Age || candidate.AGE_YR,
       qualification: candidate.QUALIFICATION,
       districtCode: candidate.DistrictCd,
-      constituencyNumber: Number(candidate.SCConstID),
+      constituencyNumber,
       institutionName: candidate?.NAMEOFINST || null,
       experience: candidate?.EXPERIENCE || null,
       otherDetails: candidate?.OTHERDETAILS || null,
@@ -28,7 +31,9 @@ export function normalizeCandidates(
       address: candidate.ADDRESS || '',
       gender: candidate.Gender,
       citizenshipDistrict: candidate.CTZDIST || '',
-      isElected: candidate.Remarks === 'Elected',
+      isElected: candidate.Remarks
+        ? candidate.Remarks === 'Elected'
+        : candidate.Status === 'Elected',
       spouseName: candidate?.SPOUCE_NAME || '',
       year,
     }
