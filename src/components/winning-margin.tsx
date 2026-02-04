@@ -3,7 +3,7 @@ import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
-import { Route } from '@/routes/_map/$districtId.$constituencyId'
+import { Route } from '@/routes/_map/$constituencyName'
 import {
   Tooltip,
   TooltipContent,
