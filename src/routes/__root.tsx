@@ -45,7 +45,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   }),
   notFoundComponent: (error) => <ErrorComponent error={error} />,
   shellComponent: RootDocument,
-  ssr: false,
+  ssr: 'data-only',
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {

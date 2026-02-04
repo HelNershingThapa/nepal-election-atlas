@@ -1,8 +1,14 @@
+import { InfoIcon } from 'lucide-react'
 import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
 import { Route } from '@/routes/_map/$districtId.$constituencyId'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 export const WinningMargin = ({
   candidates,
@@ -26,7 +32,7 @@ export const WinningMargin = ({
   // >20%: Landslide, 10-20%: Comfortable, 5-10%: Marginal, <5%: Nail-biter
   let scale = ''
   const percent = Math.abs(Number(percentMargin))
-  if (percent > 20) scale = '🗳️ Landslide'
+  if (percent > 20) scale = 'Landslide'
   else if (percent > 10) scale = 'Comfortable'
   else if (percent > 5) scale = 'Competitive'
   else if (percent > 2) scale = 'Marginal'
@@ -63,9 +69,38 @@ export const WinningMargin = ({
   return (
     <div className="flex flex-col">
       <div className="flex gap-2 justify-between items-center">
-        <Label className="font-semibold text-lg tracking-tight">
-          Victory Margin
-        </Label>
+        <div className="flex gap-1 items-baseline">
+          <Label className="font-semibold text-lg tracking-tight">
+            Victory Margin
+          </Label>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger asChild>
+              <InfoIcon className="size-4" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              The percentage difference between the winner and the runner-up.
+              <br />
+              <br />
+              Smaller margins mean closer, more competitive races.
+              <br />
+              <br />
+              <math display="block" className="mt-2 mr-auto">
+                <mfrac>
+                  <mrow>
+                    <mtext>Votes of winner</mtext>
+                    <mo>−</mo>
+                    <mtext>Votes of runner-up</mtext>
+                  </mrow>
+                  <mrow>
+                    <mtext>Votes of winner + Votes of runner-up</mtext>
+                  </mrow>
+                </mfrac>
+                <mo>×</mo>
+                <mn>100</mn>
+              </math>
+            </TooltipContent>
+          </Tooltip>
+        </div>
         <span className="inline-block px-2 py-1 bg-gray-200 text-xs font-semibold rounded-full">
           {scale}
         </span>
