@@ -44,6 +44,7 @@ import { ELECTION_2079 } from '@/domain/elections'
 import { Search } from '@/components/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Icons } from '@/components/icons'
+import { getDistrictName } from '@/utils/miscellaneous'
 
 export const Route = createFileRoute('/_map')({
   component: MapLayout,
@@ -150,11 +151,12 @@ function MapLayout() {
         case 'constituencies': {
           if (feature.properties.Constituency === 100) return
           const constituencyBbox = bbox(feature)
+          const districtName = getDistrictName(feature.properties.DCODE)
+          const constituencyName = `${districtName}-${feature.properties.Constituency}`
           navigate({
-            to: '/$districtId/$constituencyId',
+            to: '/$constituencyKey',
             params: {
-              districtId: feature.properties.DCODE,
-              constituencyId: feature.properties.Constituency,
+              constituencyKey: constituencyName,
             },
             state: {
               constituencyBbox,

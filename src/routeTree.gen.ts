@@ -15,15 +15,15 @@ import { Route as MapIndexRouteImport } from './routes/_map/index'
 import { Route as ElectionSplatRouteImport } from './routes/election.$'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as DemoTableRouteImport } from './routes/demo/table'
-import { Route as MapDistrictIndexRouteImport } from './routes/_map/$district.index'
+import { Route as MapConstituencyNameRouteImport } from './routes/_map/$constituencyName'
 import { Route as DemoStartServerFuncsRouteImport } from './routes/demo/start.server-funcs'
 import { Route as DemoStartApiRequestRouteImport } from './routes/demo/start.api-request'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo/form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo/form.address'
 import { Route as DemoApiTqTodosRouteImport } from './routes/demo/api.tq-todos'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
-import { Route as MapDistrictIdConstituencyIdRouteImport } from './routes/_map/$districtId.$constituencyId'
 import { Route as DemoStartSsrIndexRouteImport } from './routes/demo/start.ssr.index'
+import { Route as MapDistrictDistrictIndexRouteImport } from './routes/_map/district.$district.index'
 import { Route as DemoStartSsrSpaModeRouteImport } from './routes/demo/start.ssr.spa-mode'
 import { Route as DemoStartSsrFullSsrRouteImport } from './routes/demo/start.ssr.full-ssr'
 import { Route as DemoStartSsrDataOnlyRouteImport } from './routes/demo/start.ssr.data-only'
@@ -57,9 +57,9 @@ const DemoTableRoute = DemoTableRouteImport.update({
   path: '/demo/table',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MapDistrictIndexRoute = MapDistrictIndexRouteImport.update({
-  id: '/$district/',
-  path: '/$district/',
+const MapConstituencyNameRoute = MapConstituencyNameRouteImport.update({
+  id: '/$constituencyName',
+  path: '/$constituencyName',
   getParentRoute: () => MapRoute,
 } as any)
 const DemoStartServerFuncsRoute = DemoStartServerFuncsRouteImport.update({
@@ -92,17 +92,17 @@ const DemoApiNamesRoute = DemoApiNamesRouteImport.update({
   path: '/demo/api/names',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MapDistrictIdConstituencyIdRoute =
-  MapDistrictIdConstituencyIdRouteImport.update({
-    id: '/$districtId/$constituencyId',
-    path: '/$districtId/$constituencyId',
-    getParentRoute: () => MapRoute,
-  } as any)
 const DemoStartSsrIndexRoute = DemoStartSsrIndexRouteImport.update({
   id: '/demo/start/ssr/',
   path: '/demo/start/ssr/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapDistrictDistrictIndexRoute =
+  MapDistrictDistrictIndexRouteImport.update({
+    id: '/district/$district/',
+    path: '/district/$district/',
+    getParentRoute: () => MapRoute,
+  } as any)
 const DemoStartSsrSpaModeRoute = DemoStartSsrSpaModeRouteImport.update({
   id: '/demo/start/ssr/spa-mode',
   path: '/demo/start/ssr/spa-mode',
@@ -122,60 +122,60 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof MapIndexRoute
   '/results': typeof ResultsRoute
+  '/$constituencyName': typeof MapConstituencyNameRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/election/$': typeof ElectionSplatRoute
-  '/$districtId/$constituencyId': typeof MapDistrictIdConstituencyIdRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/api/tq-todos': typeof DemoApiTqTodosRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
-  '/$district/': typeof MapDistrictIndexRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
+  '/district/$district/': typeof MapDistrictDistrictIndexRoute
   '/demo/start/ssr/': typeof DemoStartSsrIndexRoute
 }
 export interface FileRoutesByTo {
   '/results': typeof ResultsRoute
+  '/$constituencyName': typeof MapConstituencyNameRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/election/$': typeof ElectionSplatRoute
   '/': typeof MapIndexRoute
-  '/$districtId/$constituencyId': typeof MapDistrictIdConstituencyIdRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/api/tq-todos': typeof DemoApiTqTodosRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
-  '/$district': typeof MapDistrictIndexRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
+  '/district/$district': typeof MapDistrictDistrictIndexRoute
   '/demo/start/ssr': typeof DemoStartSsrIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_map': typeof MapRouteWithChildren
   '/results': typeof ResultsRoute
+  '/_map/$constituencyName': typeof MapConstituencyNameRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/election/$': typeof ElectionSplatRoute
   '/_map/': typeof MapIndexRoute
-  '/_map/$districtId/$constituencyId': typeof MapDistrictIdConstituencyIdRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/api/tq-todos': typeof DemoApiTqTodosRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
-  '/_map/$district/': typeof MapDistrictIndexRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
+  '/_map/district/$district/': typeof MapDistrictDistrictIndexRoute
   '/demo/start/ssr/': typeof DemoStartSsrIndexRoute
 }
 export interface FileRouteTypes {
@@ -183,59 +183,59 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/results'
+    | '/$constituencyName'
     | '/demo/table'
     | '/demo/tanstack-query'
     | '/election/$'
-    | '/$districtId/$constituencyId'
     | '/demo/api/names'
     | '/demo/api/tq-todos'
     | '/demo/form/address'
     | '/demo/form/simple'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
-    | '/$district/'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
+    | '/district/$district/'
     | '/demo/start/ssr/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/results'
+    | '/$constituencyName'
     | '/demo/table'
     | '/demo/tanstack-query'
     | '/election/$'
     | '/'
-    | '/$districtId/$constituencyId'
     | '/demo/api/names'
     | '/demo/api/tq-todos'
     | '/demo/form/address'
     | '/demo/form/simple'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
-    | '/$district'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
+    | '/district/$district'
     | '/demo/start/ssr'
   id:
     | '__root__'
     | '/_map'
     | '/results'
+    | '/_map/$constituencyName'
     | '/demo/table'
     | '/demo/tanstack-query'
     | '/election/$'
     | '/_map/'
-    | '/_map/$districtId/$constituencyId'
     | '/demo/api/names'
     | '/demo/api/tq-todos'
     | '/demo/form/address'
     | '/demo/form/simple'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
-    | '/_map/$district/'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
+    | '/_map/district/$district/'
     | '/demo/start/ssr/'
   fileRoutesById: FileRoutesById
 }
@@ -301,11 +301,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoTableRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_map/$district/': {
-      id: '/_map/$district/'
-      path: '/$district'
-      fullPath: '/$district/'
-      preLoaderRoute: typeof MapDistrictIndexRouteImport
+    '/_map/$constituencyName': {
+      id: '/_map/$constituencyName'
+      path: '/$constituencyName'
+      fullPath: '/$constituencyName'
+      preLoaderRoute: typeof MapConstituencyNameRouteImport
       parentRoute: typeof MapRoute
     }
     '/demo/start/server-funcs': {
@@ -350,19 +350,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoApiNamesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_map/$districtId/$constituencyId': {
-      id: '/_map/$districtId/$constituencyId'
-      path: '/$districtId/$constituencyId'
-      fullPath: '/$districtId/$constituencyId'
-      preLoaderRoute: typeof MapDistrictIdConstituencyIdRouteImport
-      parentRoute: typeof MapRoute
-    }
     '/demo/start/ssr/': {
       id: '/demo/start/ssr/'
       path: '/demo/start/ssr'
       fullPath: '/demo/start/ssr/'
       preLoaderRoute: typeof DemoStartSsrIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_map/district/$district/': {
+      id: '/_map/district/$district/'
+      path: '/district/$district'
+      fullPath: '/district/$district/'
+      preLoaderRoute: typeof MapDistrictDistrictIndexRouteImport
+      parentRoute: typeof MapRoute
     }
     '/demo/start/ssr/spa-mode': {
       id: '/demo/start/ssr/spa-mode'
@@ -389,15 +389,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface MapRouteChildren {
+  MapConstituencyNameRoute: typeof MapConstituencyNameRoute
   MapIndexRoute: typeof MapIndexRoute
-  MapDistrictIdConstituencyIdRoute: typeof MapDistrictIdConstituencyIdRoute
-  MapDistrictIndexRoute: typeof MapDistrictIndexRoute
+  MapDistrictDistrictIndexRoute: typeof MapDistrictDistrictIndexRoute
 }
 
 const MapRouteChildren: MapRouteChildren = {
+  MapConstituencyNameRoute: MapConstituencyNameRoute,
   MapIndexRoute: MapIndexRoute,
-  MapDistrictIdConstituencyIdRoute: MapDistrictIdConstituencyIdRoute,
-  MapDistrictIndexRoute: MapDistrictIndexRoute,
+  MapDistrictDistrictIndexRoute: MapDistrictDistrictIndexRoute,
 }
 
 const MapRouteWithChildren = MapRoute._addFileChildren(MapRouteChildren)

@@ -1,7 +1,7 @@
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
-import { Route } from '@/routes/_map/$districtId.$constituencyId'
+import { Route } from '@/routes/_map/$constituencyName'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export const HistoricalContext = () => {

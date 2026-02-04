@@ -30,16 +30,15 @@ import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 import { ProportionalRepresentation } from '@/components/proportional-representation'
 import { HistoricalContext } from '@/components/historical-context'
 import { ConstituencyMinimap } from '@/components/constituency-minimap'
+import { getDistrictId } from '@/utils/miscellaneous'
 
-export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
-  params: {
-    parse: ({ districtId, constituencyId }) => ({
-      districtId: Number(districtId),
-      constituencyId: Number(constituencyId),
-    }),
-  },
+export const Route = createFileRoute('/_map/$constituencyName')({
   loader: ({ params }) => {
-    const constituencyKey = `${params.districtId}-${params.constituencyId}`
+    const [districtName, constituencyNumber] =
+      params.constituencyName.split('-')
+    const districtId = getDistrictId(districtName)
+
+    const constituencyKey = `${districtId}-${constituencyNumber}`
     const constituencyPercentiles = computeMarginPercentiles(
       ELECTION_2079.byConstituency,
     )
@@ -50,10 +49,10 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
       candidates74: ELECTION_2074.byConstituency.get(constituencyKey) ?? [],
       constituencyPercentiles,
       genderDemography: getGenderDemography(
-        params.districtId,
-        params.constituencyId,
+        districtId,
+        Number(constituencyNumber),
       ),
-      ageDemography: getAgeDemography(params.districtId, params.constituencyId),
+      ageDemography: getAgeDemography(districtId, Number(constituencyNumber)),
       parties79: PARTIES_2079.byConstituency.get(constituencyKey) ?? [],
     }
   },
@@ -61,7 +60,9 @@ export const Route = createFileRoute('/_map/$districtId/$constituencyId')({
 })
 
 function ConstituencySheet() {
-  const { districtId, constituencyId } = Route.useParams()
+  const { constituencyName } = Route.useParams()
+  const [districtName, constituencyNumber] = constituencyName.split('-')
+  const districtId = getDistrictId(districtName)
   const { current: map } = useMap()
   const { constituencyBbox } = useRouterState({
     select: (state) => state.location.state,
@@ -78,9 +79,7 @@ function ConstituencySheet() {
   const [isOpen, setIsOpen] = useState(candidates79.length > 0)
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const districtName = candidates79[0].districtName
-  const constituencyName = `${districtName}-${constituencyId}`
-  const constituencyKey = `${districtId}-${constituencyId}`
+  const constituencyKey = `${districtId}-${constituencyNumber}`
 
   useEffect(() => {
     setIsOpen(candidates79.length > 0)
@@ -156,7 +155,7 @@ function ConstituencySheet() {
     <div className="flex flex-col gap-7 px-4">
       <ConstituencyMinimap
         districtId={districtId}
-        constituencyId={constituencyId}
+        constituencyId={constituencyNumber}
         navBbox={constituencyBbox}
       />
       <TopVotesChart candidates={candidates79} />

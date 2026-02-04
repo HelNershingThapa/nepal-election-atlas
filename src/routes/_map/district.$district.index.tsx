@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { groupByDistrict } from '@/utils/elections/groupBy'
 
-export const Route = createFileRoute('/_map/$district/')({
+export const Route = createFileRoute('/_map/district/$district/')({
   component: DistrictSheet,
 })
 
