@@ -24,7 +24,6 @@ import { getDistrictId } from '@/utils/miscellaneous'
 
 export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
   loader: ({ params }) => {
-    console.log('constituency slug:', params.slug)
     const [districtName, constituencyNumber] = params.slug.split('-')
     const districtId = getDistrictId(districtName)
 
@@ -45,6 +44,15 @@ export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
       ageDemography: getAgeDemography(districtId, Number(constituencyNumber)),
       parties79: PARTIES_2079.byConstituency.get(constituencyKey) ?? [],
       constituencyKey,
+    }
+  },
+  head: ({ params }) => {
+    return {
+      meta: [
+        {
+          title: `${params.slug} · ${params.mode.toUpperCase()} · ${params.year} | Nepal Election Atlas`,
+        },
+      ],
     }
   },
   component: ConstituencySheet,

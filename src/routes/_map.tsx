@@ -1,4 +1,9 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  stripSearchParams,
+  useNavigate,
+  useParams,
+} from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -47,8 +52,21 @@ import { Icons } from '@/components/icons'
 import { getDistrictName } from '@/utils/miscellaneous'
 import { InsightsPanel } from '@/components/insights-panel'
 
+type SearchParams = {
+  colorMode: ColorMode
+}
+
 export const Route = createFileRoute('/_map')({
   component: MapLayout,
+  validateSearch: (search: Record<string, unknown>): SearchParams => {
+    return {
+      colorMode: (search.colorMode as ColorMode) || 'party',
+    }
+  },
+  search: {
+    // This otherwise fallback colorMode will be displayed when the page is loaded
+    middlewares: [stripSearchParams({ colorMode: 'party' })],
+  },
   loader: () => {
     return {
       candidates79: ELECTION_2079.byConstituency,
@@ -57,12 +75,12 @@ export const Route = createFileRoute('/_map')({
   },
 })
 
-type AdminLevel = 'province' | 'district' | 'constituency'
-
 function MapLayout() {
   const mapRef = useRef<MapRef>(null)
   const navigate = useNavigate()
   const isMobile = useIsMobile()
+  const { mode } = useParams({ strict: false })
+  const { colorMode } = Route.useSearch()
 
   const { candidates79, candidates79ByDistrict } = Route.useLoaderData()
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
@@ -73,8 +91,6 @@ function MapLayout() {
     useState<MapGeoJSONFeature | null>(null)
   const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
   const [showLabels, setShowLabels] = useState<CheckedState>(true)
-  const [adminLevel, setAdminLevel] = useState<AdminLevel>('constituency')
-  const [colorMode, setColorMode] = useState<ColorMode>('party')
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
   const [isMapLoaded, setIsMapLoaded] = useState(false)
 
@@ -265,23 +281,31 @@ function MapLayout() {
   }, [hoveredFeature])
 
   const handleColorModeChange = (newColorMode: ColorMode) => {
-    setColorMode(newColorMode)
+    navigate({
+      to: location.pathname,
+      search: {
+        colorMode: newColorMode,
+      },
+    })
+  }
+
+  const handleModeChange = (newMode: 'fptp' | 'pr') => {
+    navigate({
+      to: location.pathname.replace(`${mode}/`, `${newMode}/`),
+    })
   }
 
   const renderControls = () => (
     <>
       <div className="flex flex-col gap-2">
-        <Label>Admin Level</Label>
-        <Select
-          value={adminLevel}
-          onValueChange={(value) => setAdminLevel(value as AdminLevel)}
-        >
+        <Label>Electoral System</Label>
+        <Select value={mode} onValueChange={handleModeChange}>
           <SelectTrigger className="w-45">
-            <SelectValue placeholder="Admin Level" />
+            <SelectValue placeholder="Mode" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="district">Districts</SelectItem>
-            <SelectItem value="constituency">Constituencies</SelectItem>
+            <SelectItem value="fptp">FPTP</SelectItem>
+            <SelectItem value="pr">Proportional</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -306,7 +330,7 @@ function MapLayout() {
         </Select>
       </div>
       <div className="flex flex-col gap-2">
-        {adminLevel === 'constituency' && colorMode === 'party' && (
+        {mode === 'fptp' && colorMode === 'party' && (
           <div className="flex gap-1.5 items-center">
             <Checkbox
               id="show-party-symbols-checkbox"
@@ -366,33 +390,31 @@ function MapLayout() {
             setIsMapLoaded(true)
           }}
         >
-          {adminLevel === 'province' && (
-            <Source
-              id="provinces"
-              type="vector"
-              url="pmtiles:///tiles/nepal_admin.pmtiles"
-              promoteId="STATE_C"
-            >
+          {/* <Source
+            id="provinces"
+            type="vector"
+            url="pmtiles:///tiles/nepal_admin.pmtiles"
+            promoteId="STATE_C"
+          >
+            <Layer
+              {...provincesLayer}
+              source-layer="provinces"
+              filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+            />
+            <Layer
+              {...provincesBorderLayer}
+              source-layer="provinces"
+              filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
+            />
+            {showLabels && (
               <Layer
-                {...provincesLayer}
+                {...provinceLabelLayer}
                 source-layer="provinces"
                 filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
               />
-              <Layer
-                {...provincesBorderLayer}
-                source-layer="provinces"
-                filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-              />
-              {showLabels && (
-                <Layer
-                  {...provinceLabelLayer}
-                  source-layer="provinces"
-                  filter={['!=', ['get', 'STATE_C'], selectedProvinceCode]}
-                />
-              )}
-            </Source>
-          )}
-          {adminLevel === 'district' && (
+            )}
+          </Source> */}
+          {mode === 'pr' && (
             <Source
               id="districts"
               type="vector"
@@ -406,7 +428,7 @@ function MapLayout() {
               )}
             </Source>
           )}
-          {adminLevel === 'constituency' && (
+          {mode === 'fptp' && (
             <Source
               id="constituencies"
               type="vector"
