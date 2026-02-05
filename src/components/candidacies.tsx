@@ -39,8 +39,8 @@ export const Candidacies = ({
     : sortedCandidates79.slice(0, 5)
 
   // Sort and limit candidates for 2082 (keep original order or sort by name)
-  const sortedCandidates82 = [...candidates82].sort((a, b) =>
-    a.name.localeCompare(b.name),
+  const sortedCandidates82 = [...candidates82].sort(
+    (a, b) => b.partyId - a.partyId,
   )
   const displayCandidates82 = showAll82
     ? sortedCandidates82

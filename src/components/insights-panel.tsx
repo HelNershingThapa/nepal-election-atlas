@@ -48,7 +48,7 @@ export const InsightsPanel = () => {
       // }}
     >
       <SheetContent
-        className={'overflow-y-auto pb-4 sm:max-w-111'}
+        className={'overflow-y-auto sm:max-w-111'}
         onInteractOutside={(e) => e.preventDefault()}
       >
         <Outlet />

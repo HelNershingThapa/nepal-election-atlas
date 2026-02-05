@@ -1,5 +1,4 @@
-import { createFileRoute, useLoaderData } from '@tanstack/react-router'
-
+import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
 import {
@@ -11,38 +10,27 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
-import { groupByDistrict } from '@/utils/elections/groupBy'
+import { getDistrictId } from '@/utils/miscellaneous'
+import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
 
 export const Route = createFileRoute('/_map/$mode/$year/district/$slug')({
+  loader: ({ params }) => {
+    const districtId = getDistrictId(params.slug)
+    return {
+      candidates82ByDistrict: ELECTION_2082.byDistrict,
+      candidates79ByDistrict: ELECTION_2079.byDistrict,
+      districtId,
+    }
+  },
   component: DistrictSheet,
+  ssr: false,
 })
 
-type PartyWin = {
-  partyName: string
-  constituenciesWon: number
-  percentage: number
-  partyId: number
-}
-
-type ConstituencyResult = {
-  constituencyId: string
-  electedCandidate: string
-  party: string
-  votes: number
-  allCandidates: Array<ResultCandidate>
-}
-
 function DistrictSheet() {
-  const { slug: districtCode } = Route.useParams()
-  const { candidates79 } = useLoaderData({ from: '/_map' })
-  const districtGrouped = groupByDistrict(candidates79)
-  const districtCandidates = districtGrouped.get(Number(districtCode)) || []
-
+  const { slug: districtName } = Route.useParams()
+  const { candidates79ByDistrict, districtId } = Route.useLoaderData()
+  const districtCandidates = candidates79ByDistrict.get(districtId) || []
   const [activeTab, setActiveTab] = useState('2079')
-
-  // Get district name from the first candidate
-  const districtName =
-    districtCandidates[0]?.districtName || `District ${districtCode}`
 
   // Calculate party wins for this district
   const electedDistrictCandidates = districtCandidates.filter(
@@ -191,10 +179,9 @@ function DistrictSheet() {
 }
 
 const TabContent2082 = ({ districtName }: { districtName: string }) => {
-  const { candidates82 } = useLoaderData({ from: '/_map' })
-  const { slug: districtCode } = Route.useParams()
-  const districtGrouped = groupByDistrict(candidates82)
-  const districtCandidates = districtGrouped.get(Number(districtCode)) || []
+  const { candidates82ByDistrict, districtId } = Route.useLoaderData()
+  const districtCandidates =
+    candidates82ByDistrict.get(Number(districtId)) || []
 
   // Group 2082 candidates by constituency
   const constituencies2082 = districtCandidates.reduce(
@@ -340,9 +327,11 @@ const Constituency2082Card = ({
       </div>
       <ScrollArea className="space-y-2 px-3 min-h-0 flex-1">
         <div className="flex flex-col gap-2 pb-2">
-          {candidates.map((candidate) => (
-            <Candidate2082Card key={candidate.id} candidate={candidate} />
-          ))}
+          {candidates
+            .sort((a, b) => a.partyId - b.partyId)
+            .map((candidate) => (
+              <Candidate2082Card key={candidate.id} candidate={candidate} />
+            ))}
         </div>
       </ScrollArea>
     </div>
@@ -380,4 +369,19 @@ const Candidate2082Card = ({ candidate }: { candidate: UpcomingCandidate }) => {
       /> */}
     </div>
   )
+}
+
+type PartyWin = {
+  partyName: string
+  constituenciesWon: number
+  percentage: number
+  partyId: number
+}
+
+type ConstituencyResult = {
+  constituencyId: string
+  electedCandidate: string
+  party: string
+  votes: number
+  allCandidates: Array<ResultCandidate>
 }

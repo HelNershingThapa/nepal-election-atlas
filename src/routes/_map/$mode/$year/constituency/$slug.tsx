@@ -1,4 +1,4 @@
-import { createFileRoute, useRouterState } from '@tanstack/react-router'
+import { Link, createFileRoute, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import bbox from '@turf/bbox'
 import { useMap } from 'react-map-gl/maplibre'
@@ -7,6 +7,7 @@ import { FPTPConstituencyInsight } from './-components/fptp-constituency-insight
 import { PRConstituencyInsight } from './-components/pr-constituency.insight'
 import {
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
@@ -21,6 +22,7 @@ import {
 import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 import { ConstituencyMinimap } from '@/components/constituency-minimap'
 import { getDistrictId } from '@/utils/miscellaneous'
+import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
   loader: ({ params }) => {
@@ -161,8 +163,9 @@ function ConstituencySheet() {
         <Drawer.Description className="text-sm text-gray-600 px-4 sr-only">
           Overview of candidates, charts to understand electoral patterns
         </Drawer.Description>
-        <div className="py-4 rounded-t-3xl flex-1 overflow-y-auto">
+        <div className="pt-4 rounded-t-3xl flex-1 overflow-y-auto">
           {content}
+          <Footer districtName={districtName} />
         </div>
       </>
     )
@@ -177,6 +180,29 @@ function ConstituencySheet() {
         </SheetDescription>
       </SheetHeader>
       {content}
+      <SheetFooter className="p-0">
+        <Footer districtName={districtName} />
+      </SheetFooter>
     </>
+  )
+}
+
+const Footer = ({ districtName }: { districtName: string }) => {
+  return (
+    <div className="border-t py-2">
+      <Button
+        asChild
+        className="text-muted-foreground"
+        variant="link"
+        size={'sm'}
+      >
+        <Link
+          to="/$mode/$year/district/$slug"
+          params={(prev) => ({ ...prev, slug: districtName })}
+        >
+          View {districtName} Overview
+        </Link>
+      </Button>
+    </div>
   )
 }
