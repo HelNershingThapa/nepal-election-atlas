@@ -1,11 +1,13 @@
 import { Popup } from 'react-map-gl/maplibre'
 import { useEffect, useRef } from 'react'
+import type { DistrictInsights } from '@/utils/election-insights'
 import { SymbolImage } from '@/components/symbol-image'
 
 export interface HoverInfo {
   featureName: string
   featureType: string
   insights?: any
+  districtInsights?: DistrictInsights | null
 }
 
 interface HoverPopupProps {
@@ -14,6 +16,7 @@ interface HoverPopupProps {
 
 export function HoverPopup({ hoverInfo }: HoverPopupProps) {
   const popupRef = useRef<maplibregl.Popup>(null)
+  const isDistrict = hoverInfo?.featureType === 'District'
 
   // Don't set popup position to make use of trackPointer
   useEffect(() => {
@@ -41,7 +44,28 @@ export function HoverPopup({ hoverInfo }: HoverPopupProps) {
             : `${hoverInfo.featureType}: ${hoverInfo.featureName}`}
         </div>
 
-        {hoverInfo.insights ? (
+        {isDistrict && hoverInfo.districtInsights ? (
+          <div className="space-y-2">
+            <div className="font-semibold text-gray-700 text-xs mb-1 flex items-center">
+              <span className="mr-1">🏛️</span> Seats Won
+            </div>
+            <div className="space-y-1.5">
+              {hoverInfo.districtInsights.parties.map((party) => (
+                <div key={party.partyId} className="flex items-center gap-2">
+                  <SymbolImage partyId={party.partyId} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-gray-800 font-medium text-xs truncate">
+                      {party.partyName}
+                    </div>
+                  </div>
+                  <div className="text-sm font-semibold text-gray-900">
+                    {party.seats}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : hoverInfo.insights ? (
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
               <SymbolImage partyId={hoverInfo.insights.winner?.partyId || ''} />

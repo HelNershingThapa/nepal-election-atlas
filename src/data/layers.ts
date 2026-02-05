@@ -93,10 +93,6 @@ export const districtLabelLayer: SymbolLayerSpecification = {
     'text-field': ['get', 'DISTRICT'],
     'text-font': ['Arial Unicode MS Regular'],
     'text-size': 12,
-    'text-anchor': 'center',
-    'text-justify': 'center',
-    'text-allow-overlap': true,
-    'text-ignore-placement': true,
   },
   paint: {
     'text-color': '#ffffff',

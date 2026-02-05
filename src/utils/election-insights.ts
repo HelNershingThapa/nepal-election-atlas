@@ -1,7 +1,7 @@
 import type { ResultCandidate } from '@/types/elections'
 import winningMargins2079 from '@/data/margin-percentage-2079.json'
 
-export interface ElectionInsights {
+export interface FPTPInsights {
   winner: {
     name: string
     party: string
@@ -12,19 +12,29 @@ export interface ElectionInsights {
     name: string
     party: string
     votes: number
-    partyId: string
+    partyId: number
   }
   margin: number
   marginPercentage: number
   totalCandidates: number
   totalVotes: number
-  turnout?: number
   districtName?: string
 }
 
-export function getConstituencyInsights(
+export interface PartySeatInfo {
+  partyId: number
+  partyName: string
+  seats: number
+}
+
+export interface DistrictInsights {
+  parties: PartySeatInfo[]
+  districtName: string
+}
+
+export function getConstituencyFPTPInsights(
   candidates: Array<ResultCandidate>,
-): ElectionInsights | null {
+): FPTPInsights | null {
   const sortedResults = candidates.sort((a, b) => b.votes - a.votes)
   const winner = sortedResults[0]
   const runnerUp = sortedResults[1]
@@ -57,83 +67,39 @@ export function getConstituencyInsights(
   }
 }
 
-export function getDistrictInsights(
+export function getDistrictFPTPHoverInsights(
   candidates: Array<ResultCandidate>,
-): ElectionInsights | null {
-  const districtResults = candidates
+): DistrictInsights | null {
+  if (candidates.length === 0) return null
 
-  if (districtResults.length === 0) return null
+  const winners = candidates.filter((c) => c.isElected)
+  if (winners.length === 0) return null
 
-  // Group by constituency and find winners
-  const constituencyWinners: Array<ResultCandidate> = []
-  const constituencyMap = new Map()
+  const partySeatMap = new Map<
+    number,
+    { partyId: number; partyName: string; seats: number }
+  >()
 
-  districtResults.forEach((result) => {
-    const key = `${result.districtCode}-${result.constituencyNumber}`
-    if (!constituencyMap.has(key)) {
-      constituencyMap.set(key, [])
+  winners.forEach((winner) => {
+    const existing = partySeatMap.get(winner.partyId)
+    if (existing) {
+      existing.seats += 1
+    } else {
+      partySeatMap.set(winner.partyId, {
+        partyId: winner.partyId,
+        partyName: winner.partyName,
+        seats: 1,
+      })
     }
-    constituencyMap.get(key).push(result)
   })
 
-  constituencyMap.forEach((constituencyResults) => {
-    const sorted = constituencyResults.sort(
-      (a: ResultCandidate, b: ResultCandidate) => b.votes - a.votes,
-    )
-    constituencyWinners.push(sorted[0])
-  })
-
-  if (constituencyWinners.length === 0) return null
-
-  // Calculate party performance in the district
-  const partyVotes = new Map()
-  constituencyWinners.forEach((winner) => {
-    const party = winner.partyName
-    const currentVotes = partyVotes.get(party) || 0
-    partyVotes.set(party, currentVotes + winner.votes)
-  })
-
-  const sortedParties = Array.from(partyVotes.entries())
-    .sort(([, a], [, b]) => b - a)
-    .map(([party, votes]) => ({ party, votes: votes as number }))
-
-  const totalVotes = districtResults.reduce(
-    (sum, result) => sum + result.votes,
-    0,
-  )
-
-  const winnerParty = sortedParties[0]
-  const runnerUpParty = sortedParties[1]
-
-  const margin = winnerParty.votes - runnerUpParty.votes
-  const marginPercentage = totalVotes > 0 ? (margin / totalVotes) * 100 : 0
-
-  // Find a representative winner from the winning party
-  const representativeWinner = constituencyWinners.find(
-    (winner) => winner.partyName === winnerParty.party,
-  )
-
-  const representativeRunnerUp = constituencyWinners.find(
-    (winner) => winner.partyName === runnerUpParty.party,
+  const sortedParties = Array.from(partySeatMap.values()).sort(
+    (a, b) => b.seats - a.seats,
   )
 
   return {
-    winner: {
-      name: `${winnerParty.party} (Won ${sortedParties.filter((p) => p.party === winnerParty.party).length} seats)`,
-      party: winnerParty.party,
-      votes: winnerParty.votes,
-      partyId: representativeWinner?.partyId || 0,
-    },
-    runnerUp: {
-      name: `${runnerUpParty.party} (${sortedParties.filter((p) => p.party === runnerUpParty.party).length} seats)`,
-      party: runnerUpParty.party,
-      votes: runnerUpParty.votes,
-      partyId: representativeRunnerUp?.partyId || 0,
-    },
-    margin,
-    marginPercentage,
-    totalCandidates: districtResults.length,
-    totalVotes,
+    parties: sortedParties,
+    districtName: winners[0]?.districtName || candidates[0]?.districtName || '',
   }
 }
 

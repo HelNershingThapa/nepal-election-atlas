@@ -40,8 +40,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
-  getConstituencyInsights,
-  getDistrictInsights,
+  getConstituencyFPTPInsights,
+  getDistrictFPTPHoverInsights,
 } from '@/utils/election-insights'
 import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
@@ -122,7 +122,7 @@ function MapLayout() {
       if (dcode && constituencyId && constituencyId !== '100') {
         const constituencyCandidates =
           candidates79.get(`${dcode}-${constituencyId}`) || []
-        const insights = getConstituencyInsights(constituencyCandidates)
+        const insights = getConstituencyFPTPInsights(constituencyCandidates)
         const marginPercentage = insights?.marginPercentage || 0
         if (feature.id != null && marginPercentage) {
           map.setFeatureState(
@@ -156,15 +156,17 @@ function MapLayout() {
         case 'provinces':
           setSelectedProvinceCode(Number(feature.id))
           break
-        case 'districts':
+        case 'districts': {
+          const districtName = getDistrictName(feature.properties.DCODE)
           navigate({
             to: '/$mode/$year/district/$slug',
             params: (prev) => ({
               ...prev,
-              slug: feature.id as string,
+              slug: districtName,
             }),
           })
           break
+        }
         case 'constituencies': {
           if (feature.properties.Constituency === 100) return
           const constituencyBbox = bbox(feature)
@@ -239,8 +241,15 @@ function MapLayout() {
           const districtCandidates = candidates79ByDistrict.get(
             feature.properties.DCODE,
           )
-          insights = getDistrictInsights(districtCandidates || [])
-          break
+          const districtInsights = getDistrictFPTPHoverInsights(
+            districtCandidates || [],
+          )
+          setHoverInfo({
+            featureName,
+            featureType,
+            districtInsights,
+          })
+          return
         }
         case 'constituencies': {
           featureName =
@@ -251,7 +260,7 @@ function MapLayout() {
             candidates79.get(
               `${feature.properties.DCODE}-${feature.properties.Constituency}`,
             ) || []
-          insights = getConstituencyInsights(candidates)
+          insights = getConstituencyFPTPInsights(candidates)
           break
         }
       }
