@@ -1,0 +1,19 @@
+version: '3.9'
+
+services:
+  nepal-election:
+    build: .
+    container_name: nepal-election
+    tty: true
+    stdin_open: true
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - '3001:3000'
+    networks:
+      - nepal-election
+
+networks:
+  nepal-election:
+    driver: bridge
