@@ -66,4 +66,7 @@ jobs:
               cd /home/ubuntu/nepal-election
               docker compose down
               docker compose up -d --build
+              sudo rm -rf /var/cache/nginx/ssr/*
+              sudo nginx -t
+              sudo systemctl reload nginx
           EOF
