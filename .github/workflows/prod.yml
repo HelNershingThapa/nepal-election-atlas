@@ -2,7 +2,7 @@ name: Build & Deploy Nuxt SSR (Docker)
 
 on:
   push:
-    branches: ['feature/ci-cd']
+    branches: ['main']
 
 concurrency:
   group: deploy-nepal-election
