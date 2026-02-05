@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import { getDistrictName } from '@/utils/miscellaneous'
 
 export const Candidacies = ({
   candidates79,
@@ -166,11 +167,11 @@ const CandidateCard2082 = ({
           {candidacy2079 && (
             <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
               <Link
-                to="/$districtId/$constituencyId"
-                params={{
-                  districtId: candidacy2079.districtCode,
-                  constituencyId: candidacy2079.constituencyNumber,
-                }}
+                to="/$mode/$year/constituency/$slug"
+                params={(prev) => ({
+                  ...prev,
+                  slug: `${getDistrictName(candidacy2079.districtCode)}-${candidacy2079.constituencyNumber}`,
+                })}
                 onClick={() => {
                   setActiveTab('2079')
                 }}
@@ -287,11 +288,11 @@ const CandidateCard2079 = ({
           {candidacy2082 && (
             <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
               <Link
-                to="/$districtId/$constituencyId"
-                params={{
-                  districtId: candidacy2082.districtCode,
-                  constituencyId: candidacy2082.constituencyNumber,
-                }}
+                to="/$mode/$year/constituency/$slug"
+                params={(prev) => ({
+                  ...prev,
+                  slug: `${getDistrictName(candidacy2082.districtCode)}-${candidacy2082.constituencyNumber}`,
+                })}
                 onClick={() => {
                   setActiveTab('2082')
                 }}

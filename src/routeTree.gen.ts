@@ -15,7 +15,8 @@ import { Route as MapIndexRouteImport } from './routes/_map/index'
 import { Route as ElectionSplatRouteImport } from './routes/election.$'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as DemoTableRouteImport } from './routes/demo/table'
-import { Route as MapConstituencyNameRouteImport } from './routes/_map/$constituencyName'
+import { Route as ParliamentYearIndexRouteImport } from './routes/parliament/$year/index'
+import { Route as ParliamentYearModeRouteImport } from './routes/parliament/$year/$mode'
 import { Route as DemoStartServerFuncsRouteImport } from './routes/demo/start.server-funcs'
 import { Route as DemoStartApiRequestRouteImport } from './routes/demo/start.api-request'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo/form.simple'
@@ -23,10 +24,14 @@ import { Route as DemoFormAddressRouteImport } from './routes/demo/form.address'
 import { Route as DemoApiTqTodosRouteImport } from './routes/demo/api.tq-todos'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
 import { Route as DemoStartSsrIndexRouteImport } from './routes/demo/start.ssr.index'
-import { Route as MapDistrictDistrictIndexRouteImport } from './routes/_map/district.$district.index'
+import { Route as MapModeYearIndexRouteImport } from './routes/_map/$mode/$year/index'
 import { Route as DemoStartSsrSpaModeRouteImport } from './routes/demo/start.ssr.spa-mode'
 import { Route as DemoStartSsrFullSsrRouteImport } from './routes/demo/start.ssr.full-ssr'
 import { Route as DemoStartSsrDataOnlyRouteImport } from './routes/demo/start.ssr.data-only'
+import { Route as MapModeYearConstituencyIndexRouteImport } from './routes/_map/$mode/$year/constituency/index'
+import { Route as MapModeYearProvinceSlugRouteImport } from './routes/_map/$mode/$year/province/$slug'
+import { Route as MapModeYearDistrictSlugRouteImport } from './routes/_map/$mode/$year/district/$slug'
+import { Route as MapModeYearConstituencySlugRouteImport } from './routes/_map/$mode/$year/constituency/$slug'
 
 const ResultsRoute = ResultsRouteImport.update({
   id: '/results',
@@ -57,10 +62,15 @@ const DemoTableRoute = DemoTableRouteImport.update({
   path: '/demo/table',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MapConstituencyNameRoute = MapConstituencyNameRouteImport.update({
-  id: '/$constituencyName',
-  path: '/$constituencyName',
-  getParentRoute: () => MapRoute,
+const ParliamentYearIndexRoute = ParliamentYearIndexRouteImport.update({
+  id: '/parliament/$year/',
+  path: '/parliament/$year/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParliamentYearModeRoute = ParliamentYearModeRouteImport.update({
+  id: '/parliament/$year/$mode',
+  path: '/parliament/$year/$mode',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DemoStartServerFuncsRoute = DemoStartServerFuncsRouteImport.update({
   id: '/demo/start/server-funcs',
@@ -97,12 +107,11 @@ const DemoStartSsrIndexRoute = DemoStartSsrIndexRouteImport.update({
   path: '/demo/start/ssr/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MapDistrictDistrictIndexRoute =
-  MapDistrictDistrictIndexRouteImport.update({
-    id: '/district/$district/',
-    path: '/district/$district/',
-    getParentRoute: () => MapRoute,
-  } as any)
+const MapModeYearIndexRoute = MapModeYearIndexRouteImport.update({
+  id: '/$mode/$year/',
+  path: '/$mode/$year/',
+  getParentRoute: () => MapRoute,
+} as any)
 const DemoStartSsrSpaModeRoute = DemoStartSsrSpaModeRouteImport.update({
   id: '/demo/start/ssr/spa-mode',
   path: '/demo/start/ssr/spa-mode',
@@ -118,11 +127,32 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
   path: '/demo/start/ssr/data-only',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapModeYearConstituencyIndexRoute =
+  MapModeYearConstituencyIndexRouteImport.update({
+    id: '/$mode/$year/constituency/',
+    path: '/$mode/$year/constituency/',
+    getParentRoute: () => MapRoute,
+  } as any)
+const MapModeYearProvinceSlugRoute = MapModeYearProvinceSlugRouteImport.update({
+  id: '/$mode/$year/province/$slug',
+  path: '/$mode/$year/province/$slug',
+  getParentRoute: () => MapRoute,
+} as any)
+const MapModeYearDistrictSlugRoute = MapModeYearDistrictSlugRouteImport.update({
+  id: '/$mode/$year/district/$slug',
+  path: '/$mode/$year/district/$slug',
+  getParentRoute: () => MapRoute,
+} as any)
+const MapModeYearConstituencySlugRoute =
+  MapModeYearConstituencySlugRouteImport.update({
+    id: '/$mode/$year/constituency/$slug',
+    path: '/$mode/$year/constituency/$slug',
+    getParentRoute: () => MapRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof MapIndexRoute
   '/results': typeof ResultsRoute
-  '/$constituencyName': typeof MapConstituencyNameRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/election/$': typeof ElectionSplatRoute
@@ -132,15 +162,20 @@ export interface FileRoutesByFullPath {
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
+  '/parliament/$year/$mode': typeof ParliamentYearModeRoute
+  '/parliament/$year/': typeof ParliamentYearIndexRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
-  '/district/$district/': typeof MapDistrictDistrictIndexRoute
+  '/$mode/$year/': typeof MapModeYearIndexRoute
   '/demo/start/ssr/': typeof DemoStartSsrIndexRoute
+  '/$mode/$year/constituency/$slug': typeof MapModeYearConstituencySlugRoute
+  '/$mode/$year/district/$slug': typeof MapModeYearDistrictSlugRoute
+  '/$mode/$year/province/$slug': typeof MapModeYearProvinceSlugRoute
+  '/$mode/$year/constituency/': typeof MapModeYearConstituencyIndexRoute
 }
 export interface FileRoutesByTo {
   '/results': typeof ResultsRoute
-  '/$constituencyName': typeof MapConstituencyNameRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/election/$': typeof ElectionSplatRoute
@@ -151,17 +186,22 @@ export interface FileRoutesByTo {
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
+  '/parliament/$year/$mode': typeof ParliamentYearModeRoute
+  '/parliament/$year': typeof ParliamentYearIndexRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
-  '/district/$district': typeof MapDistrictDistrictIndexRoute
+  '/$mode/$year': typeof MapModeYearIndexRoute
   '/demo/start/ssr': typeof DemoStartSsrIndexRoute
+  '/$mode/$year/constituency/$slug': typeof MapModeYearConstituencySlugRoute
+  '/$mode/$year/district/$slug': typeof MapModeYearDistrictSlugRoute
+  '/$mode/$year/province/$slug': typeof MapModeYearProvinceSlugRoute
+  '/$mode/$year/constituency': typeof MapModeYearConstituencyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_map': typeof MapRouteWithChildren
   '/results': typeof ResultsRoute
-  '/_map/$constituencyName': typeof MapConstituencyNameRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/election/$': typeof ElectionSplatRoute
@@ -172,18 +212,23 @@ export interface FileRoutesById {
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
+  '/parliament/$year/$mode': typeof ParliamentYearModeRoute
+  '/parliament/$year/': typeof ParliamentYearIndexRoute
   '/demo/start/ssr/data-only': typeof DemoStartSsrDataOnlyRoute
   '/demo/start/ssr/full-ssr': typeof DemoStartSsrFullSsrRoute
   '/demo/start/ssr/spa-mode': typeof DemoStartSsrSpaModeRoute
-  '/_map/district/$district/': typeof MapDistrictDistrictIndexRoute
+  '/_map/$mode/$year/': typeof MapModeYearIndexRoute
   '/demo/start/ssr/': typeof DemoStartSsrIndexRoute
+  '/_map/$mode/$year/constituency/$slug': typeof MapModeYearConstituencySlugRoute
+  '/_map/$mode/$year/district/$slug': typeof MapModeYearDistrictSlugRoute
+  '/_map/$mode/$year/province/$slug': typeof MapModeYearProvinceSlugRoute
+  '/_map/$mode/$year/constituency/': typeof MapModeYearConstituencyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/results'
-    | '/$constituencyName'
     | '/demo/table'
     | '/demo/tanstack-query'
     | '/election/$'
@@ -193,15 +238,20 @@ export interface FileRouteTypes {
     | '/demo/form/simple'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
+    | '/parliament/$year/$mode'
+    | '/parliament/$year/'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
-    | '/district/$district/'
+    | '/$mode/$year/'
     | '/demo/start/ssr/'
+    | '/$mode/$year/constituency/$slug'
+    | '/$mode/$year/district/$slug'
+    | '/$mode/$year/province/$slug'
+    | '/$mode/$year/constituency/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/results'
-    | '/$constituencyName'
     | '/demo/table'
     | '/demo/tanstack-query'
     | '/election/$'
@@ -212,16 +262,21 @@ export interface FileRouteTypes {
     | '/demo/form/simple'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
+    | '/parliament/$year/$mode'
+    | '/parliament/$year'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
-    | '/district/$district'
+    | '/$mode/$year'
     | '/demo/start/ssr'
+    | '/$mode/$year/constituency/$slug'
+    | '/$mode/$year/district/$slug'
+    | '/$mode/$year/province/$slug'
+    | '/$mode/$year/constituency'
   id:
     | '__root__'
     | '/_map'
     | '/results'
-    | '/_map/$constituencyName'
     | '/demo/table'
     | '/demo/tanstack-query'
     | '/election/$'
@@ -232,11 +287,17 @@ export interface FileRouteTypes {
     | '/demo/form/simple'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
+    | '/parliament/$year/$mode'
+    | '/parliament/$year/'
     | '/demo/start/ssr/data-only'
     | '/demo/start/ssr/full-ssr'
     | '/demo/start/ssr/spa-mode'
-    | '/_map/district/$district/'
+    | '/_map/$mode/$year/'
     | '/demo/start/ssr/'
+    | '/_map/$mode/$year/constituency/$slug'
+    | '/_map/$mode/$year/district/$slug'
+    | '/_map/$mode/$year/province/$slug'
+    | '/_map/$mode/$year/constituency/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -251,6 +312,8 @@ export interface RootRouteChildren {
   DemoFormSimpleRoute: typeof DemoFormSimpleRoute
   DemoStartApiRequestRoute: typeof DemoStartApiRequestRoute
   DemoStartServerFuncsRoute: typeof DemoStartServerFuncsRoute
+  ParliamentYearModeRoute: typeof ParliamentYearModeRoute
+  ParliamentYearIndexRoute: typeof ParliamentYearIndexRoute
   DemoStartSsrDataOnlyRoute: typeof DemoStartSsrDataOnlyRoute
   DemoStartSsrFullSsrRoute: typeof DemoStartSsrFullSsrRoute
   DemoStartSsrSpaModeRoute: typeof DemoStartSsrSpaModeRoute
@@ -301,12 +364,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoTableRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_map/$constituencyName': {
-      id: '/_map/$constituencyName'
-      path: '/$constituencyName'
-      fullPath: '/$constituencyName'
-      preLoaderRoute: typeof MapConstituencyNameRouteImport
-      parentRoute: typeof MapRoute
+    '/parliament/$year/': {
+      id: '/parliament/$year/'
+      path: '/parliament/$year'
+      fullPath: '/parliament/$year/'
+      preLoaderRoute: typeof ParliamentYearIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parliament/$year/$mode': {
+      id: '/parliament/$year/$mode'
+      path: '/parliament/$year/$mode'
+      fullPath: '/parliament/$year/$mode'
+      preLoaderRoute: typeof ParliamentYearModeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/demo/start/server-funcs': {
       id: '/demo/start/server-funcs'
@@ -357,11 +427,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoStartSsrIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_map/district/$district/': {
-      id: '/_map/district/$district/'
-      path: '/district/$district'
-      fullPath: '/district/$district/'
-      preLoaderRoute: typeof MapDistrictDistrictIndexRouteImport
+    '/_map/$mode/$year/': {
+      id: '/_map/$mode/$year/'
+      path: '/$mode/$year'
+      fullPath: '/$mode/$year/'
+      preLoaderRoute: typeof MapModeYearIndexRouteImport
       parentRoute: typeof MapRoute
     }
     '/demo/start/ssr/spa-mode': {
@@ -385,19 +455,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoStartSsrDataOnlyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_map/$mode/$year/constituency/': {
+      id: '/_map/$mode/$year/constituency/'
+      path: '/$mode/$year/constituency'
+      fullPath: '/$mode/$year/constituency/'
+      preLoaderRoute: typeof MapModeYearConstituencyIndexRouteImport
+      parentRoute: typeof MapRoute
+    }
+    '/_map/$mode/$year/province/$slug': {
+      id: '/_map/$mode/$year/province/$slug'
+      path: '/$mode/$year/province/$slug'
+      fullPath: '/$mode/$year/province/$slug'
+      preLoaderRoute: typeof MapModeYearProvinceSlugRouteImport
+      parentRoute: typeof MapRoute
+    }
+    '/_map/$mode/$year/district/$slug': {
+      id: '/_map/$mode/$year/district/$slug'
+      path: '/$mode/$year/district/$slug'
+      fullPath: '/$mode/$year/district/$slug'
+      preLoaderRoute: typeof MapModeYearDistrictSlugRouteImport
+      parentRoute: typeof MapRoute
+    }
+    '/_map/$mode/$year/constituency/$slug': {
+      id: '/_map/$mode/$year/constituency/$slug'
+      path: '/$mode/$year/constituency/$slug'
+      fullPath: '/$mode/$year/constituency/$slug'
+      preLoaderRoute: typeof MapModeYearConstituencySlugRouteImport
+      parentRoute: typeof MapRoute
+    }
   }
 }
 
 interface MapRouteChildren {
-  MapConstituencyNameRoute: typeof MapConstituencyNameRoute
   MapIndexRoute: typeof MapIndexRoute
-  MapDistrictDistrictIndexRoute: typeof MapDistrictDistrictIndexRoute
+  MapModeYearIndexRoute: typeof MapModeYearIndexRoute
+  MapModeYearConstituencySlugRoute: typeof MapModeYearConstituencySlugRoute
+  MapModeYearDistrictSlugRoute: typeof MapModeYearDistrictSlugRoute
+  MapModeYearProvinceSlugRoute: typeof MapModeYearProvinceSlugRoute
+  MapModeYearConstituencyIndexRoute: typeof MapModeYearConstituencyIndexRoute
 }
 
 const MapRouteChildren: MapRouteChildren = {
-  MapConstituencyNameRoute: MapConstituencyNameRoute,
   MapIndexRoute: MapIndexRoute,
-  MapDistrictDistrictIndexRoute: MapDistrictDistrictIndexRoute,
+  MapModeYearIndexRoute: MapModeYearIndexRoute,
+  MapModeYearConstituencySlugRoute: MapModeYearConstituencySlugRoute,
+  MapModeYearDistrictSlugRoute: MapModeYearDistrictSlugRoute,
+  MapModeYearProvinceSlugRoute: MapModeYearProvinceSlugRoute,
+  MapModeYearConstituencyIndexRoute: MapModeYearConstituencyIndexRoute,
 }
 
 const MapRouteWithChildren = MapRoute._addFileChildren(MapRouteChildren)
@@ -414,6 +518,8 @@ const rootRouteChildren: RootRouteChildren = {
   DemoFormSimpleRoute: DemoFormSimpleRoute,
   DemoStartApiRequestRoute: DemoStartApiRequestRoute,
   DemoStartServerFuncsRoute: DemoStartServerFuncsRoute,
+  ParliamentYearModeRoute: ParliamentYearModeRoute,
+  ParliamentYearIndexRoute: ParliamentYearIndexRoute,
   DemoStartSsrDataOnlyRoute: DemoStartSsrDataOnlyRoute,
   DemoStartSsrFullSsrRoute: DemoStartSsrFullSsrRoute,
   DemoStartSsrSpaModeRoute: DemoStartSsrSpaModeRoute,

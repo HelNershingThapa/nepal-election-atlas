@@ -27,7 +27,7 @@ export const Demographics = ({
     <div className="flex flex-col">
       <div className="flex justify-between items-baseline">
         <Label className="font-semibold text-lg tracking-tight leading-0">
-          Demographics
+          Voters Demographics
         </Label>
         <span className="text-xs text-muted-foreground">2082</span>
       </div>

@@ -1,10 +1,8 @@
 import { createFileRoute, useLoaderData } from '@tanstack/react-router'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
 import {
-  Sheet,
-  SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -15,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { groupByDistrict } from '@/utils/elections/groupBy'
 
-export const Route = createFileRoute('/_map/district/$district/')({
+export const Route = createFileRoute('/_map/$mode/$year/district/$slug')({
   component: DistrictSheet,
 })
 
@@ -35,17 +33,12 @@ type ConstituencyResult = {
 }
 
 function DistrictSheet() {
-  const { district: districtCode } = Route.useParams()
+  const { slug: districtCode } = Route.useParams()
   const { candidates79 } = useLoaderData({ from: '/_map' })
   const districtGrouped = groupByDistrict(candidates79)
   const districtCandidates = districtGrouped.get(Number(districtCode)) || []
 
-  const [isOpen, setIsOpen] = useState(!!districtCode)
   const [activeTab, setActiveTab] = useState('2079')
-
-  useEffect(() => {
-    setIsOpen(!!districtCode)
-  }, [districtCode])
 
   // Get district name from the first candidate
   const districtName =
@@ -104,107 +97,102 @@ function DistrictSheet() {
   )
 
   return (
-    <Sheet modal={false} open={isOpen} onOpenChange={setIsOpen}>
-      <SheetContent
-        className="overflow-y-auto pb-4"
-        onInteractOutside={(e) => e.preventDefault()}
+    <>
+      <SheetHeader>
+        <SheetTitle className="text-lg">{districtName}</SheetTitle>
+        <SheetDescription>
+          View election results and candidates
+        </SheetDescription>
+      </SheetHeader>
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="w-full px-4"
       >
-        <SheetHeader>
-          <SheetTitle className="text-lg">{districtName}</SheetTitle>
-          <SheetDescription>
-            View election results and candidates
-          </SheetDescription>
-        </SheetHeader>
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="w-full px-4"
-        >
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="2079">2079 Results</TabsTrigger>
-            <TabsTrigger value="2082">2082 Candidates</TabsTrigger>
-          </TabsList>
-          <TabsContent value="2079" className="mt-4">
-            <div className="text-sm text-muted-foreground mb-4">
-              {totalVotes.toLocaleString()} votes casted
-            </div>
-            <div className="flex flex-col gap-6">
-              {/* Party Wins Summary */}
-              <div className="bg-secondary rounded-lg p-4">
-                <h3 className="text-lg font-semibold mb-3 text-gray-800">
-                  Constituencies Won
-                </h3>
-                <div className="grid grid-cols-1 gap-3">
-                  {partyWins.map((party, index) => (
-                    <div
-                      key={party.partyName}
-                      className={`p-3 rounded-lg border flex gap-3 ${
-                        index === 0
-                          ? 'bg-yellow-50 border-yellow-300'
-                          : index === 1
-                            ? 'bg-gray-50 border-gray-300'
-                            : index === 2
-                              ? 'bg-orange-50 border-orange-300'
-                              : 'bg-blue-50 border-blue-200'
-                      }`}
-                    >
-                      <div className="flex gap-2 flex-1 min-w-0">
-                        <img
-                          src={`https://result.election.gov.np/Images/Symbols/${party.partyId}.jpg`}
-                          className="size-8 rounded-lg"
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="2079">2079 Results</TabsTrigger>
+          <TabsTrigger value="2082">2082 Candidates</TabsTrigger>
+        </TabsList>
+        <TabsContent value="2079" className="mt-4">
+          <div className="text-sm text-muted-foreground mb-4">
+            {totalVotes.toLocaleString()} votes casted
+          </div>
+          <div className="flex flex-col gap-6">
+            {/* Party Wins Summary */}
+            <div className="bg-secondary rounded-lg p-4">
+              <h3 className="text-lg font-semibold mb-3 text-gray-800">
+                Constituencies Won
+              </h3>
+              <div className="grid grid-cols-1 gap-3">
+                {partyWins.map((party, index) => (
+                  <div
+                    key={party.partyName}
+                    className={`p-3 rounded-lg border flex gap-3 ${
+                      index === 0
+                        ? 'bg-yellow-50 border-yellow-300'
+                        : index === 1
+                          ? 'bg-gray-50 border-gray-300'
+                          : index === 2
+                            ? 'bg-orange-50 border-orange-300'
+                            : 'bg-blue-50 border-blue-200'
+                    }`}
+                  >
+                    <div className="flex gap-2 flex-1 min-w-0">
+                      <img
+                        src={`https://result.election.gov.np/Images/Symbols/${party.partyId}.jpg`}
+                        className="size-8 rounded-lg"
+                      />
+                      <div className="flex flex-col gap-1 min-w-0 flex-1">
+                        <h4
+                          className="font-semibold text-gray-900 truncate"
+                          title={party.partyName}
+                        >
+                          {party.partyName}
+                        </h4>
+                        <Progress
+                          value={
+                            (party.constituenciesWon / totalConstituencies) *
+                            100
+                          }
                         />
-                        <div className="flex flex-col gap-1 min-w-0 flex-1">
-                          <h4
-                            className="font-semibold text-gray-900 truncate"
-                            title={party.partyName}
-                          >
-                            {party.partyName}
-                          </h4>
-                          <Progress
-                            value={
-                              (party.constituenciesWon / totalConstituencies) *
-                              100
-                            }
-                          />
-                        </div>
                       </div>
-                      <span className="text-xl font-semibold">
-                        {party.constituenciesWon}
-                      </span>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Detailed Constituency Results */}
-              <div>
-                <h3 className="text-lg font-semibold mb-3 text-gray-800">
-                  Detailed Results by Constituency
-                </h3>
-                <div className="space-y-4">
-                  {constituencyResults.map((result) => (
-                    <ConstituencyResult
-                      key={result.constituencyId}
-                      result={result}
-                      districtName={districtName}
-                    />
-                  ))}
-                </div>
+                    <span className="text-xl font-semibold">
+                      {party.constituenciesWon}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-          </TabsContent>
-          <TabsContent value="2082" className="mt-4">
-            <TabContent2082 districtName={districtName} />
-          </TabsContent>
-        </Tabs>
-      </SheetContent>
-    </Sheet>
+
+            {/* Detailed Constituency Results */}
+            <div>
+              <h3 className="text-lg font-semibold mb-3 text-gray-800">
+                Detailed Results by Constituency
+              </h3>
+              <div className="space-y-4">
+                {constituencyResults.map((result) => (
+                  <ConstituencyResult
+                    key={result.constituencyId}
+                    result={result}
+                    districtName={districtName}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="2082" className="mt-4">
+          <TabContent2082 districtName={districtName} />
+        </TabsContent>
+      </Tabs>
+    </>
   )
 }
 
 const TabContent2082 = ({ districtName }: { districtName: string }) => {
   const { candidates82 } = useLoaderData({ from: '/_map' })
-  const { district: districtCode } = Route.useParams()
+  const { slug: districtCode } = Route.useParams()
   const districtGrouped = groupByDistrict(candidates82)
   const districtCandidates = districtGrouped.get(Number(districtCode)) || []
 

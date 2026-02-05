@@ -1,24 +1,16 @@
-import {
-  createFileRoute,
-  useNavigate,
-  useRouterState,
-} from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
-import { Drawer } from 'vaul'
+import { createFileRoute, useRouterState } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import bbox from '@turf/bbox'
 import { useMap } from 'react-map-gl/maplibre'
-import { Candidacies } from '@/components/candidacies'
-import { TopVotesChart } from '@/components/votes-count-chart'
+import { Drawer } from 'vaul'
+import { FPTPConstituencyInsight } from './-components/fptp-constituency-insight'
+import { PRConstituencyInsight } from './-components/pr-constituency.insight'
 import {
-  Sheet,
-  SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { WinningMargin } from '@/components/winning-margin'
-import { Demographics } from '@/components/demography'
 import { computeMarginPercentiles } from '@/utils/elections/insights'
 import {
   ELECTION_2074,
@@ -27,15 +19,13 @@ import {
   PARTIES_2079,
 } from '@/domain/elections'
 import { getAgeDemography, getGenderDemography } from '@/utils/demography'
-import { ProportionalRepresentation } from '@/components/proportional-representation'
-import { HistoricalContext } from '@/components/historical-context'
 import { ConstituencyMinimap } from '@/components/constituency-minimap'
 import { getDistrictId } from '@/utils/miscellaneous'
 
-export const Route = createFileRoute('/_map/$constituencyName')({
+export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
   loader: ({ params }) => {
-    const [districtName, constituencyNumber] =
-      params.constituencyName.split('-')
+    console.log('constituency slug:', params.slug)
+    const [districtName, constituencyNumber] = params.slug.split('-')
     const districtId = getDistrictId(districtName)
 
     const constituencyKey = `${districtId}-${constituencyNumber}`
@@ -54,36 +44,23 @@ export const Route = createFileRoute('/_map/$constituencyName')({
       ),
       ageDemography: getAgeDemography(districtId, Number(constituencyNumber)),
       parties79: PARTIES_2079.byConstituency.get(constituencyKey) ?? [],
+      constituencyKey,
     }
   },
   component: ConstituencySheet,
 })
 
 function ConstituencySheet() {
-  const { constituencyName } = Route.useParams()
-  const [districtName, constituencyNumber] = constituencyName.split('-')
+  const isMobile = useIsMobile()
+  const { slug, mode } = Route.useParams()
+  const { constituencyKey } = Route.useLoaderData()
+  const [districtName, constituencyNumberRaw] = slug.split('-')
+  const constituencyNumber = Number(constituencyNumberRaw)
   const districtId = getDistrictId(districtName)
   const { current: map } = useMap()
   const { constituencyBbox } = useRouterState({
     select: (state) => state.location.state,
   })
-
-  const {
-    candidates79,
-    candidates82,
-    constituencyPercentiles,
-    genderDemography,
-    ageDemography,
-    parties79,
-  } = Route.useLoaderData()
-  const [isOpen, setIsOpen] = useState(candidates79.length > 0)
-  const isMobile = useIsMobile()
-  const navigate = useNavigate()
-  const constituencyKey = `${districtId}-${constituencyNumber}`
-
-  useEffect(() => {
-    setIsOpen(candidates79.length > 0)
-  }, [candidates79])
 
   useEffect(() => {
     const getPadding = () => {
@@ -111,6 +88,7 @@ function ConstituencySheet() {
         }
       }
     }
+
     const fitBoundsToConstituency = () => {
       if (constituencyBbox) {
         map?.fitBounds(constituencyBbox, {
@@ -155,81 +133,42 @@ function ConstituencySheet() {
     <div className="flex flex-col gap-7 px-4">
       <ConstituencyMinimap
         districtId={districtId}
-        constituencyId={constituencyNumber}
+        constituencyNumber={constituencyNumber}
         navBbox={constituencyBbox}
       />
-      <TopVotesChart candidates={candidates79} />
-      <WinningMargin
-        candidates={candidates79}
-        percentile={constituencyPercentiles.get(constituencyKey)}
-      />
-      <HistoricalContext />
-      <Demographics
-        genderDemography={genderDemography!}
-        ageDemography={ageDemography!}
-      />
-      <Candidacies candidates79={candidates79} candidates82={candidates82} />
-      <ProportionalRepresentation parties={parties79} />
+      {mode === 'fptp' ? (
+        <FPTPConstituencyInsight />
+      ) : (
+        <PRConstituencyInsight />
+      )}
     </div>
   )
 
   if (isMobile) {
     return (
-      <Drawer.Root
-        open={isOpen}
-        onOpenChange={(newOpen) => {
-          setIsOpen(newOpen)
-          if (!newOpen) {
-            navigate({ to: '/' })
-          }
-        }}
-        modal={false}
-      >
-        <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-          <Drawer.Content className="bg-background z-5 rounded-t-3xl border-t shadow flex flex-col max-h-[69%] lg:h-80 fixed bottom-0 left-0 right-0 outline-none">
-            <div
-              aria-hidden
-              className="mx-auto w-12 mt-4 h-1.5 shrink-0 rounded-full bg-gray-300 mb-4"
-            />
-            <Drawer.Title className="text-xl pb-3 font-semibold px-4 border-b">
-              {constituencyName}
-            </Drawer.Title>
-            <Drawer.Description className="text-sm text-gray-600 px-4 sr-only">
-              Overview of candidates, charts to understand electoral patterns
-            </Drawer.Description>
-            <div className="py-4 rounded-t-3xl flex-1 overflow-y-auto">
-              {content}
-            </div>
-          </Drawer.Content>
-        </Drawer.Portal>
-      </Drawer.Root>
+      <>
+        <Drawer.Title className="text-xl pb-3 font-semibold px-4 border-b capitalize">
+          {slug}
+        </Drawer.Title>
+        <Drawer.Description className="text-sm text-gray-600 px-4 sr-only">
+          Overview of candidates, charts to understand electoral patterns
+        </Drawer.Description>
+        <div className="py-4 rounded-t-3xl flex-1 overflow-y-auto">
+          {content}
+        </div>
+      </>
     )
   }
 
   return (
-    <Sheet
-      modal={false}
-      open={isOpen}
-      onOpenChange={(newOpen) => {
-        setIsOpen(newOpen)
-        if (!newOpen) {
-          navigate({ to: '/' })
-        }
-      }}
-    >
-      <SheetContent
-        className={'overflow-y-auto pb-4 sm:max-w-111'}
-        onInteractOutside={(e) => e.preventDefault()}
-      >
-        <SheetHeader className="border-b sticky top-0 bg-background z-2">
-          <SheetTitle className="text-2xl">{constituencyName}</SheetTitle>
-          <SheetDescription className="sr-only">
-            List of candidates
-          </SheetDescription>
-        </SheetHeader>
-        {content}
-      </SheetContent>
-    </Sheet>
+    <>
+      <SheetHeader className="border-b sticky top-0 bg-background z-2">
+        <SheetTitle className="text-2xl capitalize">{slug}</SheetTitle>
+        <SheetDescription className="sr-only">
+          List of candidates
+        </SheetDescription>
+      </SheetHeader>
+      {content}
+    </>
   )
 }

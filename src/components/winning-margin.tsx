@@ -3,12 +3,13 @@ import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
-import { Route } from '@/routes/_map/$constituencyName'
+import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { getDistrictId } from '@/utils/miscellaneous'
 
 export const WinningMargin = ({
   candidates,
@@ -17,7 +18,9 @@ export const WinningMargin = ({
   candidates: Array<ResultCandidate>
   percentile?: number
 }) => {
-  const { constituencyId, districtId } = Route.useParams()
+  const { slug } = Route.useParams()
+  const [districtName, constituencyId] = slug.split('-')
+  const districtId = getDistrictId(districtName)
   if (candidates.length < 2) {
     return null
   }

@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/command'
 import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
 import constituencies from '@/data/constituencies.json'
+import { getDistrictName } from '@/utils/miscellaneous'
 
 const options = {
   includeScore: true,
@@ -67,12 +68,13 @@ export function Search({ sidebarContent }: SearchProps) {
   }, [])
 
   const handleCandidateSelect = (candidate: BaseCandidate) => {
+    const districtName = getDistrictName(candidate.districtCode)
     navigate({
-      to: '/$districtId/$constituencyId',
-      params: {
-        districtId: candidate.districtCode,
-        constituencyId: candidate.constituencyNumber,
-      },
+      to: '/$mode/$year/constituency/$slug',
+      params: (prev) => ({
+        ...prev,
+        slug: `${districtName}-${candidate.constituencyNumber}`,
+      }),
     })
     setOpen(false)
   }
@@ -81,11 +83,11 @@ export function Search({ sidebarContent }: SearchProps) {
     constituency: (typeof constituencies)[0],
   ) => {
     navigate({
-      to: '/$districtId/$constituencyId',
-      params: {
-        districtId: constituency.DistrictID,
-        constituencyId: Number(constituency.ConstituencyNo),
-      },
+      to: '/$mode/$year/constituency/$slug',
+      params: (prev) => ({
+        ...prev,
+        slug: `${constituency.DistrictName_EN}-${constituency.ConstituencyNo}`,
+      }),
     })
     setOpen(false)
   }

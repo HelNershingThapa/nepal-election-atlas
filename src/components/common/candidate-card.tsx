@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
+import { getDistrictName } from '@/utils/miscellaneous'
 
 export const CandidateCard = ({
   candidate,
@@ -32,14 +33,15 @@ export const CandidateCard = ({
   )
 
   const handleCandidacyClick = () => {
+    const districtName = getDistrictName(candidacy2082?.districtCode || 0)
     if (!candidacy2082) return
     setActiveTab('2082')
     navigate({
-      to: '/$districtId/$constituencyId',
-      params: {
-        districtId: candidacy2082.districtCode,
-        constituencyId: candidacy2082.constituencyNumber,
-      },
+      to: '/$mode/$year/constituency/$slug',
+      params: (prev) => ({
+        ...prev,
+        slug: `${districtName}-${candidacy2082.constituencyNumber}`,
+      }),
     })
   }
 
