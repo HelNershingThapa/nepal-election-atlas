@@ -10,7 +10,7 @@ services:
       NODE_ENV: production
       PORT: 3000
     ports:
-      - '3001:3000'
+      - '5000:3000'
     networks:
       - nepal-election
 
