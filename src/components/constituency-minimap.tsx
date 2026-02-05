@@ -16,15 +16,15 @@ import { useIsMobile } from '@/hooks/use-mobile'
 
 export const ConstituencyMinimap = ({
   districtId,
-  constituencyId,
+  constituencyNumber,
   navBbox,
 }: {
   districtId: number
-  constituencyId: number
+  constituencyNumber: number
   navBbox?: [[number, number], [number, number]]
 }) => {
   const mapRef = useRef<MapRef>(null)
-  const constituencyKey = `${districtId}-${constituencyId}`
+  const constituencyKey = `${districtId}-${constituencyNumber}`
   const [popupInfo, setPopupInfo] = useState<PollingBooth | null>(null)
   const isMobile = useIsMobile()
 
@@ -32,7 +32,7 @@ export const ConstituencyMinimap = ({
     queryKey: ['constituency-booths', constituencyKey],
     queryFn: async () => {
       const res = await fetch(
-        `https://election2082.baato.io/api/v1/pollingbooths?districtId=${districtId}&constituency=${constituencyId}`,
+        `https://election2082.baato.io/api/v1/pollingbooths?districtId=${districtId}&constituency=${constituencyNumber}`,
       )
       if (!res.ok) throw new Error('Failed to fetch booths data')
       return (await res.json()).data as Promise<Array<PollingBooth>>
@@ -86,7 +86,7 @@ export const ConstituencyMinimap = ({
 
   useEffect(() => {
     fitBoundsToConstituency()
-  }, [districtId, constituencyId, fitBoundsToConstituency])
+  }, [districtId, constituencyNumber, fitBoundsToConstituency])
 
   return (
     <div className="w-full aspect-square rounded relative overflow-hidden border pointer-events-none md:pointer-events-auto">

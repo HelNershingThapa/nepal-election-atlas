@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -45,6 +45,7 @@ import { Search } from '@/components/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Icons } from '@/components/icons'
 import { getDistrictName } from '@/utils/miscellaneous'
+import { InsightsPanel } from '@/components/insights-panel'
 
 export const Route = createFileRoute('/_map')({
   component: MapLayout,
@@ -141,12 +142,12 @@ function MapLayout() {
           break
         case 'districts':
           navigate({
-            to: '/$district',
-            params: {
-              district: feature.id as string,
-            },
+            to: '/$mode/$year/district/$slug',
+            params: (prev) => ({
+              ...prev,
+              slug: feature.id as string,
+            }),
           })
-
           break
         case 'constituencies': {
           if (feature.properties.Constituency === 100) return
@@ -154,10 +155,11 @@ function MapLayout() {
           const districtName = getDistrictName(feature.properties.DCODE)
           const constituencyName = `${districtName}-${feature.properties.Constituency}`
           navigate({
-            to: '/$constituencyKey',
-            params: {
-              constituencyKey: constituencyName,
-            },
+            to: '/$mode/$year/constituency/$slug',
+            params: (prev) => ({
+              ...prev,
+              slug: constituencyName,
+            }),
             state: {
               constituencyBbox,
             },
@@ -437,7 +439,7 @@ function MapLayout() {
             </Source>
           )}
           {!isMobile && <HoverPopup hoverInfo={hoverInfo} />}
-          <Outlet />
+          <InsightsPanel />
         </Map>
       </div>
       <Legend colorMode={colorMode} />

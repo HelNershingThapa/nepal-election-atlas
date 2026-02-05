@@ -1,8 +1,8 @@
 import constituencies from '@/data/constituencies.json'
 
-export const getDistrictName = (districtId: number): string => {
+export const getDistrictName = (districtId: number | string): string => {
   const district = constituencies.find(
-    (constituency) => constituency.DistrictID === districtId,
+    (constituency) => constituency.DistrictID === Number(districtId),
   )
   return district ? district.DistrictName_EN : 'Unknown District'
 }
