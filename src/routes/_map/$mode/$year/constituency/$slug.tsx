@@ -46,6 +46,8 @@ export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
       ageDemography: getAgeDemography(districtId, Number(constituencyNumber)),
       parties79: PARTIES_2079.byConstituency.get(constituencyKey) ?? [],
       constituencyKey,
+      allCandidates79: ELECTION_2079.candidates,
+      allCandidates82: ELECTION_2082.candidates,
     }
   },
   head: ({ params }) => {

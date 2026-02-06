@@ -1,25 +1,64 @@
 import { Outlet, useMatch } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
 import { Drawer } from 'vaul'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { useIsMobile } from '@/hooks/use-mobile'
 
 export const InsightsPanel = () => {
   const isMobile = useIsMobile()
-  const isInsightRouteActive = useMatch({
-    from: '/_map',
+  const constituencySlugMatch = useMatch({
+    from: '/_map/$mode/$year/constituency/$slug',
     shouldThrow: false,
   })
+  const constituencyIndexMatch = useMatch({
+    from: '/_map/$mode/$year/constituency/',
+    shouldThrow: false,
+  })
+  const districtMatch = useMatch({
+    from: '/_map/$mode/$year/district/$slug',
+    shouldThrow: false,
+  })
+  const provinceMatch = useMatch({
+    from: '/_map/$mode/$year/province/$slug',
+    shouldThrow: false,
+  })
+
+  const isMapRouteActive =
+    constituencySlugMatch ||
+    constituencyIndexMatch ||
+    districtMatch ||
+    provinceMatch
+
+  const [isDismissed, setIsDismissed] = useState(false)
+
+  // Re-open the sheet when navigating to a new detail route
+  const detailSlug =
+    constituencySlugMatch?.params.slug ??
+    districtMatch?.params.slug ??
+    provinceMatch?.params.slug
+  const prevSlugRef = useRef(detailSlug)
+  if (prevSlugRef.current !== detailSlug) {
+    prevSlugRef.current = detailSlug
+    if (isDismissed) {
+      setIsDismissed(false)
+    }
+  }
+
+  const isOpen = !!isMapRouteActive && !isDismissed
+
+  const handleClose = () => {
+    setIsDismissed(true)
+  }
 
   if (isMobile) {
     return (
       <Drawer.Root
-        open={!!isInsightRouteActive}
-        // onOpenChange={(newOpen) => {
-        //   setIsOpen(newOpen)
-        //   if (!newOpen) {
-        //     navigate({ to: '/' })
-        //   }
-        // }}
+        open={isOpen}
+        onOpenChange={(newOpen) => {
+          if (!newOpen) {
+            handleClose()
+          }
+        }}
         modal={false}
       >
         <Drawer.Portal>
@@ -39,13 +78,12 @@ export const InsightsPanel = () => {
   return (
     <Sheet
       modal={false}
-      open={!!isInsightRouteActive}
-      // onOpenChange={(newOpen) => {
-      //   setIsOpen(newOpen)
-      //   if (!newOpen) {
-      //     navigate({ to: '/' })
-      //   }
-      // }}
+      open={isOpen}
+      onOpenChange={(newOpen) => {
+        if (!newOpen) {
+          handleClose()
+        }
+      }}
     >
       <SheetContent
         className={'overflow-y-auto sm:max-w-111'}

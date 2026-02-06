@@ -16,6 +16,7 @@ import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { getDistrictName } from '@/utils/miscellaneous'
+import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
 
 export const Candidacies = ({
   candidates79,
@@ -65,7 +66,6 @@ export const Candidacies = ({
                 candidate={candidate79}
                 setActiveTab={setActiveTab}
                 winnerVotes={winnerVotes}
-                candidates82={candidates82}
               />
             ))}
           </Accordion>
@@ -96,7 +96,6 @@ export const Candidacies = ({
                       key={candidate2082.id}
                       candidate={candidate2082}
                       setActiveTab={setActiveTab}
-                      candidates79={candidates79}
                     />
                   ))}
                 </Accordion>
@@ -124,18 +123,17 @@ export const Candidacies = ({
 const CandidateCard2082 = ({
   candidate,
   setActiveTab,
-  candidates79,
 }: {
   candidate: UpcomingCandidate
   setActiveTab: Dispatch<SetStateAction<string>>
-  candidates79: Array<ResultCandidate>
 }) => {
+  const { allCandidates79 } = Route.useLoaderData()
+
   // Find out where this candidate is giving their candidacy in 2082 elections
-  const candidacy2079 = candidates79.find(
+  const candidacy2079 = allCandidates79.find(
     (candidate2079) =>
       candidate2079.name === candidate.name &&
-      candidate2079.fatherName === candidate.fatherName &&
-      candidate2079.citizenshipDistrict === candidate.citizenshipDistrict,
+      candidate2079.fatherName === candidate.fatherName,
   )
 
   return (
@@ -224,19 +222,17 @@ const CandidateCard2079 = ({
   candidate,
   setActiveTab,
   winnerVotes,
-  candidates82,
 }: {
   candidate: ResultCandidate
   setActiveTab: Dispatch<SetStateAction<string>>
   winnerVotes: number
-  candidates82: Array<UpcomingCandidate>
 }) => {
+  const { allCandidates82 } = Route.useLoaderData()
   // Find out where this candidate is giving their candidacy in 2082 elections
-  const candidacy2082 = candidates82.find(
+  const candidacy2082 = allCandidates82.find(
     (candidate2082) =>
       candidate2082.name === candidate.name &&
-      candidate2082.fatherName === candidate.fatherName &&
-      candidate2082.citizenshipDistrict === candidate.citizenshipDistrict,
+      candidate2082.fatherName === candidate.fatherName,
   )
 
   const progressValue = winnerVotes ? (candidate.votes / winnerVotes) * 100 : 0
