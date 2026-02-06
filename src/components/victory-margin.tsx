@@ -4,12 +4,12 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import marginPercentages2079 from '@/data/margin-percentage-2079.json'
 import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { getDistrictId } from '@/utils/miscellaneous'
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/components/ui/hover-card'
 
 export const WinningMargin = ({
   candidates,
@@ -76,11 +76,11 @@ export const WinningMargin = ({
           <Label className="font-semibold text-lg tracking-tight">
             Victory Margin
           </Label>
-          <Tooltip delayDuration={200}>
-            <TooltipTrigger asChild>
+          <HoverCard openDelay={200}>
+            <HoverCardTrigger>
               <InfoIcon className="size-4" />
-            </TooltipTrigger>
-            <TooltipContent className="max-w-xs">
+            </HoverCardTrigger>
+            <HoverCardContent className="max-w-xs text-xs bg-foreground text-background">
               The percentage difference between the winner and the runner-up.
               <br />
               <br />
@@ -101,8 +101,8 @@ export const WinningMargin = ({
                 <mo>×</mo>
                 <mn>100</mn>
               </math>
-            </TooltipContent>
-          </Tooltip>
+            </HoverCardContent>
+          </HoverCard>
         </div>
         <span className="inline-block px-2 py-1 bg-gray-200 text-xs font-semibold rounded-full">
           {scale}
