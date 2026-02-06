@@ -6,7 +6,6 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactGA from 'react-ga4'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
@@ -46,8 +45,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   notFoundComponent: (error) => <ErrorComponent error={error} />,
   shellComponent: RootDocument,
 })
-
-ReactGA.initialize('G-EEZKPQYWC0')
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (

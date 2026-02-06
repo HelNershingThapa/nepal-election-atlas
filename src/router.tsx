@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
+import ReactGA from 'react-ga4'
 import * as TanstackQuery from './integrations/tanstack-query/root-provider'
 
 // Import the generated route tree
@@ -16,6 +17,13 @@ export const getRouter = () => {
     },
 
     defaultPreload: 'intent',
+  })
+
+  router.subscribe('onResolved', (kera) => {
+    ReactGA.send({
+      hitType: 'pageview',
+      page: kera.toLocation.href,
+    })
   })
 
   setupRouterSsrQueryIntegration({ router, queryClient: rqContext.queryClient })
