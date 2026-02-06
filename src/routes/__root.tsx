@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import {
   ErrorComponent,
   HeadContent,
@@ -12,6 +13,12 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[]
+  }
+}
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -45,10 +52,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   }),
   notFoundComponent: (error) => <ErrorComponent error={error} />,
   shellComponent: RootDocument,
-  ssr: 'data-only',
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    // Google Analytics - client-side only
+    const script = document.createElement('script')
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-EEZKPQYWC0'
+    script.async = true
+    document.head.appendChild(script)
+
+    window.dataLayer = window.dataLayer || []
+    function gtag(...args: unknown[]) {
+      window.dataLayer!.push(args)
+    }
+    gtag('js', new Date())
+    gtag('config', 'G-EEZKPQYWC0')
+  }, [])
+
   return (
     <html lang="en">
       <head>
