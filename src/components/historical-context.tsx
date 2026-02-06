@@ -3,6 +3,7 @@ import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { getPartyColor } from '@/data/constants'
 
 export const HistoricalContext = () => {
   const { candidates79, candidates74 } = Route.useLoaderData()
@@ -38,7 +39,6 @@ export const HistoricalContext = () => {
     <div className="flex flex-col">
       <Label className="text-lg font-semibold">Historical Context</Label>
       <Separator className="my-2 mb-3" />
-
       <div className="flex flex-col gap-3">
         {/* Winners timeline */}
         <ElectionWinnerCard year="2074" winner={winner74} margin={margin74} />
@@ -59,9 +59,20 @@ export const HistoricalContext = () => {
               {seatChanged ? (
                 <>
                   This constituency shifted from{' '}
-                  <span className="font-medium">{winner74.partyName}</span> to{' '}
-                  <span className="font-medium">{winner79.partyName}</span> in
-                  2079
+                  <span
+                    className="font-medium"
+                    style={{ color: getPartyColor(winner74.partyId) }}
+                  >
+                    {winner74.partyName}
+                  </span>{' '}
+                  to{' '}
+                  <span
+                    className="font-medium"
+                    style={{ color: getPartyColor(winner79.partyId) }}
+                  >
+                    {winner79.partyName}
+                  </span>{' '}
+                  in 2079
                   {margin79 !== null &&
                     margin74 !== null &&
                     (margin79 < margin74
