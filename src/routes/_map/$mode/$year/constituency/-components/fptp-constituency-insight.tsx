@@ -1,10 +1,10 @@
 import { Route } from '../$slug'
-import { ProportionalRepresentation } from '@/components/proportional-representation'
 import { HistoricalContext } from '@/components/historical-context'
 import { Demographics } from '@/components/demography'
 import { WinningMargin } from '@/components/winning-margin'
 import { TopVotesChart } from '@/components/votes-count-chart'
 import { Candidacies } from '@/components/candidacies'
+import { PRContrast } from '@/components/pr-contrast'
 
 export const FPTPConstituencyInsight = () => {
   const {
@@ -16,6 +16,8 @@ export const FPTPConstituencyInsight = () => {
     parties79,
     constituencyKey,
   } = Route.useLoaderData()
+
+  const winner = candidates79.find((c) => c.isElected)!
 
   return (
     <>
@@ -30,7 +32,10 @@ export const FPTPConstituencyInsight = () => {
         ageDemography={ageDemography!}
       />
       <Candidacies candidates79={candidates79} candidates82={candidates82} />
-      <ProportionalRepresentation parties={parties79} />
+      <PRContrast
+        parties={parties79}
+        fptpWinner={{ partyId: winner.partyId, partyName: winner.partyName }}
+      />
     </>
   )
 }
