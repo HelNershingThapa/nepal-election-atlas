@@ -32,6 +32,7 @@ import {
 } from '@/data/layers'
 import { Checkbox } from '@/components/ui/checkbox'
 import { HoverPopup } from '@/components/hover-popup'
+import chuchheGeojson from '@/data/chucche.json'
 import {
   Select,
   SelectContent,
@@ -399,6 +400,24 @@ function MapLayout() {
             setIsMapLoaded(true)
           }}
         >
+          <Source id="chuchhe" type="geojson" data={chuchheGeojson}>
+            <Layer
+              id="chuchhe-layer"
+              type="fill"
+              paint={{
+                'fill-color': '#94a3b8',
+                'fill-opacity': 0.5,
+              }}
+            />
+            <Layer
+              id="chuchhe-border"
+              type="line"
+              source="chuchhe"
+              paint={{
+                'line-color': '#f5f5f5',
+              }}
+            />
+          </Source>
           {/* <Source
             id="provinces"
             type="vector"
