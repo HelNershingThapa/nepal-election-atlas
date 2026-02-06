@@ -1,9 +1,11 @@
 import { Route } from '../$slug'
 import { Demographics } from '@/components/demography'
+import { FPTPContrast } from '@/components/fptp-contrast'
 import { ProportionalRepresentation } from '@/components/proportional-representation'
 
 export const PRConstituencyInsight = () => {
-  const { parties79, genderDemography, ageDemography } = Route.useLoaderData()
+  const { candidates79, parties79, genderDemography, ageDemography } =
+    Route.useLoaderData()
 
   return (
     <>
@@ -12,7 +14,7 @@ export const PRConstituencyInsight = () => {
         genderDemography={genderDemography!}
         ageDemography={ageDemography!}
       />
-      <p>COMING SOON....</p>
+      <FPTPContrast candidates={candidates79} parties={parties79} />
     </>
   )
 }
