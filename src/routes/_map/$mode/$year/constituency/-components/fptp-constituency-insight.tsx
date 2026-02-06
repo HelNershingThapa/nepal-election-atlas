@@ -1,7 +1,7 @@
 import { Route } from '../$slug'
 import { HistoricalContext } from '@/components/historical-context'
 import { Demographics } from '@/components/demography'
-import { WinningMargin } from '@/components/winning-margin'
+import { WinningMargin } from '@/components/victory-margin'
 import { TopVotesChart } from '@/components/votes-count-chart'
 import { Candidacies } from '@/components/candidacies'
 import { PRContrast } from '@/components/pr-contrast'
