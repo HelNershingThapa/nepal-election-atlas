@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import bbox from '@turf/bbox'
-import ReactGA from 'react-ga4'
 import type {
   MapGeoJSONFeature,
   MapLayerMouseEvent,
@@ -142,8 +141,6 @@ function MapLayout() {
 
   useEffect(() => {
     registerPMTiles()
-    ReactGA.initialize('G-EEZKPQYWC0')
-    ReactGA.send({ hitType: 'pageview', page: '/map', title: 'Landed on Map' })
   }, [])
 
   useEffect(() => {
