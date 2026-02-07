@@ -1,5 +1,6 @@
 import type { ResultCandidate } from '@/types/elections'
 import winningMargins2079 from '@/data/margin-percentage-2079.json'
+import { PARTIES_2079 } from '@/domain/elections'
 
 export interface FPTPInsights {
   winner: {
@@ -111,4 +112,21 @@ export function computeMarginPercentile(currentMarginPct: number): number {
   const greaterCount = validMargins.filter((m) => m > currentMarginPct).length
 
   return Math.round((greaterCount / validMargins.length) * 100)
+}
+
+export const getConstituencyDominantParty = (constituencyId: string) => {
+  const [districtId, constituencyNum] = constituencyId.split('-')
+  const constituency = PARTIES_2079.byConstituency.get(constituencyId) || []
+  if (!constituency || constituency.length === 0) return null
+
+  const dominantParty = constituency.reduce((prev, current) =>
+    current.votes > prev.votes ? current : prev,
+  )
+
+  return {
+    partyId: dominantParty.partyId,
+    partyName: dominantParty.partyName,
+    districtId,
+    constituencyNum: Number(constituencyNum),
+  }
 }

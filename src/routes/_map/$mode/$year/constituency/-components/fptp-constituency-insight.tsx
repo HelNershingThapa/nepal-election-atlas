@@ -27,14 +27,14 @@ export const FPTPConstituencyInsight = () => {
         percentile={constituencyPercentiles.get(constituencyKey)}
       />
       <HistoricalContext />
-      <Demographics
-        genderDemography={genderDemography!}
-        ageDemography={ageDemography!}
-      />
       <Candidacies candidates79={candidates79} candidates82={candidates82} />
       <PRContrast
         parties={parties79}
         fptpWinner={{ partyId: winner.partyId, partyName: winner.partyName }}
+      />
+      <Demographics
+        genderDemography={genderDemography!}
+        ageDemography={ageDemography!}
       />
     </>
   )

@@ -45,4 +45,5 @@ export const PARTIES_2079 = {
   year: 2079,
   parties: parties79,
   byConstituency: groupByConstituency(parties79),
+  byDistrict: groupByDistrict(parties79),
 }

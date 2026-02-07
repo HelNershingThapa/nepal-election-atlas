@@ -1,6 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
+import type {
+  ElectionParty,
+  ResultCandidate,
+  UpcomingCandidate,
+} from '@/types/elections'
 import {
   SheetDescription,
   SheetHeader,
@@ -11,7 +15,8 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { getDistrictId } from '@/utils/miscellaneous'
-import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
+import { ELECTION_2079, ELECTION_2082, PARTIES_2079 } from '@/domain/elections'
+import { ProportionalRepresentation } from '@/components/proportional-representation'
 
 export const Route = createFileRoute('/_map/$mode/$year/district/$slug')({
   loader: ({ params }) => {
@@ -20,13 +25,60 @@ export const Route = createFileRoute('/_map/$mode/$year/district/$slug')({
       candidates82ByDistrict: ELECTION_2082.byDistrict,
       candidates79ByDistrict: ELECTION_2079.byDistrict,
       districtId,
+      parties: PARTIES_2079.byDistrict.get(districtId),
     }
   },
-  component: DistrictSheet,
-  ssr: false,
+  head: ({ params }) => {
+    return {
+      meta: [
+        {
+          title: `${params.slug} · ${params.mode.toUpperCase()} · ${params.year} | Nepal Election Atlas`,
+        },
+      ],
+    }
+  },
+  component: DistrictRoute,
 })
 
-function DistrictSheet() {
+function DistrictRoute() {
+  const { mode } = Route.useParams()
+  if (mode === 'pr') {
+    return <DistrictPR />
+  }
+
+  return <DistrictFPTP />
+}
+
+function DistrictPR() {
+  const { slug: districtName } = Route.useParams()
+  const { parties } = Route.useLoaderData()
+  const aggregatedParties = (parties ?? []).reduce(
+    (acc: Record<number, ElectionParty>, party) => {
+      const existingParty = acc[party.partyId]
+      if (existingParty) {
+        existingParty.votes += party.votes
+        return acc
+      }
+      acc[party.partyId] = { ...party }
+      return acc
+    },
+    {},
+  )
+  const aggregatedPartiesList = Object.values(aggregatedParties)
+
+  return (
+    <SheetHeader>
+      <SheetTitle className="text-lg">{districtName}</SheetTitle>
+      <SheetDescription>
+        Proportional representation results are not available at the district
+        level. Please refer to the party list results for overall performance.
+      </SheetDescription>
+      <ProportionalRepresentation parties={aggregatedPartiesList} />
+    </SheetHeader>
+  )
+}
+
+function DistrictFPTP() {
   const { slug: districtName } = Route.useParams()
   const { candidates79ByDistrict, districtId } = Route.useLoaderData()
   const districtCandidates = candidates79ByDistrict.get(districtId) || []
@@ -186,11 +238,11 @@ const TabContent2082 = ({ districtName }: { districtName: string }) => {
   // Group 2082 candidates by constituency
   const constituencies2082 = districtCandidates.reduce(
     (acc: any, candidate: any) => {
-      const constId = candidate.constituencyNumber
-      if (!acc[constId]) {
-        acc[constId] = []
+      const constNumber = candidate.constituencyNumber
+      if (!acc[constNumber]) {
+        acc[constNumber] = []
       }
-      acc[constId].push(candidate)
+      acc[constNumber].push(candidate)
       return acc
     },
     {} as Record<number, UpcomingCandidate[]>,
@@ -204,11 +256,11 @@ const TabContent2082 = ({ districtName }: { districtName: string }) => {
       <div className="space-y-4">
         {Object.keys(constituencies2082)
           .sort((a, b) => Number(a) - Number(b))
-          .map((constId) => (
+          .map((constNumber) => (
             <Constituency2082Card
-              key={constId}
-              constituencyId={Number(constId)}
-              candidates={constituencies2082[Number(constId)]}
+              key={constNumber}
+              constituencyId={Number(constNumber)}
+              candidates={constituencies2082[Number(constNumber)]}
               districtName={districtName}
             />
           ))}
@@ -228,11 +280,21 @@ const ConstituencyResult = ({
     (acc: number, candidate: ResultCandidate) => acc + candidate.votes,
     0,
   )
+
   return (
     <div className="border flex flex-col rounded-lg h-96">
       <div className="mb-3 p-3 border-b flex justify-between items-center">
         <h4 className="text-base font-semibold text-gray-900">
-          {districtName}&nbsp;-&nbsp;{result.constituencyId}
+          <Link
+            to="/$mode/$year/constituency/$slug"
+            className="hover:underline underline-offset-1"
+            params={(prev) => ({
+              ...prev,
+              slug: `${districtName}-${result.constituencyId}`,
+            })}
+          >
+            {districtName}&nbsp;-&nbsp;{result.constituencyId}
+          </Link>
         </h4>
         <span className="text-sm text-muted-foreground">
           {totalVotes.toLocaleString()} votes

@@ -1,6 +1,7 @@
 import {
   createFileRoute,
   stripSearchParams,
+  useLocation,
   useNavigate,
   useParams,
 } from '@tanstack/react-router'
@@ -41,6 +42,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  getConstituencyDominantParty,
   getConstituencyFPTPInsights,
   getDistrictFPTPHoverInsights,
 } from '@/utils/election-insights'
@@ -77,6 +79,7 @@ export const Route = createFileRoute('/_map')({
 })
 
 function MapLayout() {
+  const location = useLocation()
   const mapRef = useRef<MapRef>(null)
   const navigate = useNavigate()
   const isMobile = useIsMobile()
@@ -94,6 +97,10 @@ function MapLayout() {
   const [showLabels, setShowLabels] = useState<CheckedState>(true)
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
   const [isMapLoaded, setIsMapLoaded] = useState(false)
+
+  const adminLevel = location.pathname.includes('/district/')
+    ? 'district'
+    : 'constituency'
 
   const loadWinningPartiesSymbol = useCallback(async () => {
     if (!mapRef.current) return
@@ -139,15 +146,46 @@ function MapLayout() {
     })
   }, [candidates79])
 
+  const setDominantPartyFeatureStates = useCallback(() => {
+    if (!mapRef.current) return
+    const map = mapRef.current
+    const features = map.querySourceFeatures('constituencies', {
+      sourceLayer: 'constituencies',
+    })
+    features.forEach((feature) => {
+      const [dcode, constituencyId] = (feature.id! as string).split('-')
+      if (dcode && constituencyId && constituencyId !== '100') {
+        const dominantParty = getConstituencyDominantParty(
+          `${dcode}-${constituencyId}`,
+        )
+        const dominantPartyId = dominantParty?.partyId
+        if (feature.id != null && dominantPartyId) {
+          map.setFeatureState(
+            {
+              source: 'constituencies',
+              id: feature.id,
+              sourceLayer: 'constituencies',
+            },
+            { dominantPartySymbolID: dominantPartyId },
+          )
+        }
+      }
+    })
+  }, [])
+
   useEffect(() => {
     registerPMTiles()
   }, [])
 
   useEffect(() => {
-    if (isMapLoaded && colorMode === 'margin') {
-      setMarginFeatureStates()
+    if (isMapLoaded) {
+      if (mode === 'fptp') {
+        setMarginFeatureStates()
+      } else {
+        setDominantPartyFeatureStates()
+      }
     }
-  }, [isMapLoaded, colorMode, setMarginFeatureStates])
+  }, [isMapLoaded, setMarginFeatureStates, mode, setDominantPartyFeatureStates])
 
   const onClick = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0]
@@ -319,42 +357,50 @@ function MapLayout() {
           </SelectContent>
         </Select>
       </div>
-      <div className="flex flex-col gap-2">
-        <Label>Map Color Mode</Label>
-        <Select
-          value={colorMode}
-          onValueChange={(newColorMode) =>
-            handleColorModeChange(newColorMode as ColorMode)
-          }
-        >
-          <SelectTrigger className="w-45">
-            <SelectValue placeholder="Map Color Mode" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="party">Winning Party</SelectItem>
-            <SelectItem value="margin">Victory Margin</SelectItem>
-            <SelectItem value="turnout" disabled>
+      {adminLevel === 'constituency' && (
+        <div className="flex flex-col gap-2">
+          <Label>Map Color Mode</Label>
+          <Select
+            value={colorMode}
+            onValueChange={(newColorMode) =>
+              handleColorModeChange(newColorMode as ColorMode)
+            }
+          >
+            <SelectTrigger className="w-45">
+              <SelectValue placeholder="Map Color Mode" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="party">
+                {mode === 'pr' ? 'Dominant Party' : 'Winning Party'}
+              </SelectItem>
+              <SelectItem value="margin" disabled={mode === 'pr'}>
+                Victory Margin
+              </SelectItem>
+              {/* <SelectItem value="turnout" disabled>
               Voters Turnout
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+            </SelectItem> */}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
-        {mode === 'fptp' && colorMode === 'party' && (
-          <div className="flex gap-1.5 items-center">
-            <Checkbox
-              id="show-party-symbols-checkbox"
-              name="show-party-symbols-checkbox"
-              checked={showPartySymbols}
-              onCheckedChange={(newChecked) => {
-                setShowPartySymbols(newChecked)
-              }}
-            />
-            <Label htmlFor="show-party-symbols-checkbox">
-              Show party symbols
-            </Label>
-          </div>
-        )}
+        {adminLevel === 'constituency' &&
+          mode === 'fptp' &&
+          colorMode === 'party' && (
+            <div className="flex gap-1.5 items-center">
+              <Checkbox
+                id="show-party-symbols-checkbox"
+                name="show-party-symbols-checkbox"
+                checked={showPartySymbols}
+                onCheckedChange={(newChecked) => {
+                  setShowPartySymbols(newChecked)
+                }}
+              />
+              <Label htmlFor="show-party-symbols-checkbox">
+                Show party symbols
+              </Label>
+            </div>
+          )}
         <div className="flex gap-1.5 items-center">
           <Checkbox
             id="show-labels-checkbox"
@@ -442,7 +488,7 @@ function MapLayout() {
               />
             )}
           </Source> */}
-          {mode === 'pr' && (
+          {adminLevel === 'district' && (
             <Source
               id="districts"
               type="vector"
@@ -456,7 +502,7 @@ function MapLayout() {
               )}
             </Source>
           )}
-          {mode === 'fptp' && (
+          {adminLevel === 'constituency' && (
             <Source
               id="constituencies"
               type="vector"
@@ -464,7 +510,7 @@ function MapLayout() {
               promoteId={'constituency_id'}
             >
               <Layer
-                {...getConstituenciesLayer(colorMode)}
+                {...getConstituenciesLayer(colorMode, mode)}
                 source-layer="constituencies"
               />
               <Layer

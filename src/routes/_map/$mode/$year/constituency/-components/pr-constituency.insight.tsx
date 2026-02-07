@@ -10,11 +10,11 @@ export const PRConstituencyInsight = () => {
   return (
     <>
       <ProportionalRepresentation parties={parties79} />
+      <FPTPContrast candidates={candidates79} parties={parties79} />
       <Demographics
         genderDemography={genderDemography!}
         ageDemography={ageDemography!}
       />
-      <FPTPContrast candidates={candidates79} parties={parties79} />
     </>
   )
 }

@@ -104,6 +104,7 @@ export const districtLabelLayer: SymbolLayerSpecification = {
 // Dynamic fill color for constituencies based on colorMode
 export const getConstituenciesLayer = (
   colorMode: ColorMode = 'party',
+  mode: 'fptp' | 'pr',
 ): FillLayerSpecification => {
   let fillColorExpr: DataDrivenPropertyValueSpecification<string>
   if (colorMode === 'margin') {
@@ -141,19 +142,61 @@ export const getConstituenciesLayer = (
       'case',
       ['!', ['has', 'dominantPartySymbolID']],
       '#cbd5e1',
-      ['==', ['get', 'dominantPartySymbolID'], 1],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        1,
+      ],
       parties[1].color,
-      ['==', ['get', 'dominantPartySymbolID'], 2],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        2,
+      ],
       parties[2].color,
-      ['==', ['get', 'dominantPartySymbolID'], 3],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        3,
+      ],
       parties[3].color,
-      ['==', ['get', 'dominantPartySymbolID'], 1020],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        1020,
+      ],
       parties[1020].color,
-      ['==', ['get', 'dominantPartySymbolID'], 2278],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        2278,
+      ],
       parties[2278].color,
-      ['==', ['get', 'dominantPartySymbolID'], 2279],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        2279,
+      ],
       parties[2279].color,
-      ['==', ['get', 'dominantPartySymbolID'], 2445],
+      [
+        '==',
+        mode === 'fptp'
+          ? ['get', 'dominantPartySymbolID']
+          : ['feature-state', 'dominantPartySymbolID'],
+        2445,
+      ],
       parties[2445].color,
       '#a5b4fc', // default if no match
     ]
