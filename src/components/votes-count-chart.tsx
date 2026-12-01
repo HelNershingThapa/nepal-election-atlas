@@ -47,7 +47,7 @@ export function TopVotesChart({
   const CandidateTooltipContent = ({
     active,
     payload,
-  }: TooltipContentProps<string | number, string>) => {
+  }: TooltipContentProps) => {
     if (!active || !payload?.length) return null
     const candidate = payload[0]?.payload
     if (!candidate) return null

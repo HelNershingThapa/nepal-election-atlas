@@ -9,6 +9,7 @@ export const Route = createFileRoute('/_map/')({
         mode: 'fptp',
         year: String(LATEST_YEAR),
       },
+      search: { colorMode: 'party' },
     })
   },
 })
