@@ -1,4 +1,4 @@
-import { URL, fileURLToPath } from 'url'
+import { URL, fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -15,6 +15,7 @@ const config = defineConfig({
     },
     tsconfigPaths: true,
   },
+  ssr: { noExternal: ['maplibre-gl'] },
   plugins: [
     devtools({
       injectSource: {

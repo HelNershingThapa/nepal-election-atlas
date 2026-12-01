@@ -3,7 +3,6 @@ import bbox from '@turf/bbox'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import type { FillLayerSpecification, MapRef } from 'react-map-gl/maplibre'
 import { Icons } from '@/components/icons'
 import {
   constituenciesBorderLayer,
@@ -13,6 +12,7 @@ import { NEPAL_BOUNDS } from '@/data/constants'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
+import type { FillLayerSpecification, MapRef } from 'react-map-gl/maplibre'
 
 export const ConstituencyMinimap = ({
   districtId,

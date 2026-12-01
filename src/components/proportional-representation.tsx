@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import type { ElectionParty } from '@/types/elections'
 import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
+import type { ElectionParty } from '@/types/elections'
 
 export const ProportionalRepresentation = ({
   parties,

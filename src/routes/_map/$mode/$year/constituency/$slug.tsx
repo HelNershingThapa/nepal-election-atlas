@@ -3,8 +3,6 @@ import { useEffect } from 'react'
 import bbox from '@turf/bbox'
 import { useMap } from 'react-map-gl/maplibre'
 import { Drawer } from 'vaul'
-import { FPTPConstituencyInsight } from './-components/fptp-constituency-insight'
-import { PRConstituencyInsight } from './-components/pr-constituency.insight'
 import { ensureMapParams } from '@/routes/-map-year'
 import {
   SheetDescription,
@@ -19,6 +17,8 @@ import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 import { ConstituencyMinimap } from '@/components/constituency-minimap'
 import { getDistrictId } from '@/utils/miscellaneous'
 import { Button } from '@/components/ui/button'
+import { PRConstituencyInsight } from './-components/pr-constituency.insight'
+import { FPTPConstituencyInsight } from './-components/fptp-constituency-insight'
 
 export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
   beforeLoad: ({ params }) => ensureMapParams(params),

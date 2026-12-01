@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import type { ElectionParty, ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
+import type { ElectionParty, ResultCandidate } from '@/types/elections'
 
 export const PRContrast = ({
   fptpWinner,

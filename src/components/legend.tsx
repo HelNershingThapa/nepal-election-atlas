@@ -4,9 +4,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import type { ElectoralSystem } from '@/domain/insights'
 import { marginColors } from '@/data/constants'
 import { getMapLegend } from '@/domain/insights'
+import type { ElectoralSystem } from '@/domain/insights'
 
 export const Legend = ({
   colorMode,

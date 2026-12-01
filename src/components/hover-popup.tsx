@@ -1,8 +1,7 @@
 import { Popup } from 'react-map-gl/maplibre'
-import type { Popup as MaplibrePopup } from 'maplibre-gl'
-import { useEffect, useRef } from 'react'
-import type { DistrictInsights } from '@/utils/election-insights'
 import { SymbolImage } from '@/components/symbol-image'
+import type { Popup as MaplibrePopup } from 'maplibre-gl'
+import type { DistrictInsights } from '@/utils/election-insights'
 
 export interface HoverInfo {
   featureName: string
@@ -16,20 +15,16 @@ interface HoverPopupProps {
 }
 
 export function HoverPopup({ hoverInfo }: HoverPopupProps) {
-  const popupRef = useRef<MaplibrePopup>(null)
   const isDistrict = hoverInfo?.featureType === 'District'
-
-  // Don't set popup position to make use of trackPointer
-  useEffect(() => {
-    popupRef.current?.trackPointer()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [popupRef.current])
 
   if (!hoverInfo) return null
 
   return (
     <Popup
-      ref={popupRef}
+      // Don't set popup position to make use of trackPointer
+      ref={(popup: MaplibrePopup | null) => {
+        popup?.trackPointer()
+      }}
       longitude={0}
       latitude={0}
       offset={[0, -15] as [number, number]}

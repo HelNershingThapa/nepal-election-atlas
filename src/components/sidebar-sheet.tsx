@@ -1,5 +1,4 @@
 import { Menu } from 'lucide-react'
-import type { ReactNode } from 'react'
 import {
   Sheet,
   SheetContent,
@@ -10,6 +9,7 @@ import {
 } from '@/components/ui/sheet'
 import { Icons } from '@/components/icons'
 import { Separator } from '@/components/ui/separator'
+import type { ReactNode } from 'react'
 
 interface SidebarSheetProps {
   children?: ReactNode

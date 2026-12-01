@@ -1,5 +1,5 @@
-import type { Party } from '@/domain/parties'
 import { getElection, getElectionPR } from '@/domain/elections'
+import type { Party } from '@/domain/parties'
 
 /** Share of national PR votes a Party needs to win PR seats. */
 const PR_THRESHOLD = 0.03

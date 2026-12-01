@@ -1,3 +1,6 @@
+import { marginColors } from '@/data/constants'
+import { getElection } from '@/domain/elections'
+import { getConstituencyParty, getMarginPercent } from '@/domain/insights'
 import type {
   DataDrivenPropertyValueSpecification,
   FillLayerSpecification,
@@ -6,9 +9,6 @@ import type {
 } from 'maplibre-gl'
 import type { ColorMode } from '@/types/demography'
 import type { ElectoralSystem } from '@/domain/insights'
-import { marginColors } from '@/data/constants'
-import { getElection } from '@/domain/elections'
-import { getConstituencyParty, getMarginPercent } from '@/domain/insights'
 
 export const provincesLayer: FillLayerSpecification = {
   id: 'provinces',

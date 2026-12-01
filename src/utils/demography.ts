@@ -1,6 +1,6 @@
-import type { AgeDemography, GenderDemography } from '@/types/demography'
 import genderRaw from '@/data/raw/demo_gender.json'
 import ageRaw from '@/data/raw/demo_age.json'
+import type { AgeDemography, GenderDemography } from '@/types/demography'
 
 const gender = genderRaw as GenderDemography[]
 const age = ageRaw as AgeDemography[]

@@ -1,10 +1,10 @@
-import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { INDEPENDENT } from '@/domain/parties'
+import type { ResultCandidate } from '@/types/elections'
 
 type Contest = {
   year: number

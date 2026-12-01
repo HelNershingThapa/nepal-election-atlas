@@ -1,4 +1,3 @@
-import type { ElectionParty, ResultCandidate } from '@/types/elections'
 import raw2074 from '@/data/raw/result_2074.json'
 import raw2079 from '@/data/raw/results-2079.json'
 import raw2082 from '@/data/raw/results-2082.json'
@@ -9,6 +8,7 @@ import {
   normalizeParties,
 } from '@/utils/elections/normalize'
 import { groupByConstituency, groupByDistrict } from '@/utils/elections/groupBy'
+import type { ElectionParty, ResultCandidate } from '@/types/elections'
 
 /** Elections the map can show: both FPTP and PR results are available. */
 export const MAP_YEARS = [2082, 2079] as const

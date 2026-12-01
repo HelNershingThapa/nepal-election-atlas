@@ -9,15 +9,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import bbox from '@turf/bbox'
-import type {
-  MapGeoJSONFeature,
-  MapLayerMouseEvent,
-  MapRef,
-} from 'react-map-gl/maplibre'
-import type { HoverInfo } from '@/components/hover-popup'
-import type { ColorMode } from '@/types/demography'
-import type { CheckedState } from '@radix-ui/react-checkbox'
-import type { ElectoralSystem } from '@/domain/insights'
 import { isElectoralSystem } from '@/domain/insights'
 import { Label } from '@/components/ui/label'
 import { NEPAL_BOUNDS } from '@/data/constants'
@@ -61,6 +52,15 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { Icons } from '@/components/icons'
 import { getDistrictName } from '@/utils/miscellaneous'
 import { InsightsPanel } from '@/components/insights-panel'
+import type { ElectoralSystem } from '@/domain/insights'
+import type { CheckedState } from '@radix-ui/react-checkbox'
+import type { ColorMode } from '@/types/demography'
+import type { HoverInfo } from '@/components/hover-popup'
+import type {
+  MapGeoJSONFeature,
+  MapLayerMouseEvent,
+  MapRef,
+} from 'react-map-gl/maplibre'
 
 type SearchParams = {
   colorMode: ColorMode

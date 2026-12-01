@@ -1,5 +1,4 @@
 import { InfoIcon } from 'lucide-react'
-import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -7,6 +6,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/components/ui/hover-card'
+import type { ResultCandidate } from '@/types/elections'
 
 export const WinningMargin = ({
   candidates,

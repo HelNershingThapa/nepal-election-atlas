@@ -1,5 +1,5 @@
-import type { ElectionParty, ResultCandidate } from '@/types/elections'
 import { getParty } from '@/domain/parties'
+import type { ElectionParty, ResultCandidate } from '@/types/elections'
 
 export function normalizeCandidates(
   raw: RawCandidate[],

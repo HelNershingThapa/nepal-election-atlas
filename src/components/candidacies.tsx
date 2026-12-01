@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import type { ResultCandidate } from '@/types/elections'
 import {
   Accordion,
   AccordionContent,
@@ -16,6 +15,7 @@ import { Separator } from '@/components/ui/separator'
 import { getDistrictName } from '@/utils/miscellaneous'
 import { ELECTION_YEARS, findCandidacy } from '@/domain/elections'
 import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
+import type { ResultCandidate } from '@/types/elections'
 
 const LATEST_FIRST = [...ELECTION_YEARS].reverse()
 const COLLAPSED_COUNT = 5

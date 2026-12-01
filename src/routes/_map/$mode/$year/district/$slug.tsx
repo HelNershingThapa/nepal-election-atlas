@@ -1,5 +1,4 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import type { ElectionParty, ResultCandidate } from '@/types/elections'
 import { ensureMapParams } from '@/routes/-map-year'
 import {
   SheetDescription,
@@ -12,6 +11,7 @@ import { Progress } from '@/components/ui/progress'
 import { getDistrictId } from '@/utils/miscellaneous'
 import { getElection, getElectionPR } from '@/domain/elections'
 import { ProportionalRepresentation } from '@/components/proportional-representation'
+import type { ElectionParty, ResultCandidate } from '@/types/elections'
 
 export const Route = createFileRoute('/_map/$mode/$year/district/$slug')({
   beforeLoad: ({ params }) => ensureMapParams(params),

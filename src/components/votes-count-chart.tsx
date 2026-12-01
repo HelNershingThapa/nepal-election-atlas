@@ -1,10 +1,10 @@
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
+import { ChartContainer, ChartTooltip } from '@/components/ui/chart'
+import { SymbolImage } from '@/components/symbol-image'
 import type { TooltipContentProps, YAxisTickContentProps } from 'recharts'
 
 import type { ChartConfig } from '@/components/ui/chart'
 import type { ResultCandidate } from '@/types/elections'
-import { ChartContainer, ChartTooltip } from '@/components/ui/chart'
-import { SymbolImage } from '@/components/symbol-image'
 
 export const description = 'A mixed bar chart'
 

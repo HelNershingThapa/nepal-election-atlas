@@ -2,7 +2,6 @@ import * as React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import Fuse from 'fuse.js'
 import { SearchIcon } from 'lucide-react'
-import type { ResultCandidate } from '@/types/elections'
 import { SidebarSheet } from '@/components/sidebar-sheet'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,6 +16,7 @@ import {
 import { MAP_YEARS, getElection, isMapYear } from '@/domain/elections'
 import constituencies from '@/data/constituencies.json'
 import { getDistrictName } from '@/utils/miscellaneous'
+import type { ResultCandidate } from '@/types/elections'
 
 const options = {
   includeScore: true,
