@@ -4,12 +4,18 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { marginColors, parties } from '@/data/constants'
+import type { ElectoralSystem } from '@/domain/insights'
+import { marginColors } from '@/data/constants'
+import { getMapLegend } from '@/domain/insights'
 
 export const Legend = ({
   colorMode,
+  year,
+  system,
 }: {
   colorMode: 'party' | 'margin' | 'turnout'
+  year: number
+  system: ElectoralSystem
 }) => {
   const title =
     colorMode === 'party'
@@ -32,15 +38,18 @@ export const Legend = ({
         <AccordionContent>
           <ul className="space-y-2">
             {colorMode === 'party' &&
-              Object.entries(parties).map(([id, { color, name }]) => (
-                <li key={id} className="flex items-center gap-1.5">
+              getMapLegend(year, system).map(({ party, constituencies }) => (
+                <li key={party.key} className="flex items-center gap-1.5">
                   <span
                     className="size-3.5 md:size-5 rounded-[6px] inline-block border"
                     style={{
-                      background: color,
+                      background: party.color,
                     }}
                   />
-                  <span className="text-xs md:text-sm">{name || id}</span>
+                  <span className="text-xs md:text-sm">{party.name}</span>
+                  <span className="text-xs text-muted-foreground ml-auto pl-2">
+                    {constituencies}
+                  </span>
                 </li>
               ))}
             {colorMode === 'margin' && (

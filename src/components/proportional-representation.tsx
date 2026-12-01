@@ -4,7 +4,6 @@ import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
-import { getPartyColor } from '@/data/constants'
 
 export const ProportionalRepresentation = ({
   parties,
@@ -57,7 +56,7 @@ const PartyItem = ({
   totalVotes: number
 }) => {
   const progressValue = party.votes ? (party.votes / totalVotes) * 100 : 0
-  const partyColor = getPartyColor(party.partyId)
+  const partyColor = party.party.color
 
   return (
     <div className="flex flex-col gap-2">

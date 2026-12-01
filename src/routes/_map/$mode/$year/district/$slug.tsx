@@ -1,31 +1,25 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
-import type {
-  ElectionParty,
-  ResultCandidate,
-  UpcomingCandidate,
-} from '@/types/elections'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import type { ElectionParty, ResultCandidate } from '@/types/elections'
+import { ensureMapParams } from '@/routes/-map-year'
 import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
 import { getDistrictId } from '@/utils/miscellaneous'
-import { ELECTION_2079, ELECTION_2082, PARTIES_2079 } from '@/domain/elections'
+import { getElection, getElectionPR } from '@/domain/elections'
 import { ProportionalRepresentation } from '@/components/proportional-representation'
 
 export const Route = createFileRoute('/_map/$mode/$year/district/$slug')({
+  beforeLoad: ({ params }) => ensureMapParams(params),
   loader: ({ params }) => {
     const districtId = getDistrictId(params.slug)
     return {
-      candidates82ByDistrict: ELECTION_2082.byDistrict,
-      candidates79ByDistrict: ELECTION_2079.byDistrict,
-      districtId,
-      parties: PARTIES_2079.byDistrict.get(districtId),
+      candidates: getElection(params.year).byDistrict.get(districtId) ?? [],
+      parties: getElectionPR(params.year).byDistrict.get(districtId) ?? [],
     }
   },
   head: ({ params }) => {
@@ -52,14 +46,14 @@ function DistrictRoute() {
 function DistrictPR() {
   const { slug: districtName } = Route.useParams()
   const { parties } = Route.useLoaderData()
-  const aggregatedParties = (parties ?? []).reduce(
-    (acc: Record<number, ElectionParty>, party) => {
-      const existingParty = acc[party.partyId]
+  const aggregatedParties = parties.reduce(
+    (acc: Record<string, ElectionParty>, party) => {
+      const existingParty = acc[party.party.key]
       if (existingParty) {
         existingParty.votes += party.votes
         return acc
       }
-      acc[party.partyId] = { ...party }
+      acc[party.party.key] = { ...party }
       return acc
     },
     {},
@@ -79,10 +73,8 @@ function DistrictPR() {
 }
 
 function DistrictFPTP() {
-  const { slug: districtName } = Route.useParams()
-  const { candidates79ByDistrict, districtId } = Route.useLoaderData()
-  const districtCandidates = candidates79ByDistrict.get(districtId) || []
-  const [activeTab, setActiveTab] = useState('2079')
+  const { slug: districtName, year } = Route.useParams()
+  const { candidates: districtCandidates } = Route.useLoaderData()
 
   // Calculate party wins for this district
   const electedDistrictCandidates = districtCandidates.filter(
@@ -91,11 +83,12 @@ function DistrictFPTP() {
 
   const partyWins = electedDistrictCandidates.reduce(
     (acc: Array<PartyWin>, candidate) => {
-      const existingParty = acc.find((p) => p.partyName === candidate.partyName)
+      const existingParty = acc.find((p) => p.partyKey === candidate.party.key)
       if (existingParty) {
         existingParty.constituenciesWon++
       } else {
         acc.push({
+          partyKey: candidate.party.key,
           partyName: candidate.partyName,
           constituenciesWon: 1,
           percentage: 0,
@@ -144,128 +137,75 @@ function DistrictFPTP() {
           View election results and candidates
         </SheetDescription>
       </SheetHeader>
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full px-4"
-      >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="2079">2079 Results</TabsTrigger>
-          <TabsTrigger value="2082">2082 Candidates</TabsTrigger>
-        </TabsList>
-        <TabsContent value="2079" className="mt-4">
-          <div className="text-sm text-muted-foreground mb-4">
-            {totalVotes.toLocaleString()} votes casted
-          </div>
-          <div className="flex flex-col gap-6">
-            {/* Party Wins Summary */}
-            <div className="bg-secondary rounded-lg p-4">
-              <h3 className="text-lg font-semibold mb-3 text-gray-800">
-                Constituencies Won
-              </h3>
-              <div className="grid grid-cols-1 gap-3">
-                {partyWins.map((party, index) => (
-                  <div
-                    key={party.partyName}
-                    className={`p-3 rounded-lg border flex gap-3 ${
-                      index === 0
-                        ? 'bg-yellow-50 border-yellow-300'
-                        : index === 1
-                          ? 'bg-gray-50 border-gray-300'
-                          : index === 2
-                            ? 'bg-orange-50 border-orange-300'
-                            : 'bg-blue-50 border-blue-200'
-                    }`}
-                  >
-                    <div className="flex gap-2 flex-1 min-w-0">
-                      <img
-                        src={`https://result.election.gov.np/Images/Symbols/${party.partyId}.jpg`}
-                        className="size-8 rounded-lg"
+      <div className="w-full px-4">
+        <div className="text-sm text-muted-foreground mb-4">
+          {year} results · {totalVotes.toLocaleString()} votes cast
+        </div>
+        <div className="flex flex-col gap-6">
+          {/* Party Wins Summary */}
+          <div className="bg-secondary rounded-lg p-4">
+            <h3 className="text-lg font-semibold mb-3 text-gray-800">
+              Constituencies Won
+            </h3>
+            <div className="grid grid-cols-1 gap-3">
+              {partyWins.map((party, index) => (
+                <div
+                  key={party.partyKey}
+                  className={`p-3 rounded-lg border flex gap-3 ${
+                    index === 0
+                      ? 'bg-yellow-50 border-yellow-300'
+                      : index === 1
+                        ? 'bg-gray-50 border-gray-300'
+                        : index === 2
+                          ? 'bg-orange-50 border-orange-300'
+                          : 'bg-blue-50 border-blue-200'
+                  }`}
+                >
+                  <div className="flex gap-2 flex-1 min-w-0">
+                    <img
+                      src={`https://result.election.gov.np/Images/symbol-hor-pa/${party.partyId}.jpg`}
+                      className="size-8 rounded-lg"
+                    />
+                    <div className="flex flex-col gap-1 min-w-0 flex-1">
+                      <h4
+                        className="font-semibold text-gray-900 truncate"
+                        title={party.partyName}
+                      >
+                        {party.partyName}
+                      </h4>
+                      <Progress
+                        value={
+                          (party.constituenciesWon / totalConstituencies) * 100
+                        }
                       />
-                      <div className="flex flex-col gap-1 min-w-0 flex-1">
-                        <h4
-                          className="font-semibold text-gray-900 truncate"
-                          title={party.partyName}
-                        >
-                          {party.partyName}
-                        </h4>
-                        <Progress
-                          value={
-                            (party.constituenciesWon / totalConstituencies) *
-                            100
-                          }
-                        />
-                      </div>
                     </div>
-                    <span className="text-xl font-semibold">
-                      {party.constituenciesWon}
-                    </span>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Detailed Constituency Results */}
-            <div>
-              <h3 className="text-lg font-semibold mb-3 text-gray-800">
-                Detailed Results by Constituency
-              </h3>
-              <div className="space-y-4">
-                {constituencyResults.map((result) => (
-                  <ConstituencyResult
-                    key={result.constituencyId}
-                    result={result}
-                    districtName={districtName}
-                  />
-                ))}
-              </div>
+                  <span className="text-xl font-semibold">
+                    {party.constituenciesWon}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
-        </TabsContent>
-        <TabsContent value="2082" className="mt-4">
-          <TabContent2082 districtName={districtName} />
-        </TabsContent>
-      </Tabs>
+
+          {/* Detailed Constituency Results */}
+          <div>
+            <h3 className="text-lg font-semibold mb-3 text-gray-800">
+              Detailed Results by Constituency
+            </h3>
+            <div className="space-y-4">
+              {constituencyResults.map((result) => (
+                <ConstituencyResult
+                  key={result.constituencyId}
+                  result={result}
+                  districtName={districtName}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </>
-  )
-}
-
-const TabContent2082 = ({ districtName }: { districtName: string }) => {
-  const { candidates82ByDistrict, districtId } = Route.useLoaderData()
-  const districtCandidates =
-    candidates82ByDistrict.get(Number(districtId)) || []
-
-  // Group 2082 candidates by constituency
-  const constituencies2082 = districtCandidates.reduce(
-    (acc: any, candidate: any) => {
-      const constNumber = candidate.constituencyNumber
-      if (!acc[constNumber]) {
-        acc[constNumber] = []
-      }
-      acc[constNumber].push(candidate)
-      return acc
-    },
-    {} as Record<number, UpcomingCandidate[]>,
-  )
-
-  return (
-    <div>
-      <div className="text-sm text-muted-foreground mb-4">
-        {districtCandidates.length} candidates registered
-      </div>
-      <div className="space-y-4">
-        {Object.keys(constituencies2082)
-          .sort((a, b) => Number(a) - Number(b))
-          .map((constNumber) => (
-            <Constituency2082Card
-              key={constNumber}
-              constituencyId={Number(constNumber)}
-              candidates={constituencies2082[Number(constNumber)]}
-              districtName={districtName}
-            />
-          ))}
-      </div>
-    </div>
   )
 }
 
@@ -302,7 +242,7 @@ const ConstituencyResult = ({
       </div>
       <ScrollArea className="space-y-2 px-3 min-h-0 flex-1">
         <div className="flex flex-col gap-2 pb-2">
-          {result.allCandidates
+          {[...result.allCandidates]
             .sort((a, b) => b.votes - a.votes)
             .map((candidate) => (
               <CandidateCard
@@ -360,7 +300,7 @@ const CandidateCard = ({
           </span>
         </div>
         <img
-          src={`https://result.election.gov.np/Images/Symbols/${candidate.partyId}.jpg`}
+          src={`https://result.election.gov.np/Images/symbol-hor-pa/${candidate.partyId}.jpg`}
           className="size-8 object-contain rounded-lg"
         />
       </div>
@@ -368,72 +308,8 @@ const CandidateCard = ({
   )
 }
 
-const Constituency2082Card = ({
-  constituencyId,
-  candidates,
-  districtName,
-}: {
-  constituencyId: number
-  candidates: UpcomingCandidate[]
-  districtName: string
-}) => {
-  return (
-    <div className="border flex flex-col rounded-lg h-96">
-      <div className="mb-3 p-3 border-b flex justify-between items-center">
-        <h4 className="text-base font-semibold text-gray-900">
-          {districtName}&nbsp;-&nbsp;{constituencyId}
-        </h4>
-        <span className="text-sm text-muted-foreground">
-          {candidates.length} candidates
-        </span>
-      </div>
-      <ScrollArea className="space-y-2 px-3 min-h-0 flex-1">
-        <div className="flex flex-col gap-2 pb-2">
-          {candidates
-            .sort((a, b) => a.partyId - b.partyId)
-            .map((candidate) => (
-              <Candidate2082Card key={candidate.id} candidate={candidate} />
-            ))}
-        </div>
-      </ScrollArea>
-    </div>
-  )
-}
-
-const Candidate2082Card = ({ candidate }: { candidate: UpcomingCandidate }) => {
-  return (
-    <div className="flex items-center justify-between p-2 gap-2 rounded-lg bg-gray-50 border">
-      <div className="flex gap-2 flex-1 min-w-0">
-        <img
-          src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
-          alt={candidate.name}
-          width={64}
-          height={64}
-          className="size-16 object-cover rounded-md"
-        />
-        <div className="flex flex-col gap-1 flex-1 min-w-0">
-          <div className="font-semibold text-gray-900 text-sm">
-            {candidate.name}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            {candidate.partyName}
-          </div>
-          <div className="text-xs text-gray-600">
-            Age: {candidate.age} • {candidate.qualification}
-          </div>
-        </div>
-      </div>
-      {/* TODO: Figure out symbol images for 2082 candidates */}
-      {/* <img
-        src={`https://result.election.gov.np/Images/Symbols/${candidate.SYMBOLCODE}.jpg`}
-        className="size-8 object-contain rounded-lg"
-        alt={candidate.SymbolName}
-      /> */}
-    </div>
-  )
-}
-
 type PartyWin = {
+  partyKey: string
   partyName: string
   constituenciesWon: number
   percentage: number

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { LATEST_YEAR } from '@/domain/elections'
 
 export const Route = createFileRoute('/_map/')({
   loader: () => {
@@ -6,7 +7,7 @@ export const Route = createFileRoute('/_map/')({
       to: '/$mode/$year/constituency',
       params: {
         mode: 'fptp',
-        year: '2079',
+        year: String(LATEST_YEAR),
       },
     })
   },

@@ -3,7 +3,6 @@ import type { ElectionParty, ResultCandidate } from '@/types/elections'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { getPartyColor } from '@/data/constants'
 
 export const FPTPContrast = ({
   candidates,
@@ -25,7 +24,7 @@ export const FPTPContrast = ({
   const sortedParties = [...parties].sort((a, b) => b.votes - a.votes)
   const topPRParty = sortedParties[0]
 
-  const isMismatch = topPRParty.partyId !== fptpWinner.partyId
+  const isMismatch = topPRParty.party.key !== fptpWinner.party.key
   const weakMandate = winnerShare < 35
   const narrowWin = margin < 5
 
@@ -37,32 +36,19 @@ export const FPTPContrast = ({
       {/* Core seat outcome */}
       <p className="font-medium">
         Under FPTP, the seat was won by&nbsp;
-        <b style={{ color: getPartyColor(fptpWinner.partyId) }}>
-          {fptpWinner.name}
-        </b>
-        (
-        <b style={{ color: getPartyColor(fptpWinner.partyId) }}>
-          {fptpWinner.partyName}
-        </b>
+        <b style={{ color: fptpWinner.party.color }}>{fptpWinner.name}</b>(
+        <b style={{ color: fptpWinner.party.color }}>{fptpWinner.partyName}</b>
         ).
       </p>
 
       {/* Vote share + margin */}
       <p>
         The winning candidate&nbsp;
-        <b style={{ color: getPartyColor(fptpWinner.partyId) }}>
-          {fptpWinner.name}
-        </b>{' '}
+        <b style={{ color: fptpWinner.party.color }}>{fptpWinner.name}</b>{' '}
         secured <b>{winnerShare.toFixed(1)}%</b> of total votes , defeating the
-        runner-up{' '}
-        <b style={{ color: getPartyColor(runnerUp.partyId) }}>
-          {runnerUp.name}
-        </b>
-        (
-        <b style={{ color: getPartyColor(runnerUp.partyId) }}>
-          {runnerUp.partyName}
-        </b>
-        ) by <b>{margin.toFixed(1)}%</b>.
+        runner-up <b style={{ color: runnerUp.party.color }}>{runnerUp.name}</b>
+        (<b style={{ color: runnerUp.party.color }}>{runnerUp.partyName}</b>) by{' '}
+        <b>{margin.toFixed(1)}%</b>.
       </p>
 
       {/* Mandate strength */}

@@ -4,7 +4,6 @@ import type { TooltipContentProps, YAxisTickContentProps } from 'recharts'
 import type { ChartConfig } from '@/components/ui/chart'
 import type { ResultCandidate } from '@/types/elections'
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart'
-import { getPartyColor, parties } from '@/data/constants'
 import { SymbolImage } from '@/components/symbol-image'
 
 export const description = 'A mixed bar chart'
@@ -14,21 +13,24 @@ export function TopVotesChart({
 }: {
   candidates: Array<ResultCandidate>
 }) {
-  const chartConfig: ChartConfig = Object.entries(parties).reduce(
-    (acc, [partyId, party]) => {
-      acc[partyId] = { label: party.name, color: party.color }
-      return acc
-    },
-    { votes: { label: 'Votes' } } as ChartConfig,
-  )
-
-  const topCandidates = candidates
+  const topCandidates = [...candidates]
     .sort((a, b) => b.votes - a.votes)
     .slice(0, 5)
     .map((candidate) => ({
       ...candidate,
-      fill: getPartyColor(candidate.partyId),
+      fill: candidate.party.color,
     }))
+
+  const chartConfig: ChartConfig = topCandidates.reduce(
+    (acc, candidate) => {
+      acc[candidate.partyId] = {
+        label: candidate.party.name,
+        color: candidate.party.color,
+      }
+      return acc
+    },
+    { votes: { label: 'Votes' } } as ChartConfig,
+  )
 
   const CandidateTick = ({ x, y, payload }: YAxisTickContentProps) => {
     const candidate = topCandidates[payload.index]

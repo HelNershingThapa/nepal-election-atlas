@@ -17,16 +17,19 @@ import type {
 import type { HoverInfo } from '@/components/hover-popup'
 import type { ColorMode } from '@/types/demography'
 import type { CheckedState } from '@radix-ui/react-checkbox'
+import type { ElectoralSystem } from '@/domain/insights'
+import { isElectoralSystem } from '@/domain/insights'
 import { Label } from '@/components/ui/label'
-import { NEPAL_BOUNDS, winningPartiesSymbolIds } from '@/data/constants'
+import { NEPAL_BOUNDS } from '@/data/constants'
 import {
   constituenciesBorderLayer,
   constituencyLabelLayer,
   districtLabelLayer,
   districtsBorderLayer,
   districtsLayer,
-  dominantPartyLayer,
   getConstituenciesLayer,
+  getPartySymbolLayer,
+  getWinningSymbolCodes,
   provinceLabelLayer,
   provincesBorderLayer,
   provincesLayer,
@@ -42,13 +45,17 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
-  getConstituencyDominantParty,
   getConstituencyFPTPInsights,
   getDistrictFPTPHoverInsights,
 } from '@/utils/election-insights'
 import { registerPMTiles } from '@/lib/pmtiles'
 import { Legend } from '@/components/legend'
-import { ELECTION_2079 } from '@/domain/elections'
+import {
+  LATEST_YEAR,
+  MAP_YEARS,
+  getElection,
+  isMapYear,
+} from '@/domain/elections'
 import { Search } from '@/components/search'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Icons } from '@/components/icons'
@@ -70,12 +77,6 @@ export const Route = createFileRoute('/_map')({
     // This otherwise fallback colorMode will be displayed when the page is loaded
     middlewares: [stripSearchParams({ colorMode: 'party' })],
   },
-  loader: () => {
-    return {
-      candidates79: ELECTION_2079.byConstituency,
-      candidates79ByDistrict: ELECTION_2079.byDistrict,
-    }
-  },
 })
 
 function MapLayout() {
@@ -83,10 +84,14 @@ function MapLayout() {
   const mapRef = useRef<MapRef>(null)
   const navigate = useNavigate()
   const isMobile = useIsMobile()
-  const { mode } = useParams({ strict: false })
+  const { mode: modeParam, year: yearParam } = useParams({ strict: false })
+  const mode: ElectoralSystem = isElectoralSystem(modeParam)
+    ? modeParam
+    : 'fptp'
+  // Child routes redirect bad years; this only guards the render before that.
+  const year = isMapYear(yearParam) ? Number(yearParam) : LATEST_YEAR
   const { colorMode } = Route.useSearch()
-
-  const { candidates79, candidates79ByDistrict } = Route.useLoaderData()
+  const election = getElection(year)
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<
     number | null
   >(null)
@@ -96,7 +101,6 @@ function MapLayout() {
   const [showPartySymbols, setShowPartySymbols] = useState<CheckedState>(false)
   const [showLabels, setShowLabels] = useState<CheckedState>(true)
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null)
-  const [isMapLoaded, setIsMapLoaded] = useState(false)
 
   const adminLevel = location.pathname.includes('/district/')
     ? 'district'
@@ -105,11 +109,11 @@ function MapLayout() {
   const loadWinningPartiesSymbol = useCallback(async () => {
     if (!mapRef.current) return
     // Load only symbols that haven't been loaded yet
-    for (const symbolId of winningPartiesSymbolIds) {
+    for (const symbolId of getWinningSymbolCodes(year)) {
       if (!mapRef.current.hasImage(`symbol-${symbolId}`)) {
         try {
           const loadedImage = await mapRef.current.loadImage(
-            `/election/Images/Symbols/${symbolId}.jpg`,
+            `/election/Images/symbol-hor-pa/${symbolId}.jpg`,
           )
           mapRef.current.addImage(`symbol-${symbolId}`, loadedImage.data)
         } catch (error) {
@@ -117,75 +121,15 @@ function MapLayout() {
         }
       }
     }
-  }, [])
-
-  const setMarginFeatureStates = useCallback(() => {
-    if (!mapRef.current) return
-    const map = mapRef.current
-    const features = map.querySourceFeatures('constituencies', {
-      sourceLayer: 'constituencies',
-    })
-    features.forEach((feature) => {
-      const [dcode, constituencyId] = (feature.id! as string).split('-')
-      if (dcode && constituencyId && constituencyId !== '100') {
-        const constituencyCandidates =
-          candidates79.get(`${dcode}-${constituencyId}`) || []
-        const insights = getConstituencyFPTPInsights(constituencyCandidates)
-        const marginPercentage = insights?.marginPercentage || 0
-        if (feature.id != null && marginPercentage) {
-          map.setFeatureState(
-            {
-              source: 'constituencies',
-              id: feature.id,
-              sourceLayer: 'constituencies',
-            },
-            { margin: marginPercentage },
-          )
-        }
-      }
-    })
-  }, [candidates79])
-
-  const setDominantPartyFeatureStates = useCallback(() => {
-    if (!mapRef.current) return
-    const map = mapRef.current
-    const features = map.querySourceFeatures('constituencies', {
-      sourceLayer: 'constituencies',
-    })
-    features.forEach((feature) => {
-      const [dcode, constituencyId] = (feature.id! as string).split('-')
-      if (dcode && constituencyId && constituencyId !== '100') {
-        const dominantParty = getConstituencyDominantParty(
-          `${dcode}-${constituencyId}`,
-        )
-        const dominantPartyId = dominantParty?.partyId
-        if (feature.id != null && dominantPartyId) {
-          map.setFeatureState(
-            {
-              source: 'constituencies',
-              id: feature.id,
-              sourceLayer: 'constituencies',
-            },
-            { dominantPartySymbolID: dominantPartyId },
-          )
-        }
-      }
-    })
-  }, [])
+  }, [year])
 
   useEffect(() => {
     registerPMTiles()
   }, [])
 
   useEffect(() => {
-    if (isMapLoaded) {
-      if (mode === 'fptp') {
-        setMarginFeatureStates()
-      } else {
-        setDominantPartyFeatureStates()
-      }
-    }
-  }, [isMapLoaded, setMarginFeatureStates, mode, setDominantPartyFeatureStates])
+    if (showPartySymbols) loadWinningPartiesSymbol()
+  }, [showPartySymbols, loadWinningPartiesSymbol])
 
   const onClick = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0]
@@ -277,7 +221,7 @@ function MapLayout() {
             feature.properties.DISTRICT ||
             `District ${feature.properties.DCODE}`
           featureType = 'District'
-          const districtCandidates = candidates79ByDistrict.get(
+          const districtCandidates = election.byDistrict.get(
             feature.properties.DCODE,
           )
           const districtInsights = getDistrictFPTPHoverInsights(
@@ -296,10 +240,10 @@ function MapLayout() {
             `Constituency ${feature.properties.Constituency_ID}`
           featureType = 'Constituency'
           const candidates =
-            candidates79.get(
+            election.byConstituency.get(
               `${feature.properties.DCODE}-${feature.properties.Constituency}`,
             ) || []
-          insights = getConstituencyFPTPInsights(candidates)
+          insights = getConstituencyFPTPInsights([...candidates])
           break
         }
       }
@@ -309,7 +253,7 @@ function MapLayout() {
         insights,
       })
     },
-    [candidates79, candidates79ByDistrict, hoveredFeature],
+    [election, hoveredFeature],
   )
 
   const onMouseLeave = useCallback(() => {
@@ -339,12 +283,35 @@ function MapLayout() {
 
   const handleModeChange = (newMode: 'fptp' | 'pr') => {
     navigate({
-      to: location.pathname.replace(`${mode}/`, `${newMode}/`),
+      to: location.pathname.replace(`/${mode}/`, `/${newMode}/`),
+      search: { colorMode },
+    })
+  }
+
+  const handleYearChange = (newYear: string) => {
+    navigate({
+      to: location.pathname.replace(`/${year}/`, `/${newYear}/`),
+      search: { colorMode },
     })
   }
 
   const renderControls = () => (
     <>
+      <div className="flex flex-col gap-2">
+        <Label>Election</Label>
+        <Select value={String(year)} onValueChange={handleYearChange}>
+          <SelectTrigger className="w-28">
+            <SelectValue placeholder="Year" />
+          </SelectTrigger>
+          <SelectContent>
+            {MAP_YEARS.map((mapYear) => (
+              <SelectItem key={mapYear} value={String(mapYear)}>
+                {mapYear}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <div className="flex flex-col gap-2">
         <Label>Electoral System</Label>
         <Select value={mode} onValueChange={handleModeChange}>
@@ -442,8 +409,7 @@ function MapLayout() {
           onMouseLeave={onMouseLeave}
           onClick={onClick}
           onLoad={() => {
-            loadWinningPartiesSymbol()
-            setIsMapLoaded(true)
+            if (showPartySymbols) loadWinningPartiesSymbol()
           }}
         >
           <Source id="chuchhe" type="geojson" data={chuchheGeojson}>
@@ -510,7 +476,7 @@ function MapLayout() {
               promoteId={'constituency_id'}
             >
               <Layer
-                {...getConstituenciesLayer(colorMode, mode)}
+                {...getConstituenciesLayer(colorMode, year, mode)}
                 source-layer="constituencies"
               />
               <Layer
@@ -527,7 +493,7 @@ function MapLayout() {
               )}
               {showPartySymbols && (
                 <Layer
-                  {...dominantPartyLayer}
+                  {...getPartySymbolLayer(year)}
                   source-layer="constituencies"
                   filter={['!=', ['get', 'Constituency'], 100]}
                 />
@@ -538,7 +504,7 @@ function MapLayout() {
           <InsightsPanel />
         </Map>
       </div>
-      <Legend colorMode={colorMode} />
+      <Legend colorMode={colorMode} year={year} system={mode} />
     </div>
   )
 }

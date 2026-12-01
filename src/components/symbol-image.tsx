@@ -1,5 +1,5 @@
 export const SymbolImage = ({ partyId }: { partyId: number }) => {
-  const imageUrl = `https://result.election.gov.np/Images/Symbols/${partyId}.jpg`
+  const imageUrl = `https://result.election.gov.np/Images/symbol-hor-pa/${partyId}.jpg`
 
   return (
     <img

@@ -5,6 +5,7 @@ import { useMap } from 'react-map-gl/maplibre'
 import { Drawer } from 'vaul'
 import { FPTPConstituencyInsight } from './-components/fptp-constituency-insight'
 import { PRConstituencyInsight } from './-components/pr-constituency.insight'
+import { ensureMapParams } from '@/routes/-map-year'
 import {
   SheetDescription,
   SheetFooter,
@@ -12,42 +13,43 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { computeMarginPercentiles } from '@/utils/elections/insights'
-import {
-  ELECTION_2074,
-  ELECTION_2079,
-  ELECTION_2082,
-  PARTIES_2079,
-} from '@/domain/elections'
+import { ELECTION_YEARS, getElection, getElectionPR } from '@/domain/elections'
+import { getCompetitivenessRank } from '@/domain/insights'
 import { getAgeDemography, getGenderDemography } from '@/utils/demography'
 import { ConstituencyMinimap } from '@/components/constituency-minimap'
 import { getDistrictId } from '@/utils/miscellaneous'
 import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/_map/$mode/$year/constituency/$slug')({
+  beforeLoad: ({ params }) => ensureMapParams(params),
   loader: ({ params }) => {
     const [districtName, constituencyNumber] = params.slug.split('-')
     const districtId = getDistrictId(districtName)
-
+    const year = Number(params.year)
     const constituencyKey = `${districtId}-${constituencyNumber}`
-    const constituencyPercentiles = computeMarginPercentiles(
-      ELECTION_2079.byConstituency,
-    )
+
+    const byVotes = <T extends { votes: number }>(items: T[] = []) =>
+      [...items].sort((a, b) => b.votes - a.votes)
 
     return {
-      candidates79: ELECTION_2079.byConstituency.get(constituencyKey) ?? [],
-      candidates82: ELECTION_2082.byConstituency.get(constituencyKey) ?? [],
-      candidates74: ELECTION_2074.byConstituency.get(constituencyKey) ?? [],
-      constituencyPercentiles,
+      year,
+      constituencyKey,
+      candidates: byVotes(
+        getElection(year).byConstituency.get(constituencyKey),
+      ),
+      parties: byVotes(getElectionPR(year).byConstituency.get(constituencyKey)),
+      candidatesByYear: ELECTION_YEARS.map((electionYear) => ({
+        year: electionYear,
+        candidates: byVotes(
+          getElection(electionYear).byConstituency.get(constituencyKey),
+        ),
+      })),
+      competitiveness: getCompetitivenessRank(year, constituencyKey),
       genderDemography: getGenderDemography(
         districtId,
         Number(constituencyNumber),
       ),
       ageDemography: getAgeDemography(districtId, Number(constituencyNumber)),
-      parties79: PARTIES_2079.byConstituency.get(constituencyKey) ?? [],
-      constituencyKey,
-      allCandidates79: ELECTION_2079.candidates,
-      allCandidates82: ELECTION_2082.candidates,
     }
   },
   head: ({ params }) => {

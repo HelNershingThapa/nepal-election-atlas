@@ -1,98 +1,107 @@
+import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { getPartyColor } from '@/data/constants'
+import { INDEPENDENT } from '@/domain/parties'
+
+type Contest = {
+  year: number
+  winner?: ResultCandidate
+  margin: number | null
+}
+
+const toContest = (year: number, candidates: ResultCandidate[]): Contest => {
+  const winner = candidates.find((c) => c.isElected)
+  const runnerUp = [...candidates]
+    .filter((c) => !c.isElected)
+    .sort((a, b) => b.votes - a.votes)[0]
+  const totalVotes = candidates.reduce((s, c) => s + c.votes, 0)
+  return {
+    year,
+    winner,
+    margin:
+      winner && runnerUp && totalVotes
+        ? ((winner.votes - runnerUp.votes) / totalVotes) * 100
+        : null,
+  }
+}
+
+/** A seat is retained only by the same Party; Independents never continue. */
+const isSameParty = (a: ResultCandidate, b: ResultCandidate) =>
+  a.party.key === b.party.key && a.party.key !== INDEPENDENT.key
 
 export const HistoricalContext = () => {
-  const { candidates79, candidates74 } = Route.useLoaderData()
+  const { candidatesByYear } = Route.useLoaderData()
+  const contests = candidatesByYear.map(({ year, candidates }) =>
+    toContest(year, candidates),
+  )
 
-  const winner74 = candidates74.find((c) => c.isElected)
-  const winner79 = candidates79.find((c) => c.isElected)
-
-  const runnerUp74 = [...candidates74]
-    .filter((c) => !c.isElected)
-    .sort((a, b) => b.votes - a.votes)[0]
-
-  const runnerUp79 = [...candidates79]
-    .filter((c) => !c.isElected)
-    .sort((a, b) => b.votes - a.votes)[0]
-
-  const totalVotes74 = candidates74.reduce((s, c) => s + c.votes, 0)
-  const totalVotes79 = candidates79.reduce((s, c) => s + c.votes, 0)
-
-  const margin74 =
-    winner74 && runnerUp74
-      ? ((winner74.votes - runnerUp74.votes) / totalVotes74) * 100
-      : null
-
-  const margin79 =
-    winner79 && runnerUp79
-      ? ((winner79.votes - runnerUp79.votes) / totalVotes79) * 100
-      : null
-
-  const seatChanged =
-    winner74 && winner79 && winner74.partyName !== winner79.partyName
+  const [previous, latest] = contests.slice(-2)
+  const before = previous.winner
+  const after = latest.winner
+  const seatChanged = before && after && !isSameParty(before, after)
 
   return (
     <div className="flex flex-col">
       <Label className="text-lg font-semibold">Historical Context</Label>
       <Separator className="my-2 mb-3" />
       <div className="flex flex-col gap-3">
-        {/* Winners timeline */}
-        <ElectionWinnerCard year="2074" winner={winner74} margin={margin74} />
-        <ElectionWinnerCard year="2079" winner={winner79} margin={margin79} />
-        <div className="space-y-1">
-          {/* Seat behavior */}
-          {winner74 && winner79 && (
+        {contests.map((contest) => (
+          <ElectionWinnerCard
+            key={contest.year}
+            year={String(contest.year)}
+            winner={contest.winner}
+            margin={contest.margin}
+          />
+        ))}
+        {before && after && (
+          <div className="space-y-1">
             <div className="flex items-center gap-1">
               <Badge variant={seatChanged ? 'destructive' : 'default'}>
                 {seatChanged ? 'Seat changed party' : 'Seat retained'}
               </Badge>
             </div>
-          )}
-
-          {/* Generated insight */}
-          {winner74 && winner79 && (
             <div className="text-sm italic text-muted-foreground">
               {seatChanged ? (
                 <>
                   This constituency shifted from{' '}
                   <span
                     className="font-medium"
-                    style={{ color: getPartyColor(winner74.partyId) }}
+                    style={{ color: before.party.color }}
                   >
-                    {winner74.partyName}
+                    {before.partyName}
                   </span>{' '}
                   to{' '}
                   <span
                     className="font-medium"
-                    style={{ color: getPartyColor(winner79.partyId) }}
+                    style={{ color: after.party.color }}
                   >
-                    {winner79.partyName}
+                    {after.partyName}
                   </span>{' '}
-                  in 2079
-                  {margin79 !== null &&
-                    margin74 !== null &&
-                    (margin79 < margin74
+                  in {latest.year}
+                  {latest.margin !== null &&
+                    previous.margin !== null &&
+                    (latest.margin < previous.margin
                       ? ', with a closer contest.'
                       : ', with a stronger mandate.')}
                 </>
               ) : (
                 <>
-                  <span className="font-medium">{winner79.partyName}</span>{' '}
-                  retained this constituency in both elections
-                  {margin79 !== null &&
-                    margin74 !== null &&
-                    (margin79 < margin74
+                  <span className="font-medium">{after.partyName}</span>{' '}
+                  retained this constituency in {previous.year} and{' '}
+                  {latest.year}
+                  {latest.margin !== null &&
+                    previous.margin !== null &&
+                    (latest.margin < previous.margin
                       ? ', though the race became more competitive.'
                       : ', consolidating its position.')}
                 </>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -115,7 +124,7 @@ const ElectionWinnerCard = ({
   margin,
 }: {
   year: string
-  winner?: any
+  winner?: ResultCandidate
   margin: number | null
 }) => {
   return (
@@ -154,7 +163,7 @@ const ElectionWinnerCard = ({
               </div>
               {winner.partyId && (
                 <img
-                  src={`https://result.election.gov.np/Images/Symbols/${winner.partyId}.jpg`}
+                  src={`https://result.election.gov.np/Images/symbol-hor-pa/${winner.partyId}.jpg`}
                   className="size-8 object-contain rounded-lg"
                 />
               )}

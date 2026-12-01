@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { getPartyColor } from '../data/constants'
-import type { Dispatch, SetStateAction } from 'react'
-import type { ResultCandidate, UpcomingCandidate } from '@/types/elections'
+import type { ResultCandidate } from '@/types/elections'
 import {
   Accordion,
   AccordionContent,
@@ -16,36 +14,16 @@ import { Progress } from '@/components/ui/progress'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { getDistrictName } from '@/utils/miscellaneous'
+import { ELECTION_YEARS, findCandidacy } from '@/domain/elections'
 import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
 
-export const Candidacies = ({
-  candidates79,
-  candidates82,
-}: {
-  candidates79: ResultCandidate[]
-  candidates82: UpcomingCandidate[]
-}) => {
-  const [activeTab, setActiveTab] = useState('2079')
-  const [showAll79, setShowAll79] = useState(false)
-  const [showAll82, setShowAll82] = useState(false)
+const LATEST_FIRST = [...ELECTION_YEARS].reverse()
+const COLLAPSED_COUNT = 5
 
-  const winnerVotes = candidates79[0]?.votes || 0
-
-  // Sort and limit candidates for 2079
-  const sortedCandidates79 = [...candidates79].sort(
-    (a, b) => Number(b.votes) - Number(a.votes),
-  )
-  const displayCandidates79 = showAll79
-    ? sortedCandidates79
-    : sortedCandidates79.slice(0, 5)
-
-  // Sort and limit candidates for 2082 (keep original order or sort by name)
-  const sortedCandidates82 = [...candidates82].sort(
-    (a, b) => b.partyId - a.partyId,
-  )
-  const displayCandidates82 = showAll82
-    ? sortedCandidates82
-    : sortedCandidates82.slice(0, 5)
+export const Candidacies = () => {
+  const { year, candidatesByYear } = Route.useLoaderData()
+  const [activeTab, setActiveTab] = useState(String(year))
+  const byYear = new Map(candidatesByYear.map((e) => [e.year, e.candidates]))
 
   return (
     <div className="flex flex-col">
@@ -54,189 +32,96 @@ export const Candidacies = ({
       </Label>
       <Separator className="my-2 mb-3" />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="2079">Election 2079</TabsTrigger>
-          <TabsTrigger value="2082">Candidates 2082</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
+          {LATEST_FIRST.map((electionYear) => (
+            <TabsTrigger key={electionYear} value={String(electionYear)}>
+              Election {electionYear}
+            </TabsTrigger>
+          ))}
         </TabsList>
-        <TabsContent value="2079" className="mt-4">
-          <Accordion type="multiple">
-            {displayCandidates79.map((candidate79) => (
-              <CandidateCard2079
-                key={candidate79.id}
-                candidate={candidate79}
-                setActiveTab={setActiveTab}
-                winnerVotes={winnerVotes}
-              />
-            ))}
-          </Accordion>
-          {candidates79.length > 5 && (
-            <div className="flex justify-center items-center">
-              <Button
-                size="sm"
-                variant={'ghost'}
-                onClick={() => setShowAll79(!showAll79)}
-                className="mt-2 underline text-muted-foreground  underline-offset-1"
-              >
-                {showAll79 ? 'Show Less' : 'Show All'}
-              </Button>
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="2082" className="mt-4">
-          <div className="flex flex-col gap-4 px-0 pb-6">
-            {candidates82.length === 0 ? (
-              <div className="text-muted-foreground text-center">
-                No candidates registered for 2082.
-              </div>
-            ) : (
-              <>
-                <Accordion type="multiple">
-                  {displayCandidates82.map((candidate2082) => (
-                    <CandidateCard2082
-                      key={candidate2082.id}
-                      candidate={candidate2082}
-                      setActiveTab={setActiveTab}
-                    />
-                  ))}
-                </Accordion>
-                {candidates82.length > 5 && (
-                  <div className="flex justify-center items-center">
-                    <Button
-                      size="sm"
-                      variant={'ghost'}
-                      onClick={() => setShowAll82(!showAll82)}
-                      className="mt-2 underline text-muted-foreground underline-offset-1"
-                    >
-                      {showAll82 ? 'Show Less' : 'Show All'}
-                    </Button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </TabsContent>
+        {LATEST_FIRST.map((electionYear) => (
+          <TabsContent
+            key={electionYear}
+            value={String(electionYear)}
+            className="mt-4"
+          >
+            <ElectionCandidacies
+              year={electionYear}
+              candidates={byYear.get(electionYear) ?? []}
+              onFollowCandidate={(otherYear) => setActiveTab(String(otherYear))}
+            />
+          </TabsContent>
+        ))}
       </Tabs>
     </div>
   )
 }
 
-const CandidateCard2082 = ({
-  candidate,
-  setActiveTab,
+const ElectionCandidacies = ({
+  year,
+  candidates,
+  onFollowCandidate,
 }: {
-  candidate: UpcomingCandidate
-  setActiveTab: Dispatch<SetStateAction<string>>
+  year: number
+  candidates: ResultCandidate[]
+  onFollowCandidate: (year: number) => void
 }) => {
-  const { allCandidates79 } = Route.useLoaderData()
+  const [showAll, setShowAll] = useState(false)
 
-  // Find out where this candidate is giving their candidacy in 2082 elections
-  const candidacy2079 = allCandidates79.find(
-    (candidate2079) =>
-      candidate2079.name === candidate.name &&
-      candidate2079.fatherName === candidate.fatherName,
-  )
+  if (candidates.length === 0) {
+    return (
+      <div className="text-muted-foreground text-center pb-6">
+        No candidacies recorded for {year}.
+      </div>
+    )
+  }
+
+  const winnerVotes = candidates[0]?.votes || 0
+  const displayed = showAll ? candidates : candidates.slice(0, COLLAPSED_COUNT)
 
   return (
-    <AccordionItem
-      className={cn('border-b-0 rounded-lg')}
-      value={String(candidate.id)}
-    >
-      <AccordionTrigger className="hover:no-underline pr-2 py-4 pb-2">
-        <div className="flex flex-col w-full">
-          <div className="flex items-start gap-2">
-            <img
-              src={`https://result.election.gov.np/Images/Candidate/${candidate.id}.jpg`}
-              alt={candidate.name}
-              className="size-14 object-cover rounded-lg"
-            />
-            <div className="flex-1 flex justify-between items-center gap-2">
-              <div className="flex flex-col flex-1">
-                <div className="flex items-center gap-2">
-                  <h4 className="font-medium text-gray-900 text-base">
-                    {candidate.name}
-                  </h4>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {candidate.partyName}
-                </p>
-              </div>
-            </div>
-          </div>
-          {candidacy2079 && (
-            <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
-              <Link
-                to="/$mode/$year/constituency/$slug"
-                params={(prev) => ({
-                  ...prev,
-                  slug: `${getDistrictName(candidacy2079.districtCode)}-${candidacy2079.constituencyNumber}`,
-                })}
-                onClick={() => {
-                  setActiveTab('2079')
-                }}
-              >
-                {candidacy2079.districtName}-{candidacy2079.constituencyNumber}
-              </Link>
-              <span className="font-medium text-sm">
-                &nbsp;
-                {candidacy2079.isElected ? 'Winner' : 'Candidate'}
-                &nbsp;for 2079
-              </span>
-            </div>
-          )}
+    <>
+      <Accordion type="multiple">
+        {displayed.map((candidate) => (
+          <CandidacyCard
+            key={candidate.id}
+            candidate={candidate}
+            winnerVotes={winnerVotes}
+            onFollowCandidate={onFollowCandidate}
+          />
+        ))}
+      </Accordion>
+      {candidates.length > COLLAPSED_COUNT && (
+        <div className="flex justify-center items-center">
+          <Button
+            size="sm"
+            variant={'ghost'}
+            onClick={() => setShowAll(!showAll)}
+            className="mt-2 underline text-muted-foreground underline-offset-1"
+          >
+            {showAll ? 'Show Less' : 'Show All'}
+          </Button>
         </div>
-      </AccordionTrigger>
-      <AccordionContent>
-        <div className="text-sm text-gray-600 space-y-1">
-          <p>
-            <span className="font-medium">Age:</span> {candidate.age} (
-            {candidate.gender})
-          </p>
-          <p>
-            <span className="font-medium">Education:</span>
-            {candidate.qualification}
-          </p>
-          {candidate.fatherName && (
-            <p>
-              <span className="font-medium">Father:</span>
-              {candidate.fatherName}
-            </p>
-          )}
-          {candidate.spouseName && (
-            <p>
-              <span className="font-medium">Spouse:</span>
-              {candidate.spouseName}
-            </p>
-          )}
-          {candidate.address && (
-            <p>
-              <span className="font-medium">Address:</span> {candidate.address}
-            </p>
-          )}
-        </div>
-      </AccordionContent>
-    </AccordionItem>
+      )}
+    </>
   )
 }
 
-const CandidateCard2079 = ({
+const CandidacyCard = ({
   candidate,
-  setActiveTab,
   winnerVotes,
+  onFollowCandidate,
 }: {
   candidate: ResultCandidate
-  setActiveTab: Dispatch<SetStateAction<string>>
   winnerVotes: number
+  onFollowCandidate: (year: number) => void
 }) => {
-  const { allCandidates82 } = Route.useLoaderData()
-  // Find out where this candidate is giving their candidacy in 2082 elections
-  const candidacy2082 = allCandidates82.find(
-    (candidate2082) =>
-      candidate2082.name === candidate.name &&
-      candidate2082.fatherName === candidate.fatherName,
-  )
+  // The same Candidate's Candidacies in the other Elections.
+  const otherCandidacies = ELECTION_YEARS.filter((y) => y !== candidate.year)
+    .map((y) => findCandidacy(y, candidate))
+    .filter((c): c is ResultCandidate => Boolean(c))
 
   const progressValue = winnerVotes ? (candidate.votes / winnerVotes) * 100 : 0
-  const partyColor = getPartyColor(candidate.partyId)
 
   return (
     <AccordionItem
@@ -274,37 +159,40 @@ const CandidateCard2079 = ({
                 <span className="text-xl">
                   {candidate.votes.toLocaleString()}
                 </span>
-                <img
-                  src={`https://result.election.gov.np/Images/Symbols/${candidate.partyId}.jpg`}
-                  className="size-8 object-contain rounded-lg"
-                />
+                {candidate.partyId && (
+                  <img
+                    src={`https://result.election.gov.np/Images/symbol-hor-pa/${candidate.partyId}.jpg`}
+                    className="size-8 object-contain rounded-lg"
+                  />
+                )}
               </div>
             </div>
           </div>
-          {candidacy2082 && (
-            <div className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1">
+          {otherCandidacies.map((other) => (
+            <div
+              key={other.year}
+              className="mt-1 rounded flex items-center border border-blue-500 border-dashed px-2 py-1"
+            >
               <Link
                 to="/$mode/$year/constituency/$slug"
                 params={(prev) => ({
                   ...prev,
-                  slug: `${getDistrictName(candidacy2082.districtCode)}-${candidacy2082.constituencyNumber}`,
+                  slug: `${getDistrictName(other.districtCode)}-${other.constituencyNumber}`,
                 })}
-                onClick={() => {
-                  setActiveTab('2082')
-                }}
+                onClick={() => onFollowCandidate(other.year)}
               >
-                {candidacy2082.districtName}-{candidacy2082.constituencyNumber}
+                {other.districtName}-{other.constituencyNumber}
               </Link>
               <span className="font-medium text-sm">
-                &nbsp;Candidate for 2082
+                &nbsp;{other.isElected ? 'Winner' : 'Candidate'} in {other.year}
               </span>
             </div>
-          )}
+          ))}
         </div>
-        {progressValue && progressValue !== 100 && (
+        {progressValue > 0 && progressValue !== 100 && (
           <Progress
             className="h-0.5 bg-primary/5 absolute bottom-0"
-            indicatorStyle={{ backgroundColor: partyColor }}
+            indicatorStyle={{ backgroundColor: candidate.party.color }}
             value={progressValue}
           />
         )}
@@ -315,10 +203,12 @@ const CandidateCard2079 = ({
             <span className="font-medium">Age:</span> {candidate.age} (
             {candidate.gender})
           </p>
-          <p>
-            <span className="font-medium">Education:</span>{' '}
-            {candidate.qualification}
-          </p>
+          {candidate.qualification && (
+            <p>
+              <span className="font-medium">Education:</span>{' '}
+              {candidate.qualification}
+            </p>
+          )}
           {candidate.fatherName && (
             <p>
               <span className="font-medium">Father:</span>{' '}

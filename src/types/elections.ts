@@ -1,12 +1,18 @@
+import type { Party } from '@/domain/parties'
+
 export type ConstituencyId = `${number}-${number}`
 
-export type BaseCandidate = {
+/** A Candidate standing in one Constituency in one Election. */
+export type ResultCandidate = {
   id: number
   name: string
+  nameEn?: string
   gender: string
   fatherName: string
   age: number
+  party: Party
   partyName: string
+  /** The Party symbol code for this Election; not stable across Elections. */
   partyId: number
   constituencyId: string
   qualification: string
@@ -20,18 +26,9 @@ export type BaseCandidate = {
   citizenshipDistrict: string | null
   isElected: boolean
   spouseName: string
-  year?: number
-}
-
-export type ResultCandidate = BaseCandidate & {
   votes: number
+  year: number
 }
-
-export type UpcomingCandidate = BaseCandidate & {
-  votes?: undefined
-}
-
-export type ElectionCandidate = ResultCandidate | UpcomingCandidate
 
 export type ConstituencySummary = {
   constituencyId: string
@@ -43,12 +40,15 @@ export type ConstituencySummary = {
   totalVotes: number
 }
 
+/** A Party's PR votes in one Constituency in one Election. */
 export type ElectionParty = {
   constituencyId: string
+  party: Party
+  /** The Party symbol code for this Election; not stable across Elections. */
   partyId: number
   partyName: string
   votes: number
   districtCode: number
   constituencyNumber: number
-  year?: number
+  year: number
 }

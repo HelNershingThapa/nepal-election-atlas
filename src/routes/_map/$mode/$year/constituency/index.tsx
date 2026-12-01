@@ -1,4 +1,6 @@
-import { createFileRoute, useParams } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { ensureMapParams } from '@/routes/-map-year'
+import { getNationalSnapshot } from '@/domain/insights'
 import {
   SheetDescription,
   SheetHeader,
@@ -6,11 +8,12 @@ import {
 } from '@/components/ui/sheet'
 
 export const Route = createFileRoute('/_map/$mode/$year/constituency/')({
+  beforeLoad: ({ params }) => ensureMapParams(params),
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  const { mode, year } = useParams({ strict: false })
+  const { mode, year } = Route.useParams()
   return (
     <>
       <SheetHeader>
@@ -30,7 +33,7 @@ function RouteComponent() {
   )
 }
 
-function ModeExplanation({ mode }: { mode: 'fptp' | 'pr' }) {
+function ModeExplanation({ mode }: { mode: string }) {
   return (
     <div className="space-y-2 text-sm text-gray-700">
       <h4 className="font-semibold">How this works</h4>
@@ -55,20 +58,22 @@ function ModeExplanation({ mode }: { mode: 'fptp' | 'pr' }) {
   )
 }
 
-function NationalSnapshot({ mode }: { mode: 'fptp' | 'pr' }) {
+function NationalSnapshot({ mode, year }: { mode: string; year: string }) {
+  const { fptp, pr } = getNationalSnapshot(Number(year))
   return (
     <div className="space-y-1 text-sm text-gray-700">
-      <h4 className="font-semibold">National snapshot</h4>
+      <h4 className="font-semibold">National snapshot · {year}</h4>
       {mode === 'fptp' ? (
         <ul className="list-none space-y-1">
           <li>
-            <strong>Total constituencies:</strong> 165
+            <strong>Total constituencies:</strong> {fptp.constituencies}
           </li>
           <li>
-            <strong>Seats decided:</strong> 165
-          </li>
-          <li>
-            <strong>Leading party:</strong> Nepali Congress (57 seats)
+            <strong>Leading party:</strong>{' '}
+            <span style={{ color: fptp.leadingParty.color }}>
+              {fptp.leadingParty.name}
+            </span>{' '}
+            ({fptp.leadingPartySeats} seats)
           </li>
           <li className="text-xs text-gray-500">
             Based on declared FPTP results
@@ -80,10 +85,14 @@ function NationalSnapshot({ mode }: { mode: 'fptp' | 'pr' }) {
             <strong>Total PR seats:</strong> 110
           </li>
           <li>
-            <strong>Parties represented:</strong> 7
+            <strong>Parties over the 3% threshold:</strong>{' '}
+            {pr.partiesOverThreshold}
           </li>
           <li>
-            <strong>Largest vote share:</strong> CPN (UML)
+            <strong>Largest vote share:</strong>{' '}
+            <span style={{ color: pr.largestVoteShareParty.color }}>
+              {pr.largestVoteShareParty.name}
+            </span>
           </li>
           <li className="text-xs text-gray-500">
             Seat allocation follows national vote totals and legal thresholds

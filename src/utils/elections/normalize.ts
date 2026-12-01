@@ -1,9 +1,10 @@
-import type { ElectionCandidate, ElectionParty } from '@/types/elections'
+import type { ElectionParty, ResultCandidate } from '@/types/elections'
+import { getParty } from '@/domain/parties'
 
 export function normalizeCandidates(
   raw: RawCandidate[],
   year: number,
-): ElectionCandidate[] {
+): ResultCandidate[] {
   return raw.map((candidate) => {
     const constituencyNumber = candidate.SCConstID
       ? Number(candidate.SCConstID)
@@ -14,12 +15,15 @@ export function normalizeCandidates(
       id: candidate.CandidateID || candidate.OBJECTID,
       name: candidate.CandidateName,
       nameEn: candidate.CandidateName_EN,
+      party: getParty({
+        year,
+        symbolCode: candidate.SymbolID,
+        name: candidate.PoliticalPartyName,
+      }),
       partyId: candidate.SymbolID,
       votes: Number(candidate.TotalVoteReceived),
       partyName: candidate.PoliticalPartyName,
-      partyNameEn: candidate.PoliticalPartyName_EN,
-      districtNameEn: candidate.DistrictName_EN,
-      fatherName: candidate.FATHER_NAME,
+      fatherName: candidate.FATHER_NAME ?? '',
       age: candidate?.Age || candidate.AGE_YR,
       qualification: candidate.QUALIFICATION,
       districtCode: candidate.DistrictCd,
@@ -47,6 +51,11 @@ export const normalizeParties = (
   return rawParty.map((party) => {
     return {
       constituencyId: `${party.DistrictCd}-${party.CenterConstID}`,
+      party: getParty({
+        year,
+        symbolCode: party.SymbolID,
+        name: party.PoliticalPartyName,
+      }),
       partyId: party.SymbolID,
       partyName: party.PoliticalPartyName,
       votes: party.TotalVoteReceived,
@@ -83,7 +92,7 @@ type RawCandidate = {
   Samudaya: null
   DOB: string
   CTZDIST: string
-  FATHER_NAME: string
+  FATHER_NAME?: string
   SPOUCE_NAME: string
   QUALIFICATION: string
   EXPERIENCE: string

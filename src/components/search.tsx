@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import Fuse from 'fuse.js'
 import { SearchIcon } from 'lucide-react'
-import type { BaseCandidate } from '@/types/elections'
+import type { ResultCandidate } from '@/types/elections'
 import { SidebarSheet } from '@/components/sidebar-sheet'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,7 +14,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command'
-import { ELECTION_2079, ELECTION_2082 } from '@/domain/elections'
+import { MAP_YEARS, getElection, isMapYear } from '@/domain/elections'
 import constituencies from '@/data/constituencies.json'
 import { getDistrictName } from '@/utils/miscellaneous'
 
@@ -37,7 +37,7 @@ const districtFuseOptions = {
 }
 
 const candidatesFuse = new Fuse(
-  [...ELECTION_2079.candidates, ...ELECTION_2082.candidates],
+  MAP_YEARS.flatMap((year) => getElection(year).candidates),
   options,
 )
 
@@ -67,12 +67,14 @@ export function Search({ sidebarContent }: SearchProps) {
     return () => document.removeEventListener('keydown', down)
   }, [])
 
-  const handleCandidateSelect = (candidate: BaseCandidate) => {
+  const handleCandidateSelect = (candidate: ResultCandidate) => {
     const districtName = getDistrictName(candidate.districtCode)
     navigate({
       to: '/$mode/$year/constituency/$slug',
       params: (prev) => ({
         ...prev,
+        // Open the Election this Candidacy belongs to.
+        ...(isMapYear(candidate.year) && { year: String(candidate.year) }),
         slug: `${districtName}-${candidate.constituencyNumber}`,
       }),
     })
@@ -178,7 +180,7 @@ export function Search({ sidebarContent }: SearchProps) {
                           </div>
                           <div className="flex gap-6">
                             <img
-                              src={`https://result.election.gov.np/Images/Symbols/${candidate.partyId}.jpg`}
+                              src={`https://result.election.gov.np/Images/symbol-hor-pa/${candidate.partyId}.jpg`}
                               className="size-8 object-contain rounded-lg"
                             />
                           </div>

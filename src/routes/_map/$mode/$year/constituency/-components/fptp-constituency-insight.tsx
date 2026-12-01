@@ -8,30 +8,25 @@ import { PRContrast } from '@/components/pr-contrast'
 
 export const FPTPConstituencyInsight = () => {
   const {
-    candidates79,
-    candidates82,
-    constituencyPercentiles,
+    candidates,
+    parties,
+    competitiveness,
     genderDemography,
     ageDemography,
-    parties79,
-    constituencyKey,
   } = Route.useLoaderData()
 
-  const winner = candidates79.find((c) => c.isElected)!
+  const winner = candidates.find((c) => c.isElected)
 
   return (
     <>
-      <TopVotesChart candidates={candidates79} />
+      <TopVotesChart candidates={candidates} />
       <WinningMargin
-        candidates={candidates79}
-        percentile={constituencyPercentiles.get(constituencyKey)}
+        candidates={candidates}
+        competitiveness={competitiveness}
       />
       <HistoricalContext />
-      <Candidacies candidates79={candidates79} candidates82={candidates82} />
-      <PRContrast
-        parties={parties79}
-        fptpWinner={{ partyId: winner.partyId, partyName: winner.partyName }}
-      />
+      <Candidacies />
+      {winner && <PRContrast parties={parties} fptpWinner={winner} />}
       <Demographics
         genderDemography={genderDemography!}
         ageDemography={ageDemography!}

@@ -2,9 +2,6 @@ import { InfoIcon } from 'lucide-react'
 import type { ResultCandidate } from '@/types/elections'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import marginPercentages2079 from '@/data/margin-percentage-2079.json'
-import { Route } from '@/routes/_map/$mode/$year/constituency/$slug'
-import { getDistrictId } from '@/utils/miscellaneous'
 import {
   HoverCard,
   HoverCardContent,
@@ -13,14 +10,11 @@ import {
 
 export const WinningMargin = ({
   candidates,
-  percentile,
+  competitiveness,
 }: {
   candidates: Array<ResultCandidate>
-  percentile?: number
+  competitiveness: { rank?: number; total: number }
 }) => {
-  const { slug } = Route.useParams()
-  const [districtName, constituencyId] = slug.split('-')
-  const districtId = getDistrictId(districtName)
   if (candidates.length < 2) {
     return null
   }
@@ -42,11 +36,8 @@ export const WinningMargin = ({
   else scale = '🔥 Nail-biter'
 
   const getContextualText = () => {
-    const total = marginPercentages2079.length
-    const rank =
-      marginPercentages2079.findIndex(
-        (item) => item.constituencyId === `${districtId}-${constituencyId}`,
-      ) + 1 // +1 to convert index to rank
+    const { rank, total } = competitiveness
+    if (!rank) return null
     if (rank === 1) {
       return 'The most competitive constituency in the election.'
     }
@@ -60,10 +51,11 @@ export const WinningMargin = ({
       const positionFromBottom = total - rank + 1
       return `Among the ${positionFromBottom} least competitive constituencies nationally.`
     }
-    if (percentile >= 95) {
+    if (rank <= total * 0.05) {
       return 'One of the closest contests in the entire election.'
     }
-    return `${percentile?.toFixed()}% of constituencies had a larger margin percentage nationwide.`
+    const tighter = Math.round(((total - rank) / total) * 100)
+    return `${tighter}% of constituencies had a larger margin nationwide.`
   }
 
   // Based on percentage margin, get contextual competitiveness

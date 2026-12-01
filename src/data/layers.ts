@@ -5,7 +5,10 @@ import type {
   SymbolLayerSpecification,
 } from 'maplibre-gl'
 import type { ColorMode } from '@/types/demography'
-import { marginColors, parties } from '@/data/constants'
+import type { ElectoralSystem } from '@/domain/insights'
+import { marginColors } from '@/data/constants'
+import { getElection } from '@/domain/elections'
+import { getConstituencyParty, getMarginPercent } from '@/domain/insights'
 
 export const provincesLayer: FillLayerSpecification = {
   id: 'provinces',
@@ -101,106 +104,54 @@ export const districtLabelLayer: SymbolLayerSpecification = {
   },
 }
 
+const NO_RESULT_COLOR = '#cbd5e1'
+
+const marginColor = (margin: number) =>
+  margin > 15
+    ? marginColors.safe
+    : margin >= 5
+      ? marginColors.medium
+      : marginColors.tight
+
+/**
+ * A `match` on the constituency id (`<district>-<number>`), so the map shows
+ * the chosen Election rather than the results baked into the tiles.
+ */
+function matchConstituency(
+  year: number,
+  valueOf: (constituencyId: string) => string | undefined,
+  fallback: string,
+): DataDrivenPropertyValueSpecification<string> {
+  const pairs = [...getElection(year).byConstituency.keys()].flatMap((id) => {
+    const value = valueOf(id)
+    return value ? [id, value] : []
+  })
+  if (pairs.length === 0) return fallback
+  return ['match', ['id'], ...pairs, fallback] as never
+}
+
 // Dynamic fill color for constituencies based on colorMode
 export const getConstituenciesLayer = (
   colorMode: ColorMode = 'party',
-  mode: 'fptp' | 'pr',
+  year: number,
+  system: ElectoralSystem,
 ): FillLayerSpecification => {
-  let fillColorExpr: DataDrivenPropertyValueSpecification<string>
-  if (colorMode === 'margin') {
-    fillColorExpr = [
-      'case',
-      ['==', ['feature-state', 'margin'], null],
-      'transparent',
-      ['>', ['feature-state', 'margin'], 15],
-      marginColors.safe,
-      ['>=', ['feature-state', 'margin'], 5],
-      marginColors.medium,
-      ['>=', ['feature-state', 'margin'], 0.001],
-      marginColors.tight,
-      // Fallback
-      'transparent',
-    ]
-  } else if (colorMode === 'turnout') {
-    // Example: color by turnout (can be customized)
-    fillColorExpr = [
-      'interpolate',
-      ['linear'],
-      ['get', 'turnout'],
-      0,
-      '#f1f5f9',
-      50,
-      '#60a5fa',
-      70,
-      '#2563eb',
-      100,
-      '#1e293b',
-    ]
-  } else {
-    // Default: party color
-    fillColorExpr = [
-      'case',
-      ['!', ['has', 'dominantPartySymbolID']],
-      '#cbd5e1',
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        1,
-      ],
-      parties[1].color,
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        2,
-      ],
-      parties[2].color,
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        3,
-      ],
-      parties[3].color,
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        1020,
-      ],
-      parties[1020].color,
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        2278,
-      ],
-      parties[2278].color,
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        2279,
-      ],
-      parties[2279].color,
-      [
-        '==',
-        mode === 'fptp'
-          ? ['get', 'dominantPartySymbolID']
-          : ['feature-state', 'dominantPartySymbolID'],
-        2445,
-      ],
-      parties[2445].color,
-      '#a5b4fc', // default if no match
-    ]
-  }
+  const fillColorExpr =
+    colorMode === 'margin'
+      ? matchConstituency(
+          year,
+          (id) => {
+            const margin = getMarginPercent(year, id)
+            return margin === undefined ? undefined : marginColor(margin)
+          },
+          'transparent',
+        )
+      : matchConstituency(
+          year,
+          (id) => getConstituencyParty(year, system, id)?.color,
+          NO_RESULT_COLOR,
+        )
+
   return {
     id: 'constituencies',
     type: 'fill',
@@ -212,6 +163,15 @@ export const getConstituenciesLayer = (
     },
   }
 }
+
+/** Party symbol codes of the FPTP Winners in an Election. */
+export const getWinningSymbolCodes = (year: number) => [
+  ...new Set(
+    getElection(year)
+      .candidates.filter((c) => c.isElected)
+      .map((c) => c.partyId),
+  ),
+]
 
 export const constituenciesBorderLayer: LineLayerSpecification = {
   id: 'constituencies-border',
@@ -255,12 +215,23 @@ export const constituencyLabelLayer: SymbolLayerSpecification = {
   },
 }
 
-export const dominantPartyLayer: SymbolLayerSpecification = {
+export const getPartySymbolLayer = (
+  year: number,
+): SymbolLayerSpecification => ({
   id: 'dominant-party',
   type: 'symbol',
   source: 'constituencies',
   layout: {
-    'icon-image': ['concat', 'symbol-', ['get', 'dominantPartySymbolID']],
+    'icon-image': matchConstituency(
+      year,
+      (id) => {
+        const winner = getElection(year)
+          .byConstituency.get(id)
+          ?.find((c) => c.isElected)
+        return winner && `symbol-${winner.partyId}`
+      },
+      '',
+    ) as never,
     'icon-size': 0.2,
   },
-}
+})
