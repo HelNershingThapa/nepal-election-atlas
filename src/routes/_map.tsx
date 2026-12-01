@@ -9,6 +9,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import bbox from '@turf/bbox'
+import { setWorkerUrl } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { isElectoralSystem } from '@/domain/insights'
 import { Label } from '@/components/ui/label'
 import { NEPAL_BOUNDS } from '@/data/constants'
@@ -61,6 +63,8 @@ import type {
   MapLayerMouseEvent,
   MapRef,
 } from 'react-map-gl/maplibre'
+
+setWorkerUrl(workerUrl)
 
 type SearchParams = {
   colorMode: ColorMode
